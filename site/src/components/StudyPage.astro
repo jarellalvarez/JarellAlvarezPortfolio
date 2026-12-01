@@ -9,7 +9,7 @@ import { study } from '../lib/content.mjs';
 import { studyPassword } from '../lib/password.mjs';
 const { slug, coll = 'work' } = Astro.props;
 const { meta, publicHtml, payload, quotes, more } = study(slug, studyPassword(), coll);
-const facts = [['Company', meta.company], ['Role', meta.role], ['Timeline', meta.timeline], ['Team', meta.team]].filter(([, v]) => v);
+const facts = [['Company', meta.company], ['Role', meta.role], ['Timeline', meta.timeline], ['Team', meta.team], ['Platform', meta.platform]].filter(([, v]) => v);
 ---
 <Page title={`${meta.title}, ${meta.company}`} description={meta.summary} noindex={!!payload} bodyClass={payload ? '' : 'open'}>
   <div class="lede">

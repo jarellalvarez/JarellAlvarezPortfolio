@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto';
 import { marked } from 'marked';
 import matter from 'gray-matter';
+import { blocks, slugify } from './blocks.mjs';
 
 const root = new URL('../../../content/', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -51,19 +52,36 @@ function image(attrs, f, coll, dir, locked) {
   return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img ${attrs.trim()} src="${url}${base}" data-full="${url}${base}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"></picture>`;
 }
 
+// small 480px copy for carousel and timeline thumbnails (made by scripts/copy-assets.mjs)
+function thumb(attrs, f, coll, dir) {
+  f = decodeURIComponent(f); const m = manifest[`${coll}/${dir}/${f}`], url = `/${coll === 'work' ? 'work' : 'earlier-img'}/${dir}/`;
+  if (!m) return `<img ${attrs.trim()} src="${url}${f}" loading="lazy" decoding="async">`;
+  const w = Math.min(m.w, 480);
+  return `<img ${attrs.trim()} src="${url}${webp(f).replace(/\.webp$/, '')}-480.webp" width="${w}" height="${Math.round(m.h * w / m.w)}" loading="lazy" decoding="async">`;
+}
+
 // locked = true embeds images inside the HTML so they travel encrypted with the text
 export function render(md, { dir, meta, coll = 'work' }, locked = false) {
   const stats = (meta.stats || []).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('');
-  const src = md
+  const clean = md
     .replace(/<!--(?! lock -->)[\s\S]*?-->/g, '')
     .replace(/^\[JARELL\].*$/gm, '')
-    .replaceAll('{{presentation}}', meta.presentation || '#')
-    .replace(/^:::pair[ \t]*$/gm, '<div class="duo">\n').replace(/^:::[ \t]*$/gm, '\n</div>\n');
-  return marked.parse(src)
+    .replaceAll('{{presentation}}', meta.presentation || '#');
+  const { md: withSlots, slots } = blocks(clean, { dir });
+  const src = withSlots.replace(/^:::pair[ \t]*$/gm, '<div class="duo">\n').replace(/^:::[ \t]*$/gm, '\n</div>\n');
+  const seen = new Set();
+  const html = marked.parse(src)
+    .replace(/<p>@@B(\d+)@@<\/p>/g, (_, i) => slots[i])
     .replace(/<p>\{\{stats\}\}<\/p>/g, stats ? `<div class="stats">${stats}</div>` : '')
+    // headings get a stable id (the version timeline links to them) and a data-slug that survives the homepage windows renumbering ids
+    .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, l, t) => { let id = slugify(t) || 'section', n = 2; const b = id; while (seen.has(id)) id = `${b}-${n++}`; seen.add(id); return `<h${l} id="${id}" data-slug="${id}">${t}</h${l}>`; })
     // figure + caption first (the caption is the image's own alt text), then each image becomes a responsive <picture>
     .replace(/<p><img ([^>]*?)alt="([^"]*)"([^>]*)><\/p>/g, '<figure><img $1alt="$2"$3><figcaption>$2</figcaption></figure>')
-    .replace(/<img ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, f, c) => image(a + c, f, coll, dir, locked));
+    .replace(/<img ([^>]*?)data-thumb ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, b, f, c) => thumb(a + b + c, f, coll, dir))
+    .replace(/<img ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, f, c) => image(a + c, f, coll, dir, locked))
+    ;
+  // a study that opens with a picture: that hero loads right away, everything else stays lazy
+  return !locked && /^\s*!\[/.test(clean) ? html.replace(' loading="lazy" decoding="async">', ' fetchpriority="high" decoding="async">') : html;
 }
 
 export function study(slug, password, coll = 'work') {
