@@ -80,7 +80,7 @@ writeFileSync(new URL('admin/preview.css', pub), css('tokens.css') + css('site.c
 // 4. Approved public content for the Ask Jarell AI fallback (netlify/functions/ask.mjs). Public parts only:
 //    everything below a lock marker and every [JARELL] note is left out.
 {
-  const strip = t => t.replace(/^\[JARELL\].*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\{\{\w+\}\}/g, '').replace(/:::\w*/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  const strip = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/^\[JARELL\].*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\{\{\w+\}\}/g, '').replace(/:::\w*/g, '').replace(/\n{3,}/g, '\n\n').trim();
   const out = [];
   const ask = JSON.parse(readFileSync(new URL('content/ask.json', root), 'utf8')).items;
   out.push('# Written answers\n' + ask.map(i => `Q: ${i.q}\nA: ${i.a}`).join('\n\n'));

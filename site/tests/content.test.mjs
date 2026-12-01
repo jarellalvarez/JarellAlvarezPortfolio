@@ -54,7 +54,7 @@ test('stats, paired images and study images render from plain Markdown', () => {
 });
 
 test('case studies come out in their set order', () => {
-  assert.deepEqual(studies().map(s => s.slug), ['mavi', 'copperleaf', 'ui-avenue']);
+  assert.deepEqual(studies().map(s => s.slug), ['mavi', 'copperleaf', 'ui-avenue', 'corporate-ascent']);
 });
 
 test('images below the lock are not published as files (run after build)', { skip: !existsSync(new URL('../dist/work/mavi/', import.meta.url)) }, () => {
