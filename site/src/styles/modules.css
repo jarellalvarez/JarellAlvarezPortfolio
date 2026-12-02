@@ -78,7 +78,10 @@
 .vid video:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 /* the first-visit drag tip steps aside while a folder preview card is showing, so it never covers it */
-body:has(.folder:hover,.folder:focus-visible) .coach{opacity:0;pointer-events:none;transition:opacity .12s}
+body:has(.folder:hover,.folder:focus-visible) .coach{opacity:0;pointer-events:none}
+/* it fades out and back in gently both ways, and its first entrance is a little slower, so it never pops */
+body .coach{transition:opacity .4s ease;animation-duration:.45s}
+@media (prefers-reduced-motion:reduce){body .coach{transition:none}}
 
 /* tall pictures (a phone screenshot, say) stay at a sensible height instead of filling the screen */
 .story img.tall{width:auto;max-width:100%;max-height:36rem}
