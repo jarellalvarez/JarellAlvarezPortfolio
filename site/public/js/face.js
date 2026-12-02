@@ -203,7 +203,7 @@
   let sy = scrollY, st = performance.now(), sT = 0; addEventListener('scroll', () => {
     const now = performance.now(), d = scrollY - sy, dt = Math.max(1, now - st); if (S.riding || now - sT < 2200) { sy = scrollY; st = now; return; }
     if (Math.abs(d) < 160 && !(Math.abs(d) > 70 && Math.abs(d) / dt > 1.4)) return;
-    sy = scrollY; st = now; sT = now; if (Math.abs(d) / dt > 1.1) Face.ride(1500, d > 0 ? 1 : -1); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
+    sy = scrollY; st = now; sT = now; if (Math.abs(d) / dt > 1.1 && document.getElementById('journey')) Face.ride(1500, d > 0 ? 1 : -1); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
   // idle: now and then it glances around, raises a brow or smiles
   (function idle() { setTimeout(() => {
     if (!document.hidden && !S.talk && !S.typing && !S.hover && !S.think && !S.flash && faces().length) {

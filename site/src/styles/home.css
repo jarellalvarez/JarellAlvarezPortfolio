@@ -12,8 +12,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .desk::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 64px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/64px 100%;
   -webkit-mask:radial-gradient(ellipse 70% 60% at 50% 45%,#000 0,transparent 75%);mask:radial-gradient(ellipse 70% 60% at 50% 45%,#000 0,transparent 75%);opacity:.5}
-/* the three logo pieces, bottom right. They play every few seconds. */
-.toys{position:fixed;right:1.5rem;bottom:1rem;display:flex;align-items:flex-end;gap:5px;padding:.5rem;border-radius:12px;z-index:5;color:var(--toy)}
+/* the three logo pieces, bottom left. They play every few seconds. */
+.toys{position:fixed;left:1.5rem;bottom:1rem;display:flex;align-items:flex-end;gap:5px;padding:.5rem;border-radius:12px;z-index:5;color:var(--toy)}
 .toys i{display:block;height:34px;background:currentColor;transform-origin:50% 100%;will-change:transform}
 .toys i:nth-child(1){width:17px;border-radius:0 0 0 17px}
 .toys i:nth-child(2){width:34px;clip-path:polygon(0 0,100% 100%,0 100%)}
@@ -263,7 +263,7 @@ article img{display:block;width:100%;height:auto;border-radius:8px;margin:1.5rem
 .gbody{height:calc(100% - 26px);overflow:hidden}
 .gbody article{width:675px;padding:1.5rem;transform:scale(.32);transform-origin:0 0}
 /* Recent windows, bottom right, quiet */
-.tray{left:auto;right:1.25rem;bottom:4.6rem;transform:none;flex-direction:column;align-items:flex-end;flex-wrap:nowrap;gap:.3rem;max-width:15rem}
+.tray{left:1.25rem;right:auto;bottom:4.6rem;transform:none;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:.3rem;max-width:15rem}
 .tray button{min-height:32px;max-width:15rem;padding:0 .75rem;font-size:.75rem;color:var(--ink-2);box-shadow:none;opacity:.8;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:opacity .132s,color .132s,border-color .132s}
 .tray button::before{flex:none;width:6px;height:6px;background:color-mix(in srgb,var(--ink) 35%,transparent)}
 .tray button.min::before{background:var(--ctl-min)}
@@ -345,8 +345,8 @@ body.nosel,body.nosel *{user-select:none;-webkit-user-select:none}
 /* Folder preview text: three lines */
 .folder .peek>span:not(:empty){-webkit-line-clamp:3;max-height:4.05em}
 main.hero .role{color:var(--pop)}
-/* Helper: a hand-doodled sticky note, bottom left */
-.buddy{position:fixed;left:1.25rem;bottom:1rem;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+/* Helper: a hand-doodled sticky note, bottom right */
+.buddy{position:fixed;right:1.25rem;bottom:1rem;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
 .bbtn{width:91px;height:101px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;border-radius:14px}
 .bbtn:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .bbtn svg{width:100%;height:100%;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

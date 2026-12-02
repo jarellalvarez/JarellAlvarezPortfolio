@@ -11,6 +11,16 @@ status: draft 5, visual-first. For Jarell's review. Design system, flows, wirefr
 order: 4
 tags: [Teaching, Game design, AI-assisted build]
 preview: /img/preview-corporate-ascent.webp
+nudges:
+  - at: version-3-too-much-flexibility-costs-time-and-effort
+    say: "Version 3 had a lot of controls. Curious how I simplified them?"
+    ask: "How did you simplify the instructor screens in Corporate Ascent?"
+  - at: building-it-with-ai
+    say: "Wondering how I used AI without it taking over?"
+    ask: "How did you use AI to build Corporate Ascent?"
+  - at: first-class-on-student-devices
+    say: "One class isn't proof. Want to know what I'm watching next?"
+    ask: "What are you looking at next in Corporate Ascent?"
 stats:
   - value: "56 of 64"
     label: "earlier survey responses rated their challenge Good or Excellent"

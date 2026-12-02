@@ -1,0 +1,58 @@
+/* The quiet guide on every page except the homepage: the sticky-note helper, bottom right. It opens the Ask Jarell chat.
+   On a case study it can also make one small offer as you read (a thing you might have missed, or a good question to ask), and then goes quiet.
+   Manners: nothing for the first 12 seconds, only when scrolling has paused, never while the chat, the image viewer or a video is up, never in a
+   background tab, at most 2 offers per visit and 25 seconds apart, each gone after 10 seconds. Dismiss one twice (or open the chat) and it stays quiet for the session.
+   The offers for a study come from its front matter (nudges) through data-nudges on .story: { at: heading id, say: text, ask: question }. */
+(() => {
+  if (document.getElementById('journey') || document.querySelector('.buddy:not(.guide)')) return;   // the homepage has its own helper
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const wrap = document.createElement('div'); wrap.className = 'buddy guide';
+  wrap.innerHTML = `
+  <div class="gnudge" hidden role="note"><p></p><button type="button" class="gask">Ask</button><button type="button" class="gx" aria-label="Dismiss">×</button></div>
+  <button type="button" class="bbtn" data-chat aria-label="Ask Jarell a question" aria-haspopup="dialog">
+    <svg viewBox="0 0 90 100" aria-hidden="true">
+      <path class="note" d="M13 16h64v66H13z"/><rect x="10" y="12" width="70" height="72" rx="4" class="note"/>
+      <g class="brows"><path class="bl" d="M24 30c5-4 11-4 15-1"/><path class="br" d="M50 29c5-3 11-2 15 2"/></g>
+      <g class="eyes"><ellipse cx="32" cy="44" rx="8" ry="9"/><ellipse cx="58" cy="44" rx="8" ry="9"/>
+        <circle class="pupil" cx="32" cy="45" r="3.6"/><circle class="pupil" cx="58" cy="45" r="3.6"/></g>
+      <path class="mouth" d="M38 58c4 3 10 3 14 0"/>
+    </svg>
+  </button>`;
+  document.body.append(wrap);
+  const btn = wrap.querySelector('.bbtn'), card = wrap.querySelector('.gnudge'), txt = card.querySelector('p'), askBtn = card.querySelector('.gask');
+  const pupils = [...wrap.querySelectorAll('.pupil')], base = pupils.map(p => [+p.getAttribute('cx'), +p.getAttribute('cy')]);
+  if (!calm) {
+    addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+      pupils.forEach((p, i) => { p.setAttribute('cx', base[i][0] + dx / d * 3.2); p.setAttribute('cy', base[i][1] + dy / d * 3.2); }); });
+    (function blink() { setTimeout(() => { btn.classList.add('blink'); setTimeout(() => btn.classList.remove('blink'), 140); blink(); }, 2500 + Math.random() * 3500); })();
+  }
+
+  // ---- offers (case studies only) ----
+  const story = document.querySelector('.lede ~ .story, .story[data-nudges]'); if (!story) return;
+  let list = []; try { list = JSON.parse(story.dataset.nudges || '[]'); } catch {}
+  if (!list.length) list = [{ at: 0.6, say: 'Anything I should explain better? Ask me.' }];
+  const S = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+  const born = performance.now(); let shown = +(S('guide-n') || 0), last = -1e9, hideT = 0, lastScroll = performance.now(), cur = null;
+  const done = new Set(JSON.parse(S('guide-done') || '[]'));
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const quiet = () => S('guide-quiet') === '1';
+  const chatOpen = () => { const p = document.querySelector('.askpanel'); return !!p && !p.hidden; };
+  const busy = () => document.hidden || chatOpen() || document.documentElement.classList.contains('lb-open') || [...document.querySelectorAll('video')].some(v => !v.paused)
+    || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || document.querySelector('dialog[open]');
+  const hide = () => { clearTimeout(hideT); card.classList.remove('on'); setTimeout(() => { if (!card.classList.contains('on')) card.hidden = true; }, calm ? 0 : 220); cur = null; };
+  const depth = () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const reached = n => typeof n.at === 'number' ? depth() >= n.at : (() => { const h = document.getElementById(n.at); return !!h && h.getBoundingClientRect().top < innerHeight * .6; })();
+  const say = n => {
+    cur = n; txt.textContent = n.say; card.hidden = false; void card.offsetWidth; card.classList.add('on');
+    done.add(n.at); shown++; last = performance.now(); S('guide-n', shown); S('guide-done', JSON.stringify([...done]));
+    window.Face?.flash?.('happy', 1200); hideT = setTimeout(hide, 10000);
+  };
+  setInterval(() => {
+    if (quiet() || cur || shown >= 2 || busy()) return; const now = performance.now();
+    if (now - born < 12000 || now - last < 25000 || now - lastScroll < 1200) return;
+    const n = list.find(x => !done.has(x.at) && reached(x)); if (n) say(n);
+  }, 1500);
+  card.querySelector('.gx').onclick = () => { const n = +(S('guide-x') || 0) + 1; S('guide-x', n); if (n >= 2) S('guide-quiet', '1'); hide(); };
+  askBtn.onclick = () => { const q = cur?.ask; hide(); S('guide-quiet', '1'); document.dispatchEvent(new CustomEvent('guide:ask', { detail: { q } })); };
+  btn.addEventListener('click', () => { S('guide-quiet', '1'); hide(); });
+})();
