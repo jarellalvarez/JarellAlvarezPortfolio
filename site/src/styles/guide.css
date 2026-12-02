@@ -25,5 +25,25 @@ html.lb-open .buddy.guide{display:none}
 .gnudge .gx:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 @media (prefers-reduced-motion:reduce){.gnudge{transition:none}.guide .bbtn,.guide .bbtn *{animation:none!important;transition:none!important}}
 
+/* welcome lines: a plain speech bubble above the face */
+.gsay{pointer-events:none;position:relative;margin:0;max-width:min(16rem,calc(100vw - 2.5rem));padding:.5rem .85rem;border-radius:12px;background:var(--surface);border:2px solid var(--ink);font:500 .875rem/1.25 var(--sans);color:var(--ink);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .175s,transform .219s}
+.gsay.on{opacity:1;visibility:visible;transform:none}
+@media (prefers-reduced-motion:reduce){.gsay{transition:none}}
+
+/* the scroll ride, same as the homepage: speed lines fall past the face when someone scrolls fast; a bead of sweat; a green tint after a long ride */
+.guide .speed{position:absolute;left:-22%;right:-22%;top:-12%;bottom:-12%;pointer-events:none;opacity:0;z-index:1;transition:opacity .307s ease-out .157s}
+.guide .speed svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:1.6;stroke-linecap:round}
+.guide .speed .f{stroke-opacity:.6}
+.guide .speed path{opacity:0;animation:gspeed .402s linear infinite}
+.guide .riding .speed{opacity:.4;transition-delay:0s} .guide .dropping .speed{opacity:.9} .guide .dropping .speed path{animation-duration:.262s}
+.guide .up .speed path{animation-direction:reverse}
+@keyframes gspeed{0%{transform:translateY(-16px);opacity:0}25%{opacity:.8}75%{opacity:.8}100%{transform:translateY(16px);opacity:0}}
+.guide .sweat{position:absolute;right:8%;top:6%;width:12%;pointer-events:none;opacity:0;z-index:2}
+.guide .sweat svg{display:block;width:100%;overflow:visible;fill:#a9daf7;stroke:var(--ink);stroke-width:.9}
+.guide .sweating .sweat{animation:gsweat 1.2s ease-in both}
+@keyframes gsweat{0%{opacity:0;transform:translateY(-3px) scale(.5)}20%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.85)}}
+.guide .bbtn>svg{transition:filter .45s ease-out} .guide .sick>svg{filter:hue-rotate(80deg) saturate(.7)}
+@media (prefers-reduced-motion:reduce){.guide .speed,.guide .sweat{display:none}}
+
 /* phones: above the floating dock, at the right edge (the full-width bar after the first scroll has its own Ask button) */
 @media (max-width:720px){.buddy.guide{right:.75rem!important;bottom:calc(5.4rem + env(safe-area-inset-bottom))}}

@@ -8,6 +8,7 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const wrap = document.createElement('div'); wrap.className = 'buddy guide';
   wrap.innerHTML = `
+  <p class="gsay" aria-hidden="true"></p>
   <div class="gnudge" hidden role="note"><p></p><button type="button" class="gask">Ask</button><button type="button" class="gx" aria-label="Dismiss">×</button></div>
   <button type="button" class="bbtn" data-chat aria-label="Ask Jarell a question" aria-haspopup="dialog">
     <svg viewBox="0 0 90 100" aria-hidden="true">
@@ -19,13 +20,36 @@
     </svg>
   </button>`;
   document.body.append(wrap);
-  const btn = wrap.querySelector('.bbtn'), card = wrap.querySelector('.gnudge'), txt = card.querySelector('p'), askBtn = card.querySelector('.gask');
+  const btn = wrap.querySelector('.bbtn'), hi = wrap.querySelector('.gsay'), card =wrap.querySelector('.gnudge'), txt = card.querySelector('p'), askBtn = card.querySelector('.gask');
   const pupils = [...wrap.querySelectorAll('.pupil')], base = pupils.map(p => [+p.getAttribute('cx'), +p.getAttribute('cy')]);
   if (!calm) {
     addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
       pupils.forEach((p, i) => { p.setAttribute('cx', base[i][0] + dx / d * 3.2); p.setAttribute('cy', base[i][1] + dy / d * 3.2); }); });
     (function blink() { setTimeout(() => { btn.classList.add('blink'); setTimeout(() => btn.classList.remove('blink'), 140); blink(); }, 2500 + Math.random() * 3500); })();
   }
+
+  // ---- welcome: on arrival it says hello and wonders if you have questions, one line every 5 seconds (two lines, then it is done) ----
+  const S0 = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const place = (document.querySelector('.facts dd')?.textContent || '').trim();
+  const HELLO = [place && document.querySelector('.lede') ? `Welcome in! This is the ${place} case study.` : 'Welcome in! Glad you stopped by.', "Got any questions? I'm happy to help."];
+  let hi1 = 0, hiT = 0, typeT = 0;
+  const hiBusy = () => document.hidden || document.documentElement.classList.contains('lb-open') || !!document.querySelector('.askpanel:not([hidden])');
+  const speak = m => {
+    clearInterval(typeT); hi.classList.add('on');
+    if (calm) { hi.textContent = m; return; }
+    hi.textContent = ''; if (window.Talk) { window.Talk.say(m, n => { hi.textContent = m.slice(0, n); }, null, { mood: 'happy' }); return; }
+    let n = 0; typeT = setInterval(() => { hi.textContent = m.slice(0, n += 2); if (n >= m.length) { hi.textContent = m; clearInterval(typeT); } }, 14);
+  };
+  const stopHello = () => { clearTimeout(hiT); clearInterval(typeT); window.Talk?.stop(); hi.classList.remove('on'); hi1 = HELLO.length; };
+  const hello = () => {
+    if (hi1 >= HELLO.length) return;
+    if (hiBusy()) { hiT = setTimeout(hello, 2000); return; }
+    speak(HELLO[hi1++]); window.Face?.hello?.();
+    setTimeout(() => hi.classList.remove('on'), 4200);
+    if (hi1 < HELLO.length) hiT = setTimeout(hello, 5000);
+  };
+  if (S0('guide-quiet') !== '1') setTimeout(hello, calm ? 600 : 1500);
+  btn.addEventListener('click', stopHello); document.addEventListener('guide:ask', stopHello);
 
   // ---- offers (case studies only) ----
   const story = document.querySelector('.lede ~ .story, .story[data-nudges]'); if (!story) return;
