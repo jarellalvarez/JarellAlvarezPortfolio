@@ -41,9 +41,9 @@
     const ht = p < .02 ? 'Scroll to explore' : 'Keep scrolling'; if (hintT.textContent !== ht) hintT.textContent = ht; hint.style.opacity = 1 - cl(p, .8, .9);
     let cur = 0; MID.forEach((s, i) => { if (p >= s) cur = i; });
     marks.forEach((li, i) => { li.classList.toggle('on', i === cur); li.classList.toggle('prev', i === cur - 1); const b = li.firstElementChild; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    // three windows cascade, then recede
+    // the windows cascade (any number, all done before .46), then recede
     const rec = ease(cl(p, .46, .56));
-    wins.forEach((w, i) => { const s = .06 + i * .14, t = ease(cl(p, s, s + .14)); w.style.transform = `translate(-50%,${(1 - t) * vh * 1.05 + i * 30 - rec * 70}px) rotate(${(i - 1) * 1.2 * t}deg) scale(${lerp(.94, 1, t) * lerp(1, .8, rec)})`; w.style.opacity = t > 0 ? 1 : 0; w.style.zIndex = i; vis(w, t > .02 && rec < .98); });
+    wins.forEach((w, i) => { const d = Math.min(.14, .4 / wins.length), s = .06 + i * d, t = ease(cl(p, s, s + d)); w.style.transform = `translate(-50%,${(1 - t) * vh * 1.05 + i * 30 - rec * 70}px) rotate(${(i - (wins.length - 1) / 2) * 1.2 * t}deg) scale(${lerp(.94, 1, t) * lerp(1, .8, rec)})`; w.style.opacity = t > 0 ? 1 : 0; w.style.zIndex = i; vis(w, t > .02 && rec < .98); });
     // four previews stack into a 2x2 grid
     pvs.forEach((v, i) => { const s = .47 + i * .035, t = ease(cl(p, s, s + .08)); const o = ease(cl(p, .69 + (pvs.length - 1 - i) * .035, .69 + (pvs.length - 1 - i) * .035 + .1)), k = Math.min(t, 1 - o);
       v.style.transform = `translateY(${(1 - k) * vh * .9}px) rotate(${(i % 2 ? 1 : -1) * 2 * (1 - k)}deg) scale(${lerp(.9, 1, k)})`; v.style.opacity = t > 0 ? 1 : 0; v.style.zIndex = i; vis(v, t > .02 && o < .98); });
