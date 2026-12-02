@@ -49,22 +49,22 @@
 .car-slide{margin:0}
 .car-slide img{width:100%;height:auto}
 .car-bar,.car-cap,.car-n{display:none}
-.car.on .car-stage{height:min(30rem,62cqi);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);touch-action:pan-y;overflow:hidden}
-.car.on .car-slide{display:none;height:100%;margin:0;padding:.5rem}
+.car.on .car-stage{position:relative;height:min(30rem,62cqi);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);touch-action:pan-y;overflow:hidden}
+.car.on .car-slide{display:none;position:absolute;inset:0;margin:0;padding:.5rem}
 .car.on .car-slide.cur{display:block}
 .car.on .car-slide picture{display:contents}
 .car.on .car-slide img{width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:contain;background:none}
 .car.on .car-slide figcaption{display:none}
 .car.on .car-bar{display:flex;align-items:center;gap:.5rem;margin-top:.75rem}
 .car-thumbs{display:flex;gap:.5rem;overflow-x:auto;flex:1;min-width:0;padding:.3rem .2rem;scrollbar-width:thin}
-.car-thumbs button{flex:none;width:4.5rem;height:3.25rem;padding:0;border:2px solid transparent;border-radius:var(--r-sm);overflow:hidden;background:var(--surface);cursor:pointer;opacity:.62;outline-offset:2px}
+.car-thumbs button{flex:none;width:5rem;height:3.5rem;padding:2px;border:2px solid transparent;border-radius:var(--r-sm);overflow:hidden;background:var(--surface);cursor:pointer;opacity:.62;outline-offset:2px}
 .car-thumbs button:hover{opacity:1}
 .car-thumbs button[aria-current=true]{border-color:var(--pop,var(--ink));opacity:1;box-shadow:0 0 0 1px var(--bg)}
-.car-thumbs img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;margin:0;border:0;border-radius:0}
+.car-thumbs img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border:0;border-radius:0}
 .car-prev,.car-next{flex:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;padding:0;border:1.5px solid var(--ink);border-radius:var(--r-pill);background:none;cursor:pointer}
 .car-prev:hover,.car-next:hover{background:var(--ink);color:var(--bg)}
 .car-prev svg,.car-next svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.car.on .car-cap{display:block;margin:.6rem 0 0;font-size:.875rem;color:var(--ink);max-width:65ch}
+.car.on .car-cap{display:block;margin:.6rem 0 0;font-size:.875rem;color:var(--ink);max-width:none}
 .car.on .car-n{display:block;margin:.15rem 0 0;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .car-note{margin:.75rem 0 0;font-size:.8125rem;color:var(--ink-2);max-width:65ch}
 @container story (max-width:36rem){.car.on .car-stage{height:min(22rem,78cqi)} .car-thumbs button{width:3.5rem;height:2.75rem} .car-prev,.car-next{width:2.75rem;height:2.75rem}}
@@ -73,3 +73,6 @@
 .story .vid{margin:2.5rem 0}
 .vid video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--r-md)}
 .vid video:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* tall pictures (a phone screenshot, say) stay at a sensible height instead of filling the screen */
+.story img.tall{width:auto;max-width:100%;max-height:36rem}

@@ -71,20 +71,20 @@ Three earlier surveys (64 responses) showed the challenges themselves landed: 56
 ### Version 1: a brief and a whiteboard
 
 :::carousel{caption="My private challenge note, then students' questions for a 'redesign a door' brief"}
-![A 20-minute student planner brief with a hidden twist and what to look for](img/v1-brief.png)
-![A whiteboard with 16 numbered client questions, from budget to accessibility, next to a door sketch](img/v1-whiteboard.jpg)
+![A 20-minute planner brief with a hidden twist](img/v1-brief.png)
+![A whiteboard of 16 client questions beside a door sketch](img/v1-whiteboard.jpg)
 :::
 
 Each challenge was a short note to myself: the brief, a hidden twist to reveal if students asked good questions, and what to look for. It worked, but running it was all on me.
 
 ### Version 2: a page everyone could see
 
-:::carousel{caption="The first Corporate Ascent site: rules, Health, the map and the Shop on one projectable page"}
-![Home: 'A design challenge adventure' with a hand-drawn three-week map and legend](img/v2-hero.png)
-![The weekly loop in seven steps, and the UX Habit: organize, communicate, document, design for the user](img/v2-weekly-loop.png)
-![Challenge Health: three Hearts and the five ways a team can lose one](img/v2-health.png)
-![The example 10-week map, from Week 1 Challenge to Week 10 Final Boss](img/v2-map.png)
-![D3 Procurement, the Shop: three random items a week, priced in Design Credits](img/v2-shop.png)
+:::carousel{caption="The first Corporate Ascent site, made in Figma Make with Slay the Spire as inspiration: rules, Health, the map and the Shop on one projectable page"}
+![Home: a three-week map and legend, made in Figma Make](img/v2-hero.png)
+![The weekly loop in seven steps, and the UX Habit](img/v2-weekly-loop.png)
+![Challenge Health: three Hearts, five ways to lose one](img/v2-health.png)
+![The example 10-week map, Week 1 to the Week 10 Final Boss](img/v2-map.png)
+![The Shop: three random items a week, priced in Credits](img/v2-shop.png)
 :::
 
 Students finally had a shared picture of the game. I still ran the timer in a separate tab.
@@ -96,15 +96,19 @@ Students finally had a shared picture of the game. I still ran the timer in a se
 The drawing communicates the decision. The drawing is not the decision.
 :::
 
-### Version 3: flexible, and too much
+### Version 3: too much flexibility costs time and effort
 
 :::carousel{caption="Three instructor views, each full of controls"}
-![Console: map, brief, hidden twist, answers, run sheet, timer and class resources on one screen](img/v3-console.png)
-![Desk: timer, run sheet, quick capture, rating and Health controls](img/v3-desk.png)
-![Projector: week, Hearts, Credits and Tokens, plus an instructor strip of 11 tabs](img/v3-projector.png)
+![Console: map, brief, twist, run sheet and timer in one view](img/v3-console.png)
+![Desk: timer, run sheet, quick capture and Health controls](img/v3-desk.png)
+![Projector: Hearts, Credits, Tokens and an 11-tab strip](img/v3-projector.png)
 :::
 
-Everything was editable. In class, I was switching between Console, Desk and Projector instead of listening to students.
+Everything was editable. In class, I was switching between Console, Desk and Projector instead of listening to students. The projector view alone had an 11-tab strip for me to manage.
+
+:::callout{tone=insight title="What worked in version 3"}
+Students really liked the voting. It was the mechanic I kept, and in version 4 they vote from their own devices.
+:::
 
 ## Key decisions
 
@@ -120,6 +124,10 @@ Everything was editable. In class, I was switching between Console, Desk and Pro
 
 Setup moved to Before Class, where one challenge file fills in most of it. Live Class is a single screen I can project safely. Private notes stay on a separate cheat sheet. When the timer hits zero, nothing moves until I say so.
 
+:::callout{tone=insight title="Decision: remove a step, don't add one"}
+In a real class, End Week was blocked until I finished Health Review. Now End Week finishes it at the current Hearts, so a clean week can end at full Hearts.
+:::
+
 ### Roles before rush
 
 Teams struggled to get started or to know who owned what. I added one-line role descriptions, a five-minute Team Huddle, time for follow-up questions and an early worked example. After that, I saw less confusion at the start and better clarifying questions. That's my observation, not a measured learning gain.
@@ -131,12 +139,20 @@ Questions are important even if they are "bad."
 ### A world worth coming back to
 
 :::carousel{caption="The student side, on a laptop and a phone"}
-![The student town on a laptop, signed in as a fictional Test Student](img/student-town-desktop.png)
+![The student town on a laptop, as a fictional Test Student](img/student-town-desktop.png)
 ![The same town on a 390 px phone](img/student-town-phone.png)
-![Inventory: class progress, reflection matches and recent weeks](img/student-inventory.png)
+![Inventory: class progress and recent weeks](img/student-inventory.png)
 :::
 
 Students sign in on their own devices, pick a role, vote in the Shop and look back at past weeks in Archives. The survey is reshaping the Shop too: Red Flag Review, a moment of expert critique while the work can still change, is replacing two overlapping items.
+
+:::callout{tone=insight title="Decision: stakes the class shares, and can recover from"}
+Hearts, Credits and Tokens belong to the whole class. Students can't vote for an item the class can't afford. Undo can't re-roll a Mystery Box either: in 200 test runs it gave four different prizes, so a box now keeps its first draw.
+:::
+
+:::callout{tone=note title="Decision: private by default"}
+Students only see what I publish. No student emails are stored, and my notes never reach a student device or the projector.
+:::
 
 [JARELL] The first class still offered Friendly Manager in the Shop vote. Change "is replacing" to "replaced" once the swap is live.
 
@@ -157,6 +173,10 @@ My flight notes scored teams on how close their self-rating was to mine. Version
 ## Building it with AI
 
 AI helped me explore mechanics, turn voice notes into decisions, prototype screens and write the code. I brought the rules, the visual direction and the teaching constraints, and pulled the build back whenever it got too complicated. Before release it passed 554 automated tests and two staging walkthroughs. Real devices still caught what tests didn't, like a button sitting off-screen at phone width.
+
+:::callout{tone=insight title="Two walkthroughs, eight findings"}
+In the first staging walkthrough, two of the eight findings were the interface not explaining a state that was actually correct.
+:::
 
 ## First class on student devices
 

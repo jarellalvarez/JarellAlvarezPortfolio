@@ -49,7 +49,7 @@ function image(attrs, f, coll, dir, locked) {
   if (locked) { const useLocked = m.locked, file = new URL(`${coll}/${dir}/${useLocked ? base.replace(/\.webp$/, '-locked.webp') : base}`, cache), w = useLocked ? 2000 : m.w;
     return `<img ${attrs.trim()} src="data:image/webp;base64,${readFileSync(file).toString('base64')}" width="${w}" height="${Math.round(m.h * w / m.w)}" loading="lazy" decoding="async">`; }
   const stem = base.replace(/\.webp$/, ''), set = ext => [...m.steps.map(w => `${url}${stem}-${w}.${ext} ${w}w`), `${url}${stem}.${ext} ${m.w}w`].join(', '), sizes = '(max-width: 760px) 100vw, 720px';
-  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img ${attrs.trim()} src="${url}${base}" data-full="${url}${base}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"></picture>`;
+  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img ${m.h > m.w * 1.3 ? 'class="tall" ' : ''}${attrs.trim()} src="${url}${base}" data-full="${url}${base}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"></picture>`;
 }
 
 // small 480px copy for carousel and timeline thumbnails (made by scripts/copy-assets.mjs)
