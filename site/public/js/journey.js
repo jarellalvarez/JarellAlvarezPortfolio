@@ -66,7 +66,7 @@
 
   /* Guided scroll: a gesture plays the whole next stage (the same idea as a stepped, scene-by-scene portfolio) */
   let lastStop = -1; const announce = i => { if (i === lastStop) return; lastStop = i; document.dispatchEvent(new CustomEvent('journey:stop', { detail: { i } })); };
-  let goT = 0, anim = 0, busy = false, lockUntil = 0, acc = 0, accT = 0, touchY = null, aim = -1, lastAbs = 0;
+  let streamLocked = false, goT = 0, anim = 0, busy = false, lockUntil = 0, acc = 0, accT = 0, touchY = null, aim = -1, lastAbs = 0;
   const nearest = () => { const p = maxScroll() > 0 ? scrollY / maxScroll() : 0; let b = 0, d = 9; STOPS.forEach((s, i) => { const dd = Math.abs(s - p); if (dd < d) { d = dd; b = i; } }); return b; };
   const ez = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out: a soft start, a soft landing
   function goTo(i, force) {
@@ -84,7 +84,10 @@
     // one gesture plays one whole stage. While it plays, only a fresh flick counts (see below). Right after, only a new flick counts, not the tail of the last one.
     const now = performance.now(), ad = Math.abs(e.deltaY), gap = now - accT, fresh = gap > 140 || ad > lastAbs * 1.4 + 2; lastAbs = ad; accT = now;   // a pause, or a clear speed-up inside a trackpad's momentum stream, is a new flick
     // after a short beat, a fresh flick mid-glide skips ahead one stage from where the page is now; the tail of the same flick never counts
-    if (busy) return;   // the next page waits until this one has finished moving
+    if (busy) { streamLocked = true; return; }   // the next page waits until this one has finished moving
+    // a trackpad flick keeps sending (smaller and smaller) events for a second after the page has landed. That tail belongs to the flick that already played, so it is ignored
+    // until the fingers have really stopped (a pause) or a new, harder flick begins.
+    if (streamLocked) { if (!fresh) return; streamLocked = false; acc = 0; }
     if (now < lockUntil) { if (!fresh) { lockUntil = Math.max(lockUntil, now + 80); return; } }   // a new, separate nudge always counts; only the fading tail of the last one is ignored
     if (gap > 180) acc = 0; acc += e.deltaY; if (Math.abs(acc) >= 2) { const d = acc > 0 ? 1 : -1; acc = 0; goTo(nearest() + d); }
   }, { passive: false });
