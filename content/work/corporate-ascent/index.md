@@ -10,6 +10,7 @@ summary: A classroom game for my BCIT design classes, rebuilt so students practi
 status: draft 5, visual-first. For Jarell's review. Design system, flows, wireframes and pixel inspo still to come
 order: 4
 tags: [Teaching, Game design, AI-assisted build]
+preview: /img/preview-corporate-ascent.webp
 stats:
   - value: "56 of 64"
     label: "earlier survey responses rated their challenge Good or Excellent"
