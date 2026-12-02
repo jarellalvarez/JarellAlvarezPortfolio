@@ -53,11 +53,13 @@ function image(attrs, f, coll, dir, locked) {
 }
 
 // small 480px copy for carousel and timeline thumbnails (made by scripts/copy-assets.mjs)
-function thumb(attrs, f, coll, dir) {
+function thumb(attrs, f, coll, dir, locked) {
   f = decodeURIComponent(f); const m = manifest[`${coll}/${dir}/${f}`], url = `/${coll === 'work' ? 'work' : 'earlier-img'}/${dir}/`;
   if (!m) return `<img ${attrs.trim()} src="${url}${f}" loading="lazy" decoding="async">`;
-  const w = Math.min(m.w, 480);
-  return `<img ${attrs.trim()} src="${url}${webp(f).replace(/\.webp$/, '')}-480.webp" width="${w}" height="${Math.round(m.h * w / m.w)}" loading="lazy" decoding="async">`;
+  const w = Math.min(m.w, 480), stem = webp(f).replace(/\.webp$/, ''), size = `width="${w}" height="${Math.round(m.h * w / m.w)}" loading="lazy" decoding="async"`;
+  // locked studies carry their thumbnails inside the encrypted page
+  if (locked) { const file = new URL(`${coll}/${dir}/${stem}-480.webp`, cache); if (existsSync(file)) return `<img ${attrs.trim()} src="data:image/webp;base64,${readFileSync(file).toString('base64')}" ${size}>`; }
+  return `<img ${attrs.trim()} src="${url}${stem}-480.webp" ${size}>`;
 }
 
 // locked = true embeds images inside the HTML so they travel encrypted with the text
@@ -77,7 +79,7 @@ export function render(md, { dir, meta, coll = 'work' }, locked = false) {
     .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, l, t) => { let id = slugify(t) || 'section', n = 2; const b = id; while (seen.has(id)) id = `${b}-${n++}`; seen.add(id); return `<h${l} id="${id}" data-slug="${id}">${t}</h${l}>`; })
     // figure + caption first (the caption is the image's own alt text), then each image becomes a responsive <picture>
     .replace(/<p><img ([^>]*?)alt="([^"]*)"([^>]*)><\/p>/g, '<figure><img $1alt="$2"$3><figcaption>$2</figcaption></figure>')
-    .replace(/<img ([^>]*?)data-thumb ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, b, f, c) => thumb(a + b + c, f, coll, dir))
+    .replace(/<img ([^>]*?)data-thumb ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, b, f, c) => thumb(a + b + c, f, coll, dir, locked))
     .replace(/<img ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, f, c) => image(a + c, f, coll, dir, locked))
     ;
   // a study that opens with a picture: that hero loads right away, everything else stays lazy

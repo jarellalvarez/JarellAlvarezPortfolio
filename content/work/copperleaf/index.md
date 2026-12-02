@@ -25,6 +25,13 @@ stats:
 
 ![A value model in Copperleaf Value](img/value-model.jpg)
 
+:::glance
+- **Problem:** Framework Designer was powerful but hard to learn, so internal teams built slow, complex demos and clients got lost.
+- **What I did:** Led design on a 6-month cycle: research, 23 ideas, three tested directions.
+- **What changed:** A resource guide shipped in the product, and an assistant was tried through Pendo with no developer time.
+- **Where it stands:** Usability baseline set (SUS 64.7) for measuring future changes.
+:::
+
 ## Overview
 
 Copperleaf makes decision software for people who manage critical infrastructure. Framework Designer is the part where a company defines what "value" means to them, so every investment gets scored the same way.
@@ -43,14 +50,10 @@ I led design on a 6-month cycle to figure out where people were getting stuck an
 - A first version of a guided assistant, tried out through Pendo with no developer time, which saved an estimated 3 months of build
 - A usability baseline (SUS 64.7) the team could measure future changes against
 
-![The Framework Designer Guide: how the pieces of a value model connect, with definitions below](img/resource-guide.jpg)
-
-:::pair
-
-![Research synthesis](img/research-1.jpg)
-
-![Wireframing](img/wireframing.jpg)
-
+:::carousel{caption="The guide that shipped, and the research and wireframes behind it"}
+![The Framework Designer Guide, with definitions below](img/resource-guide.jpg)
+![Research synthesis in Dovetail](img/research-1.jpg)
+![Early wireframes for the assistant and guides](img/wireframing.jpg)
 :::
 
 ## The problem
@@ -59,7 +62,9 @@ Changing a value model used to mean writing C#. That made the technical team a b
 
 Framework Designer fixed that on paper. In practice, new hires were slow to build demos, the demos came out too complex, and clients couldn't find the data they cared about.
 
-> It's really hard to make any changes to a questionnaire specifically, like maybe you need to remove a prompt or you need to change the order.
+:::quote{by="Internal user, research interview"}
+It's really hard to make any changes to a questionnaire specifically, like maybe you need to remove a prompt or you need to change the order.
+:::
 
 Internal NPS for the tool ranged from -10 to +25.
 
@@ -93,10 +98,9 @@ One theme kept coming up. Navigation was nested inside nested inside nested, and
 
 **Round two: 10 contextual inquiry sessions in one week.** People shared their screen and ran real tasks in a test environment, then filled out a SUS questionnaire.
 
-- SUS score: 64.7, a D-. Below 68 points to serious usability problems.
-- Only one person completed the tasks.
-
-That gave us a baseline and confirmed the problem was real, not a feeling.
+:::callout{tone=insight title="Baseline: SUS 64.7"}
+A D-, and below 68 points to serious usability problems. Only **1** of 10 people completed the tasks. That confirmed the problem was real, not a feeling.
+:::
 
 ## Decision 1: get 23 ideas out fast, then cut
 
@@ -116,6 +120,10 @@ Three directions made it through:
 
 I built mid-fi prototypes of all three and tested them with 6 users over 4 days. Same scenario each time: create a prompt from scratch and add it to a questionnaire. Then each person ranked the three.
 
+:::callout{tone=insight title="Users ranked the three directions (out of 18)"}
+**Clippy assistant 15**, Choose Your Own Adventure **14**, Overworld map **7**.
+:::
+
 - **Clippy assistant: 15 out of 18.** Right amount of guidance without changing the UI they already knew.
 - **Choose Your Own Adventure: 14.** Easy to follow, fewer mistakes, but they missed the normal menu.
 - **Overworld map: 7.** Helpful once found, but the map button was hard to spot.
@@ -134,11 +142,16 @@ So we split it.
 
 **First, the map.** Before handoff I presented it to the design team, and the feedback changed the direction late. The PMs and I realigned: the real need was helping people understand the framework, more than redesigning navigation. The map became a resource guide with overviews, diagrams and definitions. We kept it as a flat, static page on purpose to fit the budget and timeline, and reused a pattern from another Copperleaf product (help icon, hover card, full-page modal). It also set the pattern for other help resources that followed.
 
-![Design team feedback on the guide, with their notes in orange](img/design-team-feedback.jpg)
-
+:::carousel{caption="The guide after design team feedback"}
+![Design team feedback on the guide, notes in orange](img/design-team-feedback.jpg)
 ![Layout options explored after the feedback](img/layout-explorations.jpg)
+:::
 
-**Then the assistant.** The idea was a helper for building value frameworks, sitting inside the tool people already used. Instead of waiting for a dev slot, I used Pendo, which we already had, in two ways: to see how people were using Framework Designer today, and to put a first version of the assistant experience in front of them. No developer time, value to users right away, and an estimated 3 months saved. It also let us keep learning before committing engineering to a full build.
+**Then the assistant.** The idea was a helper for building value frameworks, sitting inside the tool people already used. Instead of waiting for a dev slot, I used Pendo, which we already had, in two ways: to see how people were using Framework Designer today, and to put a first version of the assistant experience in front of them. No developer time, value to users right away. It also let us keep learning before committing engineering to a full build.
+
+:::callout{tone=insight title="Decision: skip the dev queue"}
+Developer estimates put the assistant at up to 3 months for one developer. Starting in Pendo saved an estimated **3 months** of build.
+:::
 
 ![Pendo's Resource Center, shown here for reference. The assistant's first version used this pattern](img/pendo-resource-center.jpg)
 

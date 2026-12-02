@@ -23,6 +23,13 @@ stats:
 
 ![Two dashboard directions compared during the project](img/dashboard-comparison.png)
 
+:::glance
+- **Problem:** Clients ran hiring through email and manual coordination, and couldn't see where things stood.
+- **What I did:** Led design of a self-serve client portal, from user flow to high-fidelity screens.
+- **What changed:** The first release shrank to three actions, and five groups agreed on one direction.
+- **Where it stands:** Designed and aligned in under two weeks (Apr 24 to May 6, 2026).
+:::
+
 ## Overview
 
 MAVI places talent with client companies. Clients were running the whole hiring process through email, manual coordination and a handful of disconnected tools. They couldn't see where things stood, and almost every step needed someone at MAVI to push it along.
@@ -65,13 +72,22 @@ The brief was a self-serve portal that covers the whole hiring lifecycle and is 
 
 ![The hiring flow mapped end to end](img/user-flow.png)
 
+:::timeline{label="The four decisions, in order"}
+- **Decision 1** · Two versions, then merge · img/dashboard-comparison.png
+- **Decision 2** · Take it to the people who talk to clients · img/scheduling-comparison.png
+- **Decision 3** · Guide the decision, cut the rest · img/candidates-comparison.png
+- **Decision 4** · The MVP is what you leave out · img/navigation-comparison.png
+:::
+
 ## Decision 1: two versions, then merge
 
 I started from the product spec and built a clickable first version: a modular, data-rich dashboard designed to scale.
 
 Our PM built a parallel version at the same time, focused on what a client would realistically do in a first release.
 
-Mine was more complete. His was closer to how people would use it. We put them side by side and merged: keep the strong components from mine, strip the complexity his version showed we didn't need.
+:::callout{tone=insight title="Decision: merge the two"}
+Mine was more complete. His was closer to how people would use it. We put them side by side, kept the strong components from mine and stripped the complexity his version showed we didn't need.
+:::
 
 ![My dashboard direction beside the PM's](img/dashboard-comparison.png)
 
@@ -92,7 +108,9 @@ That session changed the product more than any other.
 
 **The match score had to go.**
 
-> A 20% match looks terrible and we cannot explain that to customers.
+:::quote{by="Feedback session with Platform, Sales and Customer Success"}
+A 20% match looks terrible and we cannot explain that to customers.
+:::
 
 I'd added it to help clients scan. It did the opposite. A number without an explanation creates doubt, and it competes with the client's own judgment. We removed it completely.
 
@@ -110,7 +128,11 @@ I'd added it to help clients scan. It did the opposite. A number without an expl
 
 Engineering feedback and another round with the PM showed the candidate cards were still doing too much. View profile, give feedback, proceed, pass: four actions competing on every card.
 
-I cut it to two primary actions, proceed or pass. Viewing the profile moved to a hover, feedback to a modal. Feedback prompts moved too, from right after scheduling to after the interview, when the client has something to say.
+:::callout{tone=insight title="Decision: four actions became two"}
+I cut each card to two primary actions, proceed or pass. Viewing the profile moved to a hover, and feedback moved to a modal.
+:::
+
+Feedback prompts moved too, from right after scheduling to after the interview, when the client has something to say.
 
 ## Decision 4: the MVP is what you leave out
 
@@ -120,7 +142,11 @@ I reduced text sizes, opened up spacing and used subtle background color to sepa
 
 ![Navigation before and after](img/navigation-comparison.png)
 
-Scope got the same treatment. Billing, messaging and the advanced dashboard were all on the table. We deferred them. The first version does three things: review candidates, schedule interviews, sign agreements.
+Scope got the same treatment. Billing, messaging and the advanced dashboard were all on the table.
+
+:::callout{tone=insight title="Decision: three actions in the first release"}
+We deferred billing, messaging and the advanced dashboard. The first version does three things: review candidates, schedule interviews, sign agreements.
+:::
 
 ![The MVP flow](img/mvp-flow.png)
 

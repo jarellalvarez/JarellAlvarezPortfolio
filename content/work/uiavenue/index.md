@@ -15,13 +15,18 @@ preview: /img/preview-ui-avenue.webp
 
 ![UI Avenue Analytics](img/screen-10.jpg)
 
+:::glance
+- **Problem:** Google Analytics is confusing and gives shop owners data without a clear purpose.
+- **What I did:** Led the design: research, onboarding, wireframes, the design system and the final product.
+- **What changed:** An analytics app for Shopify owners that turns the data into reports a busy owner can read.
+- **Where it stands:** Launched. When the pandemic hit in 2020 the company needed less design support, and I stayed on until April 2021.
+:::
+
 ## At a glance
 
 UI Avenue was a small team of developers, designers and marketers building apps for Shopify store owners. Our first product was an analytics app that turned Google Analytics into reports a busy owner could read.
 
-I led the design: research, onboarding, wireframes, the design system and the final product.
-
-The app launched. When the pandemic hit in 2020 the company kept going but needed less design support, and I stayed on until April 2021. What follows is the write-up from 2019, as I wrote it then.
+What follows is the write-up from 2019, as I wrote it then.
 
 ## Overview (2019)
 
@@ -31,11 +36,12 @@ Shopify is empowering independent business owners everywhere, generating billion
 
 Discovering who will use our app meant doing a deep dive into our competition. There were only two major players in the shopify store and both had five stars with hundreds of reviews.
 
-![competition 1](img/screen-01.jpg)
+:::carousel{caption="The two competitors in the Shopify app store"}
+![First competitor: a homepage of two columns listing every type of data](img/screen-01.jpg)
+![Second competitor: a stronger dashboard with organized structure](img/screen-02.jpg)
+:::
 
 Our first competitor had 200+ reviews with a 4.5 rating but their homepage consisted of two columns listing every type of data out there and was a disheveled mess.
-
-![competition 2](img/screen-02.jpg)
 
 Our next competitor had a stronger dashboard experience, more features, organized site structures and gave users data that they needed in an organized fashion. Key features included:
 
@@ -51,9 +57,10 @@ Our next competitor had a stronger dashboard experience, more features, organize
 
 I consolidated my research into personas to ensure that my designs were focused on solving the problem and meeting my users’ needs. Humanizing the research helped me empathize and advocate for my user by digging down into motivations, frustrations, and their overall goals.
 
-![user one](img/screen-03.jpg)
-
-![user two](img/screen-04.jpg)
+:::carousel{caption="The user personas"}
+![User persona one](img/screen-03.jpg)
+![User persona two](img/screen-04.jpg)
+:::
 
 ## Roles and Responsibilities
 
@@ -67,15 +74,16 @@ With a daunting start I needed to be knowledgeable in each aspect of an online b
 
 Before I began anything, I established a Trello board to help keep myself organized and set reminders for any tasks that’s due.
 
-![competition](img/screen-05.jpg)
+![The Trello board I used to keep organized](img/screen-05.jpg)
 
 ## Wireframing
 
 By creating multiple wireframe iterations focusing on mobile and doing basic usability testing by getting feedback from the product stakeholders, I was able to help position us with a clear competitive advantage from the start. This was also where a majority of my brainstorming and understanding how the app started. I began to flush out different key features and how the user would interact with them. I find it easier to get all my thoughts down on paper where I can interpret things more clearly.
 
-![wireframing 1](img/screen-06.jpg)
-
-![wireframing 2](img/screen-07.jpg)
+:::carousel{caption="Just a small portion of my wireframes"}
+![Early wireframes, part one](img/screen-06.jpg)
+![Early wireframes, part two](img/screen-07.jpg)
+:::
 
 Just a small portion of my wireframes
 
@@ -83,27 +91,29 @@ Just a small portion of my wireframes
 
 During our onboarding process I’ve aimed to help users understand that we have solutions to their problems. “Customers with a positive perception of their onboarding experience are far less likely to churn within the first 21 days of using a new product” The first steps are reminders about the personal info that we’re grabbing and slowly asking users personal questions. Since our app takes a very long time to grab data from places like google analytics (unless their starting without it) our users will be given a loading bar and percentage outlining things that’s going on in the background so they’re not left alone. To further their experience, users will set up their trackable sales goals aka KPI’s (Key Performance Indicators). They’ll also be given access to the site while things are loading and seeing empty states acknowledging loading time. Prioritizing access to support during their set up and afterwards will help drive our mission to help users sort through their data and understand our app. As Julie Zhou, VP of Product Design at Facebook says: "No one cares about the thing you’ve designed until they get past the beginning"
 
-![persona 2](img/screen-08.jpg)
+![An onboarding screen](img/screen-08.jpg)
 
 ## Creating a Design System
 
 I created my design system by establishing harmonious resizable layouts and testing our multiple variations of colours for charts and greys. Maintenance soon became a breeze with the help of Sketch add ons like Lazy Styles and Find and Replace Layers. The toughest challenge was creating consistent card designs, and once I ironed out how card sizes can be mixed and matched as per layout, designing for desktop was easily translated to mobile saving time.
 
-![persona 2](img/screen-09.jpg)
-
-![persona 2](img/screen-10.jpg)
+:::carousel{caption="The design system"}
+![The design system, part one](img/screen-09.jpg)
+![The design system, part two](img/screen-10.jpg)
+:::
 
 ## Style Guide
 
 I created a style guide ensuring each component is documented to ensure all of our stakeholders were kept up to date. Zeplin was a huge help when it came to exporting designs quickly to Dev.
 
-![style guide](img/screen-11.jpg)
+![The style guide, with each component documented](img/screen-11.jpg)
 
 ## Final Product
 
-![design system 1](img/screen-12.jpg)
-
-![design system 2](img/screen-13.jpg)
+:::carousel{caption="The final product"}
+![The final product, part one](img/screen-12.jpg)
+![The final product, part two](img/screen-13.jpg)
+:::
 
 ## What happened next
 

@@ -34,7 +34,7 @@ for (const [coll, out] of [['work', 'work'], ['earlier', 'earlier-img']]) {
     const src = new URL(`${dir}/img/`, collDir), cdir = new URL(`${coll}/${dir}/`, cache);
     mkdirSync(cdir, { recursive: true }); mkdirSync(new URL(`${out}/${dir}/`, pub), { recursive: true });
     const { content } = matter(readFileSync(new URL(`${dir}/index.md`, collDir), 'utf8'));
-    const pubMd = content.split(LOCK)[0].replace(/<!--(?! lock -->)[\s\S]*?-->/g, ''), publicRefs = new Set(refs(pubMd)), thumbs = thumbRefs(pubMd);
+    const pubMd = content.split(LOCK)[0].replace(/<!--(?! lock -->)[\s\S]*?-->/g, ''), publicRefs = new Set(refs(pubMd)), thumbs = thumbRefs(content.replace(/<!--(?! lock -->)[\s\S]*?-->/g, ''));
     // video files and posters named in the public part are copied as they are
     const vdir = new URL(`${dir}/video/`, collDir);
     if (existsSync(vdir)) { mkdirSync(new URL(`${out}/${dir}/video/`, pub), { recursive: true });

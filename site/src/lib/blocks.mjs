@@ -23,18 +23,18 @@ export function blocks(md, { dir }) {
     },
     callout(a, body) {
       const tone = a.tone === 'note' ? 'note' : 'insight';
-      return `<aside class="callout callout-${tone}">${a.title ? `<strong>${esc(a.title)}</strong>` : ''}<p>${inline(body.trim())}</p></aside>`;
+      return `<aside class="callout callout-${tone}">${a.title ? `<span class="callout-t">${esc(a.title)}</span>` : ''}<p>${inline(body.trim())}</p></aside>`;
     },
     quote(a, body) {
       return `<figure class="pull"><blockquote><p>${inline(body.trim())}</p></blockquote>${a.by ? `<figcaption>${esc(a.by)}</figcaption>` : ''}</figure>`;
     },
-    timeline(_, body) {
+    timeline(a, body) {
       const items = [...body.matchAll(/^- \*\*(.+?)\*\*\s*·\s*(.+?)(?:\s*·\s*(img\/\S+?))?(?:\s*·\s*#(\S+))?\s*$/gm)];
       if (!items.length) fail('timeline has no items. Use: - **Label** · text · img/file.png');
       const lis = items.map(m => { const slug = m[4] || target(m[1]);
         const inner = `${m[3] ? `<img data-thumb alt="" src="${m[3]}">` : ''}<b>${esc(m[1])}</b><span>${inline(m[2])}</span>`;
         return `<li>${slug ? `<a href="#${slug}" data-go="${slug}">${inner}</a>` : `<div>${inner}</div>`}</li>`; });
-      return `<nav class="tl" aria-label="The versions, in order"><ol>${lis.join('')}</ol></nav>`;
+      return `<nav class="tl" aria-label="${esc(a.label || 'The versions, in order')}"><ol>${lis.join('')}</ol></nav>`;
     },
     carousel(a, body) {
       const list = imgs(body);

@@ -53,7 +53,7 @@ How engaged was the quietest in the room? Did quiet people feel heard?
 ### What students told me
 
 :::callout{tone=insight title="Survey of 22 students"}
-14 named learning and improving skills. 12 named working with classmates. Only 4 named competing. The top request was seeing their own growth over time (8).
+**14** named learning and improving skills. **12** named working with classmates. Only **4** named competing. The top request was seeing their own growth over time (**8**).
 :::
 
 Three earlier surveys (64 responses) showed the challenges themselves landed: 56 rated them Good or Excellent. The problem was keeping that energy for ten weeks, without making competition the point.

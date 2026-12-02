@@ -9,7 +9,7 @@ const R = md => render(md, { dir: 'x', meta: {} });
 test('glance, callout and quote render as plain HTML', () => {
   const h = R(':::glance\n- **Problem:** one\n- **Where it stands:** two\n:::\n\n:::callout{tone=note title="A title"}\nShort **note**.\n:::\n\n:::quote{by="A student"}\nHello.\n:::\n');
   assert.match(h, /<dl class="glance"[^>]*><div><dt>Problem<\/dt><dd>one<\/dd><\/div><div><dt>Where it stands<\/dt>/);
-  assert.match(h, /<aside class="callout callout-note"><strong>A title<\/strong><p>Short <strong>note<\/strong>\.<\/p>/);
+  assert.match(h, /<aside class="callout callout-note"><span class="callout-t">A title<\/span><p>Short <strong>note<\/strong>\.<\/p>/);
   assert.match(h, /<figure class="pull"><blockquote><p>Hello\.<\/p><\/blockquote><figcaption>A student<\/figcaption>/);
   assert.ok(!h.includes(':::') && !h.includes('@@B'));
 });
