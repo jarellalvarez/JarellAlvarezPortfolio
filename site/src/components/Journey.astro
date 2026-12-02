@@ -63,11 +63,9 @@ for (const x of [...wins, ...pvs]) if (x.preview?.startsWith('/')) {
 <nav class="j-prog" aria-label="Tour progress">
   <ol>
     <li><button type="button" data-s="0"><span>homescreen</span></button></li>
-    <li><button type="button" data-s="1"><span>mavi</span></button></li>
-    <li><button type="button" data-s="2"><span>copperleaf</span></button></li>
-    <li><button type="button" data-s="3"><span>ui avenue</span></button></li>
-    <li><button type="button" data-s="4"><span>more places</span></button></li>
-    <li><button type="button" data-s="5"><span>goodbye</span></button></li>
+    {wins.map((w, i) => <li><button type="button" data-s={i + 1}><span>{String(w.label).replace(/ (Client Portal|\d.*)$/, '').toLowerCase()}</span></button></li>)}
+    <li><button type="button" data-s={wins.length + 1}><span>more places</span></button></li>
+    <li><button type="button" data-s={wins.length + 2}><span>goodbye</span></button></li>
   </ol>
 </nav>
 <noscript><style>

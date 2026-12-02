@@ -45,7 +45,7 @@
     t = setTimeout(() => { say.classList.remove('on'); cur = ''; li++; if (li >= LINES.length) { li = 0; rounds++; } if (calm || rounds >= 2) { quiet = true; return; } t = setTimeout(next, 8000); }, 5000);
   }
   // while the scroll tour plays, the helper always shows the line for the stop you are on (it stays until the next stop, and comes back when you scroll up)
-  const TOUR = { 1: 'This is MAVI, a client portal I led from brief to build.', 2: 'Copperleaf: research for an enterprise tool, shipped as a guide.', 3: 'UI Avenue, a Shopify analytics app I helped start.', 4: 'A few more places: about me, community, photos and kind words.', 5: "That's the tour. Ask me anything below." };
+  const TOUR = { 1: 'This is MAVI, a client portal I led from brief to build.', 2: 'Copperleaf: research for an enterprise tool, shipped as a guide.', 3: 'UI Avenue, a Shopify analytics app I helped start.', 4: 'Corporate Ascent, a classroom game I built for my BCIT students.', 5: 'A few more places: about me, community, photos and kind words.', 6: "That's the tour. Ask me anything below." };
   let typeT = 0, cur = '';
   const show = (m, mood = 'happy') => {
     if (cur === m && say.classList.contains('on')) return; cur = m; clearInterval(typeT);

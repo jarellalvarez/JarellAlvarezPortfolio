@@ -9,7 +9,14 @@
     toys = document.querySelector('.toys'), hint = document.querySelector('.j-hint'), hintT = document.getElementById('j-hint-t'), prog = document.querySelector('.j-prog'), marks = [...document.querySelectorAll('.j-prog li')],
     end = stage.querySelector('.j-end'), wins = [...stage.querySelectorAll('.j-win')], pvs = [...stage.querySelectorAll('.j-pv')],
     flow = matchMedia('(max-width:720px), (max-height:560px), (prefers-reduced-motion:reduce)');
-  const STOPS = [0, .2, .34, .48, .66, 1], MID = [0, .1, .27, .41, .57, .83];
+  // Stops: the home screen, one per window (all done by .46), one per "more places" card (.6 on, one card on screen at a time), then the end screen.
+  // The progress marks are: home screen, each window, more places (its first card), goodbye. MARKSTOP says which stop each mark goes to.
+  const nW = wins.length, nP = pvs.length, WD = Math.min(.14, .36 / Math.max(1, nW)), W0 = .46 - nW * WD, P0 = .6, PD = nP > 1 ? Math.min(.1, .3 / (nP - 1)) : .1;
+  const pvStop = j => P0 + j * PD, lastPv = nP ? pvStop(nP - 1) : P0;
+  const STOPS = [0, ...wins.map((_, i) => W0 + (i + 1) * WD), ...pvs.map((_, j) => pvStop(j)), 1];
+  const MARKSTOP = [0, ...wins.map((_, i) => i + 1), nW + 1, STOPS.length - 1];
+  const MID = MARKSTOP.map((si, k) => k === 0 ? 0 : (STOPS[k === MARKSTOP.length - 1 ? STOPS.length - 2 : MARKSTOP[k - 1]] + STOPS[si]) / 2);
+  const markOf = si => { let m = 0; MARKSTOP.forEach((x, k) => { if (si >= x) m = k; }); return m; };
   const topEls = () => [...nav.querySelectorAll('ul a')], railEls = () => [...rail.querySelectorAll('.r-item span')];
   const cl = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, lerp = (a, b, t) => a + (b - a) * t;
   let deltas = [], last = -1, raf = 0, needMeasure = false;
@@ -43,12 +50,12 @@
     marks.forEach((li, i) => { li.classList.toggle('on', i === cur); li.classList.toggle('prev', i === cur - 1); const b = li.firstElementChild; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     // the windows cascade (any number, all done before .46), then recede
     const rec = ease(cl(p, .46, .56));
-    wins.forEach((w, i) => { const d = Math.min(.14, .4 / wins.length), s = .06 + i * d, t = ease(cl(p, s, s + d)); w.style.transform = `translate(-50%,${(1 - t) * vh * 1.05 + i * 30 - rec * 70}px) rotate(${(i - (wins.length - 1) / 2) * 1.2 * t}deg) scale(${lerp(.94, 1, t) * lerp(1, .8, rec)})`; w.style.opacity = t > 0 ? 1 : 0; w.style.zIndex = i; vis(w, t > .02 && rec < .98); });
-    // four previews stack into a 2x2 grid
-    pvs.forEach((v, i) => { const s = .47 + i * .035, t = ease(cl(p, s, s + .08)); const o = ease(cl(p, .69 + (pvs.length - 1 - i) * .035, .69 + (pvs.length - 1 - i) * .035 + .1)), k = Math.min(t, 1 - o);
-      v.style.transform = `translateY(${(1 - k) * vh * .9}px) rotate(${(i % 2 ? 1 : -1) * 2 * (1 - k)}deg) scale(${lerp(.9, 1, k)})`; v.style.opacity = t > 0 ? 1 : 0; v.style.zIndex = i; vis(v, t > .02 && o < .98); });
+    wins.forEach((w, i) => { const d = WD, s = W0 + i * d, t = ease(cl(p, s, s + d)); w.style.transform = `translate(-50%,${(1 - t) * vh * 1.05 + i * 30 - rec * 70}px) rotate(${(i - (wins.length - 1) / 2) * 1.2 * t}deg) scale(${lerp(.94, 1, t) * lerp(1, .8, rec)})`; w.style.opacity = t > 0 ? 1 : 0; w.style.zIndex = i; vis(w, t > .02 && rec < .98); });
+    // the "more places" cards come one at a time: each rises in, holds, then lifts away as the next arrives
+    pvs.forEach((v, j) => { const sj = pvStop(j), en = ease(cl(p, sj - PD * .8, sj)), lv = ease(cl(p, sj + (j < nP - 1 ? PD * .2 : .02), sj + (j < nP - 1 ? PD : .1))), k = en * (1 - lv);
+      v.style.transform = `translateY(${(1 - en) * vh * .6 - lv * vh * .22}px) scale(${lerp(.94, 1, en) * lerp(1, .94, lv)})`; v.style.opacity = k; v.style.zIndex = j; vis(v, k > .02); });
     // the end screen
-    const e = ease(cl(p, .74, 1)); end.style.transform = `translateY(${(1 - e) * 105}vh)`; vis(end, e > .02);
+    const e = ease(cl(p, lastPv, 1)); end.style.transform = `translateY(${(1 - e) * 105}vh)`; vis(end, e > .02);
     rail.classList.toggle('on-dark', e > .5); prog.classList.toggle('on-dark', e > .5); document.body.classList.toggle('j-dark', e > .5);
   }
   function update() {
@@ -65,14 +72,14 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   /* Guided scroll: a gesture plays the whole next stage (the same idea as a stepped, scene-by-scene portfolio) */
-  let lastStop = -1; const announce = i => { if (i === lastStop) return; lastStop = i; document.dispatchEvent(new CustomEvent('journey:stop', { detail: { i } })); };
+  let lastStop = -1; const announce = i => { if (i === lastStop) return; lastStop = i; document.dispatchEvent(new CustomEvent('journey:stop', { detail: { i: markOf(i) } })); };
   let streamLocked = false, goT = 0, anim = 0, busy = false, lockUntil = 0, acc = 0, accT = 0, touchY = null, aim = -1, lastAbs = 0;
   const nearest = () => { const p = maxScroll() > 0 ? scrollY / maxScroll() : 0; let b = 0, d = 9; STOPS.forEach((s, i) => { const dd = Math.abs(s - p); if (dd < d) { d = dd; b = i; } }); return b; };
   const ez = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out: a soft start, a soft landing
   function goTo(i, force) {
     if (flow.matches || calm || i < 0 || i >= STOPS.length || (busy && !force)) return;
     cancelAnimationFrame(anim); const from = scrollY, to = Math.round(STOPS[i] * maxScroll()), dist = Math.abs(to - from); if (!dist) { busy = false; return; }
-    aim = i; busy = true; goT = performance.now(); document.dispatchEvent(new CustomEvent('journey:go', { detail: { i } })); const dur = Math.min(800, 400 + dist / Math.max(1, maxScroll()) * 1215), t0 = performance.now(); window.Face?.ride(dur, to > from ? 1 : -1);
+    aim = i; busy = true; goT = performance.now(); document.dispatchEvent(new CustomEvent('journey:go', { detail: { i: markOf(i) } })); const dur = Math.min(800, 400 + dist / Math.max(1, maxScroll()) * 1215), t0 = performance.now(); window.Face?.ride(dur, to > from ? 1 : -1);
     const tick = now => { const t = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ez(t)); if (t < 1) anim = requestAnimationFrame(tick); else { busy = false; lockUntil = performance.now() + 80; announce(i); } };
     anim = requestAnimationFrame(tick);
   }
@@ -103,7 +110,7 @@
   const tEnd = e => { if (touchY === null || calm || ignore(e.target)) { touchY = null; return; } const dy = touchY - e.changedTouches[0].clientY; touchY = null; if (Math.abs(dy) > 8 && !canScroll(e.target, dy)) goTo(nearest() + (dy > 0 ? 1 : -1)); };
   let touching = false; const bindTouch = () => { const on = !flow.matches && !calm; if (on === touching) return; touching = on; const f = on ? 'addEventListener' : 'removeEventListener'; window[f]('touchstart', tStart, { passive: true }); window[f]('touchmove', tMove, { passive: false }); window[f]('touchend', tEnd); };
   bindTouch(); flow.addEventListener('change', bindTouch);
-  marks.forEach((li, i) => li.firstElementChild.addEventListener('click', () => { if (calm) scrollTo(0, Math.round(STOPS[i] * maxScroll() + (i ? 2 : 0))); else goTo(i, true); }));
+  marks.forEach((li, i) => li.firstElementChild.addEventListener('click', () => { const si = MARKSTOP[i]; if (calm) scrollTo(0, Math.round(STOPS[si] * maxScroll() + (si ? 2 : 0))); else goTo(si, true); }));
   const go = top => scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
   document.getElementById('j-top')?.addEventListener('click', () => { if (calm) go(0); else goTo(0, true); const h = document.querySelector('.hero h1'); if (h) { h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), calm ? 0 : 1500); } });
   document.getElementById('j-ask')?.addEventListener('click', () => document.querySelector('.bbtn')?.click());
