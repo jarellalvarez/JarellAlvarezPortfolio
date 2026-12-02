@@ -1,0 +1,376 @@
+{
+  "work/mavi/dashboard-comparison": {
+    "page": "/work/mavi/",
+    "status": "approved",
+    "placement": "Under 'What changed along the way'",
+    "alt": "Side-by-side wireframes of two MAVI client portal overview screens, Option A and Option B, with a note about users jumping by urgency.",
+    "caption": "Users don't follow ideal flows, they jump based on urgency. The overview had to work for that, so Option B groups candidates, team and invoices into cards."
+  },
+  "work/mavi/dashboard-hero": {
+    "page": "/work/mavi/",
+    "status": "approved",
+    "placement": "Top of page, replaces the current first image",
+    "alt": "High-fidelity MAVI client portal dashboard with a next interview bar, summary stat tiles and four quick access cards.",
+    "caption": "Clients couldn't see where things stood. This previewed where we wanted to head: one home screen that shows what needs attention next.",
+    "note": "Names, logos and data shown in the UI are placeholders (confirmed by Jarell)"
+  },
+  "work/mavi/navigation-comparison": {
+    "page": "/work/mavi/",
+    "status": "approved",
+    "placement": "Near the bottom, above the locked section",
+    "alt": "Before and after of the portal navigation, a dense boxed sidebar on the left and a lighter, more spaced one on the right.",
+    "caption": "The cards stay the same while the navigation gets lighter and the current item is easier to spot.",
+    "note": "Client logo, URL and role names in the mockup are fake placeholders, OK to show (confirmed by Jarell)"
+  },
+  "work/mavi/user-flow-blurred": {
+    "page": "/work/mavi/",
+    "status": "approved",
+    "placement": "Under 'What I delivered', before the MVP flow",
+    "alt": "Blurred user flow diagram with three labelled paths for new and returning users.",
+    "caption": "I had to create a new user flow from scratch for new clients. Blurred for confidentiality. Decisions and screens are shared on request.",
+    "note": "Source '0.5 - User Flow.png' lightly blurred (Gaussian radius 4 at 2868px wide) so node text is unreadable. Only ship the blurred file. Disable lightbox zoom and do not use the original as data-full."
+  },
+  "work/mavi/mvp-flow": {
+    "page": "/work/mavi/",
+    "status": "approved",
+    "placement": "Under 'What I delivered', after the blurred user flow",
+    "alt": "Core MVP flow diagram: Dashboard, Candidate, Interview and Agreement in teal, then Billing in grey.",
+    "caption": "The first release stayed on three actions: review candidates, schedule interviews, sign agreements. Billing was deferred to the backlog."
+  },
+  "work/copperleaf/value-model": {
+    "page": "/work/copperleaf/",
+    "status": "approved",
+    "placement": "Top of page (unchanged)",
+    "alt": "Copperleaf Value screen showing Asset Risk Model - Thermal as a branching diagram of risk measures, with a description panel.",
+    "caption": "Value models like this are built in Framework Designer. New hires were slow to build demos with it.",
+    "note": "Public screenshot taken from the Copperleaf website, so no higher-resolution original exists (775x500). Do not upscale."
+  },
+  "work/copperleaf/navigation-guide": {
+    "page": "/work/copperleaf/",
+    "status": "approved",
+    "placement": "Below the Overview stats, above 'What came out of it' (unchanged)",
+    "alt": "Navigation Guide pop-up in Framework Designer linking foundations like value models to questionnaires and measures.",
+    "caption": "Framework Designer was powerful but hard to learn. I designed this guide as a quick overview of how its sections link.",
+    "note": "Jarell designed this guide; it works as a quick overview resource. This is separate from the 'resource map' (see resource-guide), so do not call it the resource map."
+  },
+  "work/copperleaf/resource-guide": {
+    "page": "/work/copperleaf/",
+    "status": "approved",
+    "placement": "Right after 'What came out of it' (unchanged)",
+    "alt": "Framework Designer Guide flow diagram linking value models, questionnaires, formulas and measures, with definition cards below.",
+    "caption": "The resource map that shipped inside the product. I designed it as low-hanging fruit for explaining the logic of creating a value model from scratch.",
+    "note": "This is the 'resource map' listed under 'What came out of it' (confirmed by Jarell). The definition cards in the mockup are placeholder text; Jarell chose to keep them as is."
+  },
+  "work/copperleaf/research-1": {
+    "page": "/work/copperleaf/",
+    "status": "approved",
+    "placement": "After the resource guide (unchanged)",
+    "alt": "Zoomed-out research synthesis board with pages of notes, grouped stickies, diagrams and a quadrant chart.",
+    "caption": "Research synthesis from the 6-month cycle, used to find where people were getting stuck.",
+    "note": "Source is 900x482 and the board text is unreadable at that size. Do not claim it covers all 23 sessions."
+  },
+  "work/copperleaf/wireframing": {
+    "page": "/work/copperleaf/",
+    "status": "approved",
+    "placement": "After the research synthesis (unchanged)",
+    "alt": "Zoomed-out Figma canvas with two sets of connected prototype flows labeled Flow 1, 2 and 3.",
+    "caption": "The three directions we tested, wired into prototype flows in Figma.",
+    "note": "Jarell chose this caption, which treats Flow 1 to 3 as the three tested directions. Figma collaborator cursors (one with a photo) are OK to show (confirmed by Jarell). Source is 900x482."
+  },
+  "work/uiavenue/screen-01": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Under 'Exploring the Competition', first competitor",
+    "alt": "Competitor's Shopify analytics homepage with a dark nav bar and two long columns of blue text links to every report.",
+    "caption": "Better Reports in the Shopify admin. Sales, Orders and Visits each get a long list of links, with no hint of where to start.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-02": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Second competitor",
+    "alt": "Competitor Sales Report screen showing total sales of $118, a line chart with one spike and a row of summary metrics.",
+    "caption": "Every figure is compared with the previous period and the previous year, and sales can be broken down by channel.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-03": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Personas section",
+    "alt": "Persona card for Sara, 24, a digital strategist, with photo, bio, goals, tech use, ideal experience and pain points.",
+    "caption": "Sara wants decisions without digging through several sources. She hates analytics, but decisions still depend on it.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-04": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Personas section",
+    "alt": "Persona card for Richard, 55, a CEO and guitar dealer, with photo, bio, goals, tech use, ideal experience and pain points.",
+    "caption": "Richard hands his site to a freelancer. He needs product data and Google Analytics integration, and his pain point is ambiguous traffic.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-05": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Process",
+    "alt": "Trello board with columns of colour-coded task cards over a beach and tree branch background.",
+    "caption": "Cards ran from design system and research through Working On, In Review and Finished, each with a 2019 due date.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-06": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Wireframing",
+    "alt": "Two pages of hand-drawn wireframe sketches on dot grid paper: dashboard layouts on the left, a mobile homepage on the right.",
+    "caption": "Early layouts for the daily report, Urgent and Insights cards, traffic charts and product tables.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-07": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Wireframing, before 'Just a small portion of my wireframes'",
+    "alt": "Hand-drawn sketches on dot grid paper: a mobile home screen, a paid social report, and a completed-alert and updates flow.",
+    "caption": "Working out how an alert gets marked complete and turns into a logged update.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-08": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Understanding the Onboarding Process (old alt said 'persona 2')",
+    "alt": "Onboarding flow in seven stages on the left and a hand-drawn onboarding storyboard on the right.",
+    "caption": "Seven stages, from finding the app in Shopify to getting support. Users set KPIs and explore while their data loads.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-09": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Creating a Design System (old alt said 'persona 2')",
+    "alt": "Dark design canvas of components: indicator cards, bar, line and pie charts, and colour and shadow styles.",
+    "caption": "Components are named by type, platform and variant, like indicator/desktop/KPI.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-10": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Creating a Design System. No longer used as hero",
+    "alt": "Dark design canvas of text styles, buttons, dropdowns, navigation and colour palette explorations.",
+    "caption": "Text styles, form controls, navigation and the colour combinations I tested for charts and greys.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-11": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Style Guide",
+    "alt": "Style guide sheet with typography samples, a colour palette, colour ramps, button states and chart components.",
+    "caption": "Type runs from a 48px hero down, on an 8pt grid. Each button variant notes when to use it.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-12": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Final Product",
+    "alt": "Desktop screens of the UI Avenue Analytics app on a blue background: executive report, sales dashboard, KPI and customer pages.",
+    "caption": "Alerts like Products Missing Images open into a task checklist with personal notes.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/screen-13": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Final Product",
+    "alt": "Mobile screens of the UI Avenue Analytics app: a sales chart, product tables, urgent and insight cards, and a fix-it checklist.",
+    "caption": "The same system on mobile, with collapsible Urgent, Insights and Industry Benchmarks sections.",
+    "note": "Opus 5.5 reviewed. Alt <=129 chars."
+  },
+  "work/uiavenue/hero": {
+    "page": "/work/ui-avenue/",
+    "status": "approved",
+    "placement": "Top of page, replaces screen-10 (use screen-12.webp as the file)",
+    "alt": "Desktop screens of the UI Avenue Analytics app on a blue background: executive report, sales dashboard, KPI and customer pages.",
+    "caption": "A Shopify analytics app that turned Google Analytics into reports a busy owner could read.",
+    "note": "Jarell approved swapping the hero from screen-10 (component board) to screen-12. Hero caption is my draft from the page 'At a glance' text; Jarell approved the set, not this line individually. Screen-12 also stays in Final Product with its own caption."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-00": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Top of page (hero)",
+    "alt": "Collage of the clinic website's desktop and mobile pages in pink and peach, with service tiles, job listings and a map.",
+    "caption": "The site was ready to launch but never got the client's final approval.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-01": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Under 'Understanding Site Structure Through Competition Analysis'",
+    "alt": "Site map: Home links to About, four Equipment pages, Careers, Services and Contact Us/Map. Careers has three job pages.",
+    "caption": "Equipment and careers pages reflect the competitor checklist, which found machines and careers missing on other clinic sites.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-02": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Under 'Building Out Persona's and Statements' (old alt said 'chiropractor site map')",
+    "alt": "Persona card for Christina, 35, a stay-at-home parent in Vancouver, with photo, bio, goals, ideal experience and pain points.",
+    "caption": "Christina is looking for treatment after a stroke. One pain point is clinic sites that aren't written for people like her.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-03": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Under 'Shaping Designs for Users Needs'",
+    "alt": "Hand-drawn page sketch on dot grid paper: a row of service names, an equipment block, and video and testimonial sections.",
+    "caption": "An early layout sketch. Equipment, videos and testimonials came from the competitor checklist.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-04": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Under 'Finding Balance for Clients Needs', first image",
+    "alt": "Early homepage mockup with a hero, four service tiles, a map, job openings and a featured equipment slider.",
+    "caption": "Part of the initial high-fidelity mockup. After this round, the client asked for more prominence for their logo.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-05": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Under 'Finding Balance for Clients Needs', second image",
+    "alt": "Four hero variations reading Treatment for Your Body and Soul, on wave lines, a lake with a high-five drawing, and a fern.",
+    "caption": "Hero explorations. Fewer hard corners and some fun colour were meant to put users at ease.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-06": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "After the logo and footer paragraph",
+    "alt": "Homepage mockup on desktop and mobile with a peach and pink hero, service tiles, featured equipment and contact details.",
+    "caption": "The client especially liked the footer, with contact details and a map on a pink angled band.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/realigning-chiropractor-clinics/screen-07": {
+    "page": "/work/earlier/realigning-chiropractor-clinics/",
+    "status": "approved",
+    "placement": "Last image, before 'Once I received final approval'",
+    "alt": "Inner page mockups: an Experienced Physiotherapy page, a careers page with job listings, and a How Did We Start? pop-up.",
+    "caption": "Service, careers and story pages. These mockups got final approval before development started.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-01": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Moms Auto Financing site on desktop and mobile: green wave hero with a red truck, three approval steps and a testimonial.",
+    "caption": "A financing site, not a dealership. The copy leads with reassurance: your credit situation does not matter.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-02": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Land Rover dealership site on mobile and desktop: Discovery Sport hero, inventory search, and Velar, Sport and Evoque models.",
+    "caption": "From the Land Rover Canada RFP. Search sits right under the hero, followed by models and a list of reasons to choose the dealer.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-03": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Northern Honda site on desktop and mobile: misty forest hero, four shortcut tiles, a model lineup and a list of perks.",
+    "caption": "Billed as Driving Excellence Dealer 2017. The Northern Advantage list includes a dog-friendly waiting area and free tire storage with purchase.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-04": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Grand Touring Automobiles site on mobile and desktop: blue supercar hero, a grid of luxury brand logos and Instagram posts.",
+    "caption": "A luxury dealer group in Toronto and Waterloo. The brand grid lists each make, with a toggle between the two locations.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-05": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Alfa Romeo Demo dealership homepage: red sedan hero with a lease offer, inventory search, photo tiles, video and a map.",
+    "caption": "From the FCA RFP. Photo tiles of the red seats and grille lead into a section on what sets the dealership apart.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-06": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Dark Convertus Mazda homepage: red SUV hero with search, a car and SUV carousel, 50th anniversary banner and budget slider.",
+    "caption": "From the Mazda Canada RFP. Each model shows how many are in stock, and a slider searches inventory by budget.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redefining-the-automotive-industry/screen-07": {
+    "page": "/work/earlier/redefining-the-automotive-industry/",
+    "status": "approved",
+    "placement": "Image gallery after the intro (unchanged)",
+    "alt": "Mobile Finance homepage beside a loan application that asks about budget, loan type, where you'll buy, birthday and more.",
+    "caption": "The application asks one question per screen with a progress bar, and ends on a thank-you page.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-00": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Top of page (hero)",
+    "alt": "Dark Coquitlam Chrysler landing page on desktop and mobile: used Ram 1500 copy, priced inventory cards and a test drive form.",
+    "caption": "The one-page version: a prominent call to action, links out to vehicle listings, and a layout that works on mobile.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-01": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under Overview, above 'Previous Viridian Landing Page I designed'",
+    "alt": "Earlier Convertus Motors landing page on desktop and mobile: white Ram truck hero, a grille close-up and a feature list.",
+    "caption": "A landing page I designed before the redesign: one long page of features, with a single Find Your Pacifica button.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-02": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under Main Objectives, above 'Brainstorming User Needs and Groups'",
+    "alt": "Whiteboard notes: Ram 1500, off-road imagery, mobile-first, what users look for, and a flow from paid ad to landing page.",
+    "caption": "The board also records the audience, 66% male and 29.1% aged 25 to 34, and metrics to track: exit rate, bounce rate, time on page.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-03": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under 'Designing a Safer, Fun Landing'",
+    "alt": "Old Myers Nissan Barrhaven landing page announcing a Nov 27, 2017 opening, with balloons, confetti, offer lists and a map.",
+    "caption": "One of the previous custom landing pages. Hotjar data on pages like this showed where they fell short.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-04": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under 'Turning Ideas Into Functioning Mockups', first image",
+    "alt": "Initial desktop landing page for used Ram 1500s: truck photo collage, used inventory, spec table, test drive form and map.",
+    "caption": "The first redesign: darker colours and imagery for a fun and edgy audience, with vehicle specs laid out below the inventory.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-05": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under 'Turning Ideas Into Functioning Mockups', second image",
+    "alt": "The same initial landing page on mobile in four long strips: hero, feature sections, used inventory, specs and form.",
+    "caption": "Designed mobile first, with location and phone links in the header.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-06": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under 'Test, Test, Test Again', first image",
+    "alt": "Simpler one-page desktop version: Ram 1500 copy and phone link on the left, inventory and a test drive form on the right.",
+    "caption": "After testing, a simpler page that can switch between models, here Ram 1500, 2500 and 3500.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  },
+  "earlier/redesigning-auto-landing-pages/screen-07": {
+    "page": "/work/earlier/redesigning-auto-landing-pages/",
+    "status": "approved",
+    "placement": "Under 'Test, Test, Test Again', second image",
+    "alt": "The simpler one-page version on mobile: used inventory cards first, then copy, a test drive form and a View Inventory button.",
+    "caption": "Inventory moves to the top on mobile, and the page ends with a bar holding a View Inventory button.",
+    "note": "Opus 5.5 reviewed. Approved by Jarell as written (2026-12-01) and applied."
+  }
+}

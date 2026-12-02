@@ -59,7 +59,8 @@ test('case studies come out in their set order', () => {
 
 test('images below the lock are not published as files (run after build)', { skip: !existsSync(new URL('../dist/work/mavi/', import.meta.url)) }, () => {
   const published = readdirSync(new URL('../dist/work/mavi/', import.meta.url));
-  for (const f of ['candidates-comparison.webp', 'mvp-flow.webp', 'navigation-comparison.webp']) assert.ok(!published.includes(f), f);
+  // mvp-flow and navigation-comparison moved above the lock on purpose; the unblurred user flow must never ship
+  for (const f of ['candidates-comparison.webp', 'scheduling-comparison.webp', 'user-flow.webp']) assert.ok(!published.includes(f), f);
 });
 
 // The Ask Jarell answers are public (served as /ask.json and given to the AI fallback).

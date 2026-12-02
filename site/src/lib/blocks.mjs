@@ -8,7 +8,8 @@ const inline = s => marked.parseInline(String(s ?? ''));
 const attrs = s => Object.fromEntries([...(s || '').matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)].map(m => [m[1], m[2] ?? m[3]]));
 export const slugify = t => String(t).replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-const imgs = body => [...body.matchAll(/!\[([^\]]*)\]\((img\/[^)\s]+)\)/g)].map(m => ({ alt: m[1], src: m[2] }));
+// ![alt](img/file "caption"): the optional title is the caption, otherwise the alt doubles as the caption
+const imgs = body => [...body.matchAll(/!\[([^\]]*)\]\((img\/[^)\s]+)(?:\s+"([^"]*)")?\)/g)].map(m => ({ alt: m[1], src: m[2], cap: m[3] || m[1] }));
 const img = (src, alt, extra = '') => `<img ${extra}alt="${esc(alt)}" src="${src}">`;
 
 export function blocks(md, { dir }) {
@@ -40,7 +41,7 @@ export function blocks(md, { dir }) {
       const list = imgs(body);
       if (!list.length) fail('carousel has no images');
       const label = a.caption || 'Image carousel';
-      const slides = list.map((m, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}">${img(m.src, m.alt)}<figcaption>${esc(m.alt)}</figcaption></figure>`).join('');
+      const slides = list.map((m, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}">${img(m.src, m.alt)}<figcaption>${esc(m.cap)}</figcaption></figure>`).join('');
       const thumbs = list.map((m, i) => `<button type="button" aria-label="Show image ${i + 1}: ${esc(m.alt)}"${i ? '' : ' aria-current="true"'}>${img(m.src, '', 'data-thumb ')}</button>`).join('');
       return `<div class="car" role="region" aria-roledescription="carousel" aria-label="${esc(label)}"><div class="car-stage">${slides}</div>` +
         `<div class="car-bar"><button type="button" class="car-prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` +

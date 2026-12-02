@@ -13,7 +13,7 @@ preview: /img/preview-ui-avenue.webp
 ---
 
 
-![UI Avenue Analytics](img/screen-10.jpg)
+![Desktop screens of the UI Avenue Analytics app on a blue background: executive report, sales dashboard, KPI and customer pages.](img/screen-12.jpg "A Shopify analytics app that turned Google Analytics into reports a busy owner could read.")
 
 :::glance
 - **Problem:** Google Analytics is confusing and gives shop owners data without a clear purpose.
@@ -34,16 +34,16 @@ Shopify is empowering independent business owners everywhere, generating billion
 
 ## Exploring the Competition
 
-Discovering who will use our app meant doing a deep dive into our competition. There were only two major players in the shopify store and both had five stars with hundreds of reviews.
+Discovering who will use our app meant doing a deep dive into our competition. There were only two major players in the shopify store and both were highly rated, with hundreds of reviews.
 
 :::carousel{caption="The two competitors in the Shopify app store"}
-![First competitor: a homepage of two columns listing every type of data](img/screen-01.jpg)
-![Second competitor: a stronger dashboard with organized structure](img/screen-02.jpg)
+![Competitor's Shopify analytics homepage with a dark nav bar and two long columns of blue text links to every report.](img/screen-01.jpg "Better Reports in the Shopify admin. Sales, Orders and Visits each get a long list of links, with no hint of where to start.")
+![Competitor Sales Report screen showing total sales of $118, a line chart with one spike and a row of summary metrics.](img/screen-02.jpg "Every figure is compared with the previous period and the previous year, and sales can be broken down by channel.")
 :::
 
 Our first competitor had 200+ reviews with a 4.5 rating but their homepage consisted of two columns listing every type of data out there and was a disheveled mess.
 
-Our next competitor had a stronger dashboard experience, more features, organized site structures and gave users data that they needed in an organized fashion. Key features included:
+Our next competitor had a stronger dashboard experience, more features, organized site structures and gave users data that they needed in an organized fashion. Beyond the dashboard, their key features included:
 
 - User Personas
 
@@ -58,8 +58,8 @@ Our next competitor had a stronger dashboard experience, more features, organize
 I consolidated my research into personas to ensure that my designs were focused on solving the problem and meeting my users’ needs. Humanizing the research helped me empathize and advocate for my user by digging down into motivations, frustrations, and their overall goals.
 
 :::carousel{caption="The user personas"}
-![User persona one](img/screen-03.jpg)
-![User persona two](img/screen-04.jpg)
+![Persona card for Sara, 24, a digital strategist, with photo, bio, goals, tech use, ideal experience and pain points.](img/screen-03.jpg "Sara wants decisions without digging through several sources. She hates analytics, but decisions still depend on it.")
+![Persona card for Richard, 55, a CEO and guitar dealer, with photo, bio, goals, tech use, ideal experience and pain points.](img/screen-04.jpg "Richard hands his site to a freelancer. He needs product data and Google Analytics integration, and his pain point is ambiguous traffic.")
 :::
 
 ## Roles and Responsibilities
@@ -74,15 +74,15 @@ With a daunting start I needed to be knowledgeable in each aspect of an online b
 
 Before I began anything, I established a Trello board to help keep myself organized and set reminders for any tasks that’s due.
 
-![The Trello board I used to keep organized](img/screen-05.jpg)
+![Trello board with columns of colour-coded task cards over a beach and tree branch background.](img/screen-05.jpg "Cards ran from design system and research through Working On, In Review and Finished, each with a 2019 due date.")
 
 ## Wireframing
 
-By creating multiple wireframe iterations focusing on mobile and doing basic usability testing by getting feedback from the product stakeholders, I was able to help position us with a clear competitive advantage from the start. This was also where a majority of my brainstorming and understanding how the app started. I began to flush out different key features and how the user would interact with them. I find it easier to get all my thoughts down on paper where I can interpret things more clearly.
+By creating multiple wireframe iterations focusing on mobile and desktop and doing basic usability testing by getting feedback from the product stakeholders, I was able to help position us with a clear competitive advantage from the start. This was also where a majority of my brainstorming and understanding how the app started. I began to flush out different key features and how the user would interact with them. I find it easier to get all my thoughts down on paper where I can interpret things more clearly.
 
 :::carousel{caption="Just a small portion of my wireframes"}
-![Early wireframes, part one](img/screen-06.jpg)
-![Early wireframes, part two](img/screen-07.jpg)
+![Two pages of hand-drawn wireframe sketches on dot grid paper: dashboard layouts on the left, a mobile homepage on the right.](img/screen-06.jpg "Early layouts for the daily report, Urgent and Insights cards, traffic charts and product tables.")
+![Hand-drawn sketches on dot grid paper: a mobile home screen, a paid social report, and a completed-alert and updates flow.](img/screen-07.jpg "Working out how an alert gets marked complete and turns into a logged update.")
 :::
 
 Just a small portion of my wireframes
@@ -91,28 +91,28 @@ Just a small portion of my wireframes
 
 During our onboarding process I’ve aimed to help users understand that we have solutions to their problems. “Customers with a positive perception of their onboarding experience are far less likely to churn within the first 21 days of using a new product” The first steps are reminders about the personal info that we’re grabbing and slowly asking users personal questions. Since our app takes a very long time to grab data from places like google analytics (unless their starting without it) our users will be given a loading bar and percentage outlining things that’s going on in the background so they’re not left alone. To further their experience, users will set up their trackable sales goals aka KPI’s (Key Performance Indicators). They’ll also be given access to the site while things are loading and seeing empty states acknowledging loading time. Prioritizing access to support during their set up and afterwards will help drive our mission to help users sort through their data and understand our app. As Julie Zhou, VP of Product Design at Facebook says: "No one cares about the thing you’ve designed until they get past the beginning"
 
-![An onboarding screen](img/screen-08.jpg)
+![Onboarding flow in seven stages on the left and a hand-drawn onboarding storyboard on the right.](img/screen-08.jpg "Seven stages, from finding the app in Shopify to getting support. Users set KPIs and explore while their data loads.")
 
 ## Creating a Design System
 
 I created my design system by establishing harmonious resizable layouts and testing our multiple variations of colours for charts and greys. Maintenance soon became a breeze with the help of Sketch add ons like Lazy Styles and Find and Replace Layers. The toughest challenge was creating consistent card designs, and once I ironed out how card sizes can be mixed and matched as per layout, designing for desktop was easily translated to mobile saving time.
 
 :::carousel{caption="The design system"}
-![The design system, part one](img/screen-09.jpg)
-![The design system, part two](img/screen-10.jpg)
+![Dark design canvas of components: indicator cards, bar, line and pie charts, and colour and shadow styles.](img/screen-09.jpg "Components are named by type, platform and variant, like indicator/desktop/KPI.")
+![Dark design canvas of text styles, buttons, dropdowns, navigation and colour palette explorations.](img/screen-10.jpg "Text styles, form controls, navigation and the colour combinations I tested for charts and greys.")
 :::
 
 ## Style Guide
 
 I created a style guide ensuring each component is documented to ensure all of our stakeholders were kept up to date. Zeplin was a huge help when it came to exporting designs quickly to Dev.
 
-![The style guide, with each component documented](img/screen-11.jpg)
+![Style guide sheet with typography samples, a colour palette, colour ramps, button states and chart components.](img/screen-11.jpg "Type runs from a 48px hero down, on an 8pt grid. Each button variant notes when to use it.")
 
 ## Final Product
 
 :::carousel{caption="The final product"}
-![The final product, part one](img/screen-12.jpg)
-![The final product, part two](img/screen-13.jpg)
+![Desktop screens of the UI Avenue Analytics app on a blue background: executive report, sales dashboard, KPI and customer pages.](img/screen-12.jpg "Alerts like Products Missing Images open into a task checklist with personal notes.")
+![Mobile screens of the UI Avenue Analytics app: a sales chart, product tables, urgent and insight cards, and a fix-it checklist.](img/screen-13.jpg "The same system on mobile, with collapsible Urgent, Insights and Industry Benchmarks sections.")
 :::
 
 ## What happened next

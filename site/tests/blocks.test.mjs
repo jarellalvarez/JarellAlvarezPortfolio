@@ -22,6 +22,18 @@ test('carousel has one slide and one thumbnail per image, the first marked curre
   assert.equal((h.match(/<figcaption>/g) || []).length, 2);
 });
 
+test('an image title becomes its caption, kept apart from the alt, in figures and carousels', () => {
+  const h = R('![What is visible](img/a.png "What it means")\n\n:::carousel\n![Slide alt](img/b.png "Slide caption")\n![Plain](img/c.png)\n:::\n');
+  assert.match(h, /<figure><img alt="What is visible" src="[^"]*a\.png"[^>]*><figcaption>What it means<\/figcaption><\/figure>/);
+  assert.ok(!h.includes('title='));
+  assert.match(h, /<img alt="Slide alt" src="[^"]*b\.png"[^>]*><figcaption>Slide caption<\/figcaption>/);
+  assert.match(h, /<img alt="Plain" src="[^"]*c\.png"[^>]*><figcaption>Plain<\/figcaption>/);
+});
+
+test('blurred images never zoom in the lightbox', () => {
+  assert.match(R('![a](img/x-blurred.png "b")'), /data-zoom="1"/);
+});
+
 test('timeline links to the heading it names, or to an explicit anchor', () => {
   const h = R('## Version 1: a brief\n\ntext\n\n:::timeline\n- **Version 1** · Hand run · img/a.png\n- **Later** · An anchor · img/b.png · #elsewhere\n- **Nothing** · No match\n:::\n');
   assert.match(h, /<h2 id="version-1-a-brief" data-slug="version-1-a-brief">/);

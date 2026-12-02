@@ -21,7 +21,7 @@ stats:
 ---
 
 
-![Two dashboard directions compared during the project](img/dashboard-comparison.png)
+![High-fidelity MAVI client portal dashboard with a next interview bar, summary stat tiles and four quick access cards.](img/dashboard-hero.png "Clients couldn't see where things stood. This previewed where we wanted to head: one home screen that shows what needs attention next.")
 
 :::glance
 - **Problem:** Clients ran hiring through email and manual coordination, and couldn't see where things stood.
@@ -44,12 +44,18 @@ I led design on a new client portal: one place to review candidates, book interv
 - An MVP scoped down to three actions: review candidates, schedule interviews, sign agreements
 - A direction that the PM, Platform, Sales, Customer Success and our co-founder all signed off on before build
 
+![Blurred user flow diagram with three labelled paths for new and returning users.](img/user-flow-blurred.png "I had to create a new user flow from scratch for new clients. Blurred for confidentiality. Decisions and screens are shared on request.")
+
+![Core MVP flow diagram: Dashboard, Candidate, Interview and Agreement in teal, then Billing in grey.](img/mvp-flow.png "The first release stayed on three actions: review candidates, schedule interviews, sign agreements. Billing was deferred to the backlog.")
+
 **What changed along the way**
 
 - Removed a metric that looked helpful but would have created doubt for clients.
 - Cut the main decision screen down to two choices.
 - Dropped a guided, step-by-step flow. People act on whatever is urgent, so nothing is gated.
 - Turned the post-hire area from a list into a working hub.
+
+![Side-by-side wireframes of two MAVI client portal overview screens, Option A and Option B, with a note about users jumping by urgency.](img/dashboard-comparison.png "Users don't follow ideal flows, they jump based on urgency. The overview had to work for that, so Option B groups candidates, team and invoices into cards.")
 
 **How success gets measured**
 
@@ -59,6 +65,8 @@ I led design on a new client portal: one place to review candidates, book interv
 - How much less the MAVI team has to follow up by hand, which is the main one
 
 [JARELL] Results go here once the portal is live and measured. Ask me later.
+
+![Before and after of the portal navigation, a dense boxed sidebar on the left and a lighter, more spaced one on the right.](img/navigation-comparison.png "The cards stay the same while the navigation gets lighter and the current item is easier to spot.")
 
 <!-- lock -->
 
@@ -70,7 +78,7 @@ That cost three things: slower decisions, a disjointed experience, and a lot of 
 
 The brief was a self-serve portal that covers the whole hiring lifecycle and is simple enough for an MVP but can grow.
 
-![The hiring flow mapped end to end](img/user-flow.png)
+![Blurred user flow diagram with three labelled paths for new and returning users.](img/user-flow-blurred.png "I had to create a new user flow from scratch for new clients. Blurred for confidentiality. Decisions and screens are shared on request.")
 
 :::timeline{label="The four decisions, in order"}
 - **Decision 1** · Two versions, then merge · img/dashboard-comparison.png
@@ -89,7 +97,7 @@ Our PM built a parallel version at the same time, focused on what a client would
 Mine was more complete. His was closer to how people would use it. We put them side by side, kept the strong components from mine and stripped the complexity his version showed we didn't need.
 :::
 
-![My dashboard direction beside the PM's](img/dashboard-comparison.png)
+![Side-by-side wireframes of two MAVI client portal overview screens, Option A and Option B, with a note about users jumping by urgency.](img/dashboard-comparison.png "Users don't follow ideal flows, they jump based on urgency. The overview had to work for that, so Option B groups candidates, team and invoices into cards.")
 
 What came out of it:
 
@@ -140,7 +148,7 @@ The first hi-fi pass felt heavy. Big elements, tight spacing, weak hierarchy in 
 
 I reduced text sizes, opened up spacing and used subtle background color to separate navigation from content.
 
-![Navigation before and after](img/navigation-comparison.png)
+![Before and after of the portal navigation, a dense boxed sidebar on the left and a lighter, more spaced one on the right.](img/navigation-comparison.png "The cards stay the same while the navigation gets lighter and the current item is easier to spot.")
 
 Scope got the same treatment. Billing, messaging and the advanced dashboard were all on the table.
 
@@ -148,7 +156,7 @@ Scope got the same treatment. Billing, messaging and the advanced dashboard were
 We deferred billing, messaging and the advanced dashboard. The first version does three things: review candidates, schedule interviews, sign agreements.
 :::
 
-![The MVP flow](img/mvp-flow.png)
+![Core MVP flow diagram: Dashboard, Candidate, Interview and Agreement in teal, then Billing in grey.](img/mvp-flow.png "The first release stayed on three actions: review candidates, schedule interviews, sign agreements. Billing was deferred to the backlog.")
 
 I also stopped designing every screen in hi-fi. I picked the ones that would expose problems and align people: candidate pipeline, profile, feedback, scheduling, sign-up and navigation states.
 

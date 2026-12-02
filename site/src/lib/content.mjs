@@ -43,8 +43,10 @@ const webp = f => f.replace(/\.(png|jpe?g)$/i, '.webp');
 const manifest = (() => { try { return JSON.parse(readFileSync(new URL('manifest.json', cache), 'utf8')); } catch { return {}; } })();
 // public images: <picture> with AVIF and WebP at several widths (the browser picks one); data-full is the biggest copy for the lightbox.
 // locked images: one WebP embedded inside the encrypted page. Width and height are set so the page never jumps.
+// lightbox zoom cap: *-blurred files are confidential and never zoom; sources under 1000px stop at 2x so they are not blown up
+const zoomCap = (f, w) => /-blurred\.\w+$/.test(f) ? ' data-zoom="1"' : w && w < 1000 ? ' data-zoom="2"' : '';
 function image(attrs, f, coll, dir, locked) {
-  f = decodeURIComponent(f); const m = manifest[`${coll}/${dir}/${f}`], base = webp(f), url = `/${coll === 'work' ? 'work' : 'earlier-img'}/${dir}/`;
+  f = decodeURIComponent(f); attrs = attrs.trim() + zoomCap(f, manifest[`${coll}/${dir}/${f}`]?.w); const m = manifest[`${coll}/${dir}/${f}`], base = webp(f), url = `/${coll === 'work' ? 'work' : 'earlier-img'}/${dir}/`;
   if (!m) { const orig = new URL(`${coll}/${dir}/${f}`, cache); return locked && existsSync(orig) ? `<img ${attrs.trim()} src="data:image/${f.split('.').pop().replace('jpg', 'jpeg')};base64,${readFileSync(orig).toString('base64')}" loading="lazy" decoding="async">` : `<img ${attrs.trim()} src="${url}${f}" loading="lazy" decoding="async">`; }
   if (locked) { const useLocked = m.locked, file = new URL(`${coll}/${dir}/${useLocked ? base.replace(/\.webp$/, '-locked.webp') : base}`, cache), w = useLocked ? 2000 : m.w;
     return `<img ${attrs.trim()} src="data:image/webp;base64,${readFileSync(file).toString('base64')}" width="${w}" height="${Math.round(m.h * w / m.w)}" loading="lazy" decoding="async">`; }
@@ -77,8 +79,8 @@ export function render(md, { dir, meta, coll = 'work' }, locked = false) {
     .replace(/<p>\{\{stats\}\}<\/p>/g, stats ? `<div class="stats">${stats}</div>` : '')
     // headings get a stable id (the version timeline links to them) and a data-slug that survives the homepage windows renumbering ids
     .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, l, t) => { let id = slugify(t) || 'section', n = 2; const b = id; while (seen.has(id)) id = `${b}-${n++}`; seen.add(id); return `<h${l} id="${id}" data-slug="${id}">${t}</h${l}>`; })
-    // figure + caption first (the caption is the image's own alt text), then each image becomes a responsive <picture>
-    .replace(/<p><img ([^>]*?)alt="([^"]*)"([^>]*)><\/p>/g, '<figure><img $1alt="$2"$3><figcaption>$2</figcaption></figure>')
+    // figure + caption first (the caption is the Markdown title, ![alt](img/file "caption"), or else the alt), then each image becomes a responsive <picture>
+    .replace(/<p><img ([^>]*?)alt="([^"]*)"([^>]*)><\/p>/g, (_, a, alt, b) => { const t = (a + b).match(/ title="([^"]*)"/); return `<figure><img ${a.replace(/ ?title="[^"]*"/, '')}alt="${alt}"${b.replace(/ title="[^"]*"/, '')}><figcaption>${t ? t[1] : alt}</figcaption></figure>`; })
     .replace(/<img ([^>]*?)data-thumb ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, b, f, c) => thumb(a + b + c, f, coll, dir, locked))
     .replace(/<img ([^>]*?)src="img\/([^"]+)"([^>]*)>/g, (_, a, f, c) => image(a + c, f, coll, dir, locked))
     ;

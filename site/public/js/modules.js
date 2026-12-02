@@ -15,7 +15,7 @@
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('cur', k === i));
       thumbs.forEach((t, k) => { k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); });
-      const alt = slides[i].querySelector('img')?.alt || ''; cap.textContent = alt; count.textContent = `${i + 1} / ${slides.length}`;
+      const alt = slides[i].querySelector('figcaption')?.textContent || slides[i].querySelector('img')?.alt || ''; cap.textContent = alt; count.textContent = `${i + 1} / ${slides.length}`;
       const t = thumbs[i]; if (t && t.scrollIntoView) { const box = t.parentElement; box.scrollTo({ left: t.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: calm() ? 'auto' : 'smooth' }); }
       if (focusThumb) t.focus({ preventScroll: true });
     };

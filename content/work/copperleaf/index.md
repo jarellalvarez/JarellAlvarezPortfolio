@@ -23,7 +23,7 @@ stats:
 ---
 
 
-![A value model in Copperleaf Value](img/value-model.jpg)
+![Copperleaf Value screen showing Asset Risk Model - Thermal as a branching diagram of risk measures, with a description panel.](img/value-model.jpg "Value models like this are built in Framework Designer. New hires were slow to build demos with it.")
 
 :::glance
 - **Problem:** Framework Designer was powerful but hard to learn, so internal teams built slow, complex demos and clients got lost.
@@ -42,7 +42,7 @@ I led design on a 6-month cycle to figure out where people were getting stuck an
 
 {{stats}}
 
-![The Navigation Guide inside Framework Designer](img/navigation-guide.jpg)
+![Navigation Guide pop-up in Framework Designer linking foundations like value models to questionnaires and measures.](img/navigation-guide.jpg "Framework Designer was powerful but hard to learn. I designed this guide as a quick overview of how its sections link.")
 
 **What came out of it**
 
@@ -51,9 +51,9 @@ I led design on a 6-month cycle to figure out where people were getting stuck an
 - A usability baseline (SUS 64.7) the team could measure future changes against
 
 :::carousel{caption="The guide that shipped, and the research and wireframes behind it"}
-![The Framework Designer Guide, with definitions below](img/resource-guide.jpg)
-![Research synthesis in Dovetail](img/research-1.jpg)
-![Early wireframes for the assistant and guides](img/wireframing.jpg)
+![Framework Designer Guide flow diagram linking value models, questionnaires, formulas and measures, with definition cards below.](img/resource-guide.jpg "The resource map that shipped inside the product. I designed it as low-hanging fruit for explaining the logic of creating a value model from scratch.")
+![Zoomed-out research synthesis board with pages of notes, grouped stickies, diagrams and a quadrant chart.](img/research-1.jpg "Research synthesis from the 6-month cycle, used to find where people were getting stuck.")
+![Zoomed-out Figma canvas with two sets of connected prototype flows labeled Flow 1, 2 and 3.](img/wireframing.jpg "The three directions we tested, wired into prototype flows in Figma.")
 :::
 
 ## The problem
