@@ -1,7 +1,7 @@
 /* Scroll tour (desktop, motion allowed). The page is a tall track; a fixed stage plays as you scroll (progress p, 0 to 1).
    Guided: one scroll gesture (wheel, swipe, arrow, Page Down, space) plays the whole next stage, easing the page to the next stop.
-   Stops: 0 homescreen, .20 mavi, .34 copperleaf, .48 ui avenue, .66 more places, 1 goodbye.
-   Timeline: the menu fades to 10% and glides to the side rail, the home screen leaves, three windows cascade, four preview cards stack into a 2x2 grid, the end screen slides up.
+   Stops: 0 homescreen, .20 mavi, .34 copperleaf, .48 ui avenue, .58 about, .68 community, .78 photography, .88 kind words, 1 goodbye.
+   Timeline: the menu fades to 10% and glides to the side rail, the home screen leaves, three windows cascade, then four cards arrive one per stop (each tucks behind the next), the end screen slides up.
    Native scroll underneath (scrollbar, keys and the progress marks still work). Transform and opacity only. */
 (() => {
   const stage = document.querySelector('.j-stage'); if (!stage) return;
@@ -9,7 +9,7 @@
     toys = document.querySelector('.toys'), hint = document.querySelector('.j-hint'), hintT = document.getElementById('j-hint-t'), prog = document.querySelector('.j-prog'), marks = [...document.querySelectorAll('.j-prog li')],
     end = stage.querySelector('.j-end'), wins = [...stage.querySelectorAll('.j-win')], pvs = [...stage.querySelectorAll('.j-pv')],
     flow = matchMedia('(max-width:720px), (max-height:560px), (prefers-reduced-motion:reduce)');
-  const STOPS = [0, .2, .34, .48, .66, 1], MID = [0, .1, .27, .41, .57, .83];
+  const STOPS = [0, .2, .34, .48, .58, .68, .78, .88, 1], MID = [0, .1, .27, .41, .53, .63, .73, .83, .94];
   const topEls = () => [...nav.querySelectorAll('ul a')], railEls = () => [...rail.querySelectorAll('.r-item span')];
   const cl = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, lerp = (a, b, t) => a + (b - a) * t;
   let deltas = [], last = -1, raf = 0, needMeasure = false;
@@ -35,20 +35,22 @@
     const ul = nav.querySelector('ul'); if (ul) ul.inert = p > .14;
     rail.style.opacity = swap; rail.style.setProperty('--glass', ease(cl(p, .12, .17))); rail.inert = p < .14;
     // first screen leaves
-    const h = ease(cl(p, .04, .16)); hero.style.transform = `translate(${h * 40}px,${-h * 150}px) scale(${1 - h * .5})`; hero.style.opacity = 1 - cl(p, .06, .2); hero.style.pointerEvents = p > .03 ? 'none' : ''; hero.inert = p > .1;
-    if (toys) { toys.style.opacity = 1 - cl(p, .02, .15); toys.inert = p > .1; }
+    const h = ease(cl(p, .04, .16)); hero.style.transform = `translate(${h * 40}px,${-h * 150}px) scale(${1 - h * .5})`; hero.style.opacity = 1 - cl(p, .03, .1);   // gone before the first window rises: the home screen sits on a layer above the tour hero.style.pointerEvents = p > .03 ? 'none' : ''; hero.inert = p > .1;
+    if (toys) { toys.style.opacity = 1 - cl(p, .02, .09); toys.inert = p > .1; }
     // scroll cue: invites the first scroll, then keeps encouraging until the end screen arrives
-    const ht = p < .02 ? 'Scroll to explore' : 'Keep scrolling'; if (hintT.textContent !== ht) hintT.textContent = ht; hint.style.opacity = 1 - cl(p, .8, .9);
+    const ht = p < .02 ? 'Scroll to explore' : 'Keep scrolling'; if (hintT.textContent !== ht) hintT.textContent = ht; hint.style.opacity = 1 - cl(p, .9, .96);
     let cur = 0; MID.forEach((s, i) => { if (p >= s) cur = i; });
     marks.forEach((li, i) => { li.classList.toggle('on', i === cur); li.classList.toggle('prev', i === cur - 1); const b = li.firstElementChild; if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     // three windows cascade, then recede
     const rec = ease(cl(p, .46, .56));
     wins.forEach((w, i) => { const s = .06 + i * .14, t = ease(cl(p, s, s + .14)); w.style.transform = `translate(-50%,${(1 - t) * vh * 1.05 + i * 30 - rec * 70}px) rotate(${(i - 1) * 1.2 * t}deg) scale(${lerp(.94, 1, t) * lerp(1, .8, rec)})`; w.style.opacity = t > 0 ? 1 : 0; w.style.zIndex = i; vis(w, t > .02 && rec < .98); });
-    // four previews stack into a 2x2 grid
-    pvs.forEach((v, i) => { const s = .47 + i * .035, t = ease(cl(p, s, s + .08)); const o = ease(cl(p, .69 + (pvs.length - 1 - i) * .035, .69 + (pvs.length - 1 - i) * .035 + .1)), k = Math.min(t, 1 - o);
-      v.style.transform = `translateY(${(1 - k) * vh * .9}px) rotate(${(i % 2 ? 1 : -1) * 2 * (1 - k)}deg) scale(${lerp(.9, 1, k)})`; v.style.opacity = t > 0 ? 1 : 0; v.style.zIndex = i; vis(v, t > .02 && o < .98); });
+    // four cards, one per stop: each rises in like the windows, and the one before tucks back behind it (two back, it fades away)
+    const arr = pvs.map((v, i) => ease(cl(p, .5 + i * .1, .58 + i * .1)));
+    pvs.forEach((v, i) => { const t = arr[i], d = arr.slice(i + 1).reduce((a, b) => a + b, 0);
+      v.style.transform = `translateY(${(1 - t) * vh * 1.05 - d * 30}px) rotate(${(i % 2 ? 1 : -1) * 1.2 * t * (1 - Math.min(1, d))}deg) scale(${lerp(.94, 1, t) * (1 - Math.min(d, 2) * .06)})`;
+      v.style.opacity = t > 0 ? 1 - cl(d, 1, 1.6) : 0; v.style.zIndex = i; vis(v, t > .02 && d < 1.6); });
     // the end screen
-    const e = ease(cl(p, .74, 1)); end.style.transform = `translateY(${(1 - e) * 105}vh)`; vis(end, e > .02);
+    const e = ease(cl(p, .89, 1)); end.style.transform = `translateY(${(1 - e) * 105}vh)`; vis(end, e > .02);
     rail.classList.toggle('on-dark', e > .5); prog.classList.toggle('on-dark', e > .5); document.body.classList.toggle('j-dark', e > .5);
   }
   function update() {
@@ -72,7 +74,7 @@
   function goTo(i, force) {
     if (flow.matches || calm || i < 0 || i >= STOPS.length || (busy && !force)) return;
     cancelAnimationFrame(anim); const from = scrollY, to = Math.round(STOPS[i] * maxScroll()), dist = Math.abs(to - from); if (!dist) { busy = false; return; }
-    aim = i; busy = true; goT = performance.now(); document.dispatchEvent(new CustomEvent('journey:go', { detail: { i } })); const dur = Math.min(935, 462 + dist / Math.max(1, maxScroll()) * 1430), t0 = performance.now(); window.Face?.ride(dur, to > from ? 1 : -1);
+    aim = i; busy = true; goT = performance.now(); document.dispatchEvent(new CustomEvent('journey:go', { detail: { i } })); const dur = Math.min(1030, 508 + dist / Math.max(1, maxScroll()) * 1573), t0 = performance.now(); window.Face?.ride(dur, to > from ? 1 : -1);
     const tick = now => { const t = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ez(t)); if (t < 1) anim = requestAnimationFrame(tick); else { busy = false; lockUntil = performance.now() + 80; announce(i); } };
     anim = requestAnimationFrame(tick);
   }

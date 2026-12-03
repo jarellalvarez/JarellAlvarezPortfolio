@@ -3,7 +3,7 @@
 .j-skip{position:fixed;left:.75rem;top:.75rem;z-index:200;padding:.5rem .9rem;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-weight:600;transform:translateY(-200%)}
 .j-skip:focus-visible{transform:none}
 .j-stage{position:fixed;inset:0;z-index:0;pointer-events:none} .desk{z-index:1}
-.j-track{height:520vh;pointer-events:none}
+.j-track{height:640vh;pointer-events:none}
 .j-wins,.j-pvs{list-style:none;padding:0;margin:0}
 .j-win{position:absolute;left:calc(50% + 50px);top:15vh;width:min(780px,calc(100vw - 300px));display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);pointer-events:auto;visibility:hidden;opacity:0;will-change:transform,opacity}
 .j-bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:color-mix(in srgb,var(--ink) 6%,var(--surface));font-size:.875rem;font-weight:600}
@@ -21,7 +21,8 @@
 .j-gl{width:18px;height:18px;margin-left:10px;fill:var(--folder);display:block}
 .j-stat{margin-top:.75rem!important}
 .j-win:hover .j-go,.j-win:focus-visible .j-go{color:var(--pop)}
-.j-pvs{position:absolute;left:calc(50% + 70px);top:47%;width:min(calc(100vw - 230px),1440px);height:77vh;transform:translate(-50%,-50%);z-index:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1.1rem;pointer-events:none}
+.j-pvs{position:absolute;left:calc(50% + 50px);top:48%;width:min(860px,calc(100vw - 300px));height:min(68vh,640px);transform:translate(-50%,-50%);z-index:5;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.1rem;pointer-events:none}
+.j-pvs>.j-pv{grid-area:1/1}   /* stage: the four cards share one spot and arrive one per stop */
 .j-pv{min-height:0;pointer-events:auto;visibility:hidden;opacity:0;will-change:transform,opacity}
 .j-pv a{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .j-pv img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:top}
@@ -100,7 +101,7 @@ body.j-on .desk{pointer-events:none} body.j-on nav.top *{pointer-events:auto} bo
   .j-pv h3{font-size:1.0625rem}
   .j-pv p{-webkit-line-clamp:unset;display:block}
   .j-pv a>div{padding:1rem 1.1rem 1.2rem}
-  .j-pv{visibility:visible;opacity:1;transform:none!important}
+  .j-pv{visibility:visible;opacity:1;transform:none!important} .j-pvs>.j-pv{grid-area:auto}
   .j-end{position:relative;inset:auto;visibility:visible;transform:none!important;border-radius:22px;padding:2.5rem 1.5rem calc(15rem + env(safe-area-inset-bottom));min-height:34rem}
   .j-art.m{right:1rem;bottom:calc(6.5rem + env(safe-area-inset-bottom));width:170px;display:block} .j-art.v{right:auto;left:1.25rem;top:auto;bottom:calc(6.75rem + env(safe-area-inset-bottom));width:44px}
   .rail,.j-hint,.j-prog{display:none}
