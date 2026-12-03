@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Cta from '../components/Cta.astro';
 import Dock from '../components/Dock.astro';
 import '../styles/site.css';
+import '../styles/guide.css';
 const { cta = true, bodyClass = '', ...rest } = Astro.props;
 ---
 <Base {...rest}>
@@ -21,5 +22,6 @@ const { cta = true, bodyClass = '', ...rest } = Astro.props;
     <Dock sub={true} contact={cta ? '#contact' : '/'} />
     <slot name="after" />
     <script is:inline src="/js/site.js"></script>
+    <script is:inline src="/js/guide.js"></script>
   </body>
 </Base>

@@ -9,7 +9,7 @@ import { study } from '../lib/content.mjs';
 import { studyPassword } from '../lib/password.mjs';
 const { slug, coll = 'work' } = Astro.props;
 const { meta, publicHtml, payload, quotes, more } = study(slug, studyPassword(), coll);
-const facts = [['Company', meta.company], ['Role', meta.role], ['Timeline', meta.timeline], ['Team', meta.team]].filter(([, v]) => v);
+const facts = [['Company', meta.company], ['Role', meta.role], ['Timeline', meta.timeline], ['Team', meta.team], ['Platform', meta.platform]].filter(([, v]) => v);
 ---
 <Page title={`${meta.title}, ${meta.company}`} description={meta.summary} noindex={!!payload} bodyClass={payload ? '' : 'open'}>
   <div class="lede">
@@ -18,7 +18,7 @@ const facts = [['Company', meta.company], ['Role', meta.role], ['Timeline', meta
       {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
     </dl>
   </div>
-  <div class="story" set:html={publicHtml} />
+  <div class="story" data-nudges={JSON.stringify(meta.nudges || [])} set:html={publicHtml} />
   {payload && (
     <section class="gate" aria-labelledby="gate-h">
       <h2 id="gate-h">The rest is locked</h2>

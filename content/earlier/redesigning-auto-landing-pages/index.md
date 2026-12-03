@@ -15,15 +15,13 @@ preview: /img/earlier/redesigning-auto-landing-pages.png
 
 *Written in 2019 and kept as it was.*
 
-![Landing page redesign](img/screen-00.jpg)
+![Dark Coquitlam Chrysler landing page on desktop and mobile: used Ram 1500 copy, priced inventory cards and a test drive form.](img/screen-00.jpg "The one-page version: a prominent call to action, links out to vehicle listings, and a layout that works on mobile.")
 
 ## Overview
 
 The concept was simple: provide a premium service that outshined other automotive marketing agencies and beat them at SEO, Websites, Paid Search and Social Ads. Once Convertus was acquired by Autotrader in 2018, we continued to build relationships with major auto groups around Canada and land huge partnerships with OEMs (original equipment manufacturing) such as Volkswaggen, FCA, Land Rover Jaguar etc. **The Problem:** Convertus’ landing pages had been stale for the last few years. Most were custom made for clients or didn’t drive enough traffic to customers vehicle display pages. My job was to fix this.
 
-![Jarell Alvarez Viridian Landing Page](img/screen-01.jpg)
-
-Previous Viridian Landing Page I designed
+![Earlier Convertus Motors landing page on desktop and mobile: white Ram truck hero, a grille close-up and a feature list.](img/screen-01.jpg "A landing page I designed before the redesign: one long page of features, with a single Find Your Pacifica button.")
 
 ## Main Objectives
 
@@ -49,9 +47,7 @@ Now it was important to clarify the types of data I needed for comparison. Witho
 
 **- Scaleability:** If performance is exceptional given the changes, how can we scale this company-wide? Is it worth the upheaval?
 
-![Jarell Alvarez Brainstorm Landing Page](img/screen-02.jpg)
-
-Brainstorming User Needs and Groups
+![Whiteboard notes: Ram 1500, off-road imagery, mobile-first, what users look for, and a flow from paid ad to landing page.](img/screen-02.jpg "The board also records the audience, 66% male and 29.1% aged 25 to 34, and metrics to track: exit rate, bounce rate, time on page.")
 
 ## Users and Audience
 
@@ -69,9 +65,7 @@ I had access to all our teams resources and a six month timeline to design the d
 
 I began by researching our users and reexamining our older landing page designs through the lens of our new targeted version. Hotjar was our primary source of data and helped me indicate where the problems with our older, less templated, pages lied.
 
-![Jarell Alvarez Old Landing Page](img/screen-03.jpg)
-
-Previous custom landing pages
+![Old Myers Nissan Barrhaven landing page announcing a Nov 27, 2017 opening, with balloons, confetti, offer lists and a map.](img/screen-03.jpg "One of the previous custom landing pages. Hotjar data on pages like this showed where they fell short.")
 
 - The old sites troubles needed a desperate need for flashier designs and animations to help draw-eyes to important content.
 
@@ -95,21 +89,17 @@ In taking those findings into account, I created several versions of high fideli
 
 - Designed mobile first
 
-![Initial Landing Page Desktop](img/screen-04.jpg)
+![Initial desktop landing page for used Ram 1500s: truck photo collage, used inventory, spec table, test drive form and map.](img/screen-04.jpg "The first redesign: darker colours and imagery for a fun and edgy audience, with vehicle specs laid out below the inventory.")
 
-![Initial Landing Page Mobile](img/screen-05.jpg)
-
-Initial Landing Page Desktop and Mobile
+![The same initial landing page on mobile in four long strips: hero, feature sections, used inventory, specs and form.](img/screen-05.jpg "Designed mobile first, with location and phone links in the header.")
 
 ## Test, Test, Test Again
 
 After several months of testing with our metrics in mind, the results weren’t positive. Engagements based on events and bounce rates were low, and I needed to test two different landing pages at the same time. This included a simpler design that could feature different models of vehicles such as RAM 2500 and 3500 to give users options.
 
-![Final Landing Page Redesign](img/screen-06.jpg)
+![Simpler one-page desktop version: Ram 1500 copy and phone link on the left, inventory and a test drive form on the right.](img/screen-06.jpg "After testing, a simpler page that can switch between models, here Ram 1500, 2500 and 3500.")
 
-![Final Landing Page Redesign](img/screen-07.jpg)
-
-Multiple Single Page Versions
+![The simpler one-page version on mobile: used inventory cards first, then copy, a test drive form and a View Inventory button.](img/screen-07.jpg "Inventory moves to the top on mobile, and the page ends with a bar holding a View Inventory button.")
 
 ## One Page Design Solution
 

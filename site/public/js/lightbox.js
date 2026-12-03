@@ -5,7 +5,7 @@
   const SEL = '.story img, figure img, .duo img, .hero-photo, .win .read img';
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let box, stage, img, cap, opener = null, s = 1, tx = 0, ty = 0, ct = 0, downBackdrop = false, downImg = false; const ptrs = new Map(); let pinch = 0;
-  const MAX = 6;
+  let MAX = 6; // per picture: data-zoom caps it (1 = no zoom, for confidential or low-resolution images)
 
   const captionFor = el => { const f = el.closest('figure'), t = (f && f.querySelector('figcaption')?.textContent) || el.getAttribute('alt') || ''; return t.trim(); };
   const bigSrc = el => el.dataset.full || el.currentSrc || el.src;
@@ -51,7 +51,7 @@
   function up(e) { ptrs.delete(e.pointerId); pinch = 0; if (ptrs.size === 1) { const [p] = [...ptrs.values()]; sx = p[0]; sy = p[1]; stx = tx; sty = ty; } setTimeout(() => { moved = false; }, 0); }
 
   function open(el) {
-    if (!box) build(); clearTimeout(ct); opener = el; reset();
+    if (!box) build(); clearTimeout(ct); opener = el; reset(); MAX = +el.dataset.zoom || 6; box.classList.toggle('lb-nozoom', MAX <= 1);
     const thumb = el.currentSrc || el.src, full = bigSrc(el);
     img.alt = el.getAttribute('alt') || ''; img.src = thumb; img.dataset.want = full; box.classList.add('lb-loading');
     if (full !== thumb) { const pre = new Image(); pre.onload = () => { if (img.dataset.want === full) { img.src = full; box.classList.remove('lb-loading'); } }; pre.onerror = () => box.classList.remove('lb-loading'); pre.src = full; } else box.classList.remove('lb-loading');

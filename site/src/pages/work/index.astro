@@ -5,16 +5,11 @@ import Mark from '../../components/Mark.astro';
 import { studies } from '../../lib/content.mjs';
 const featured = studies();
 ---
-<Page title="Work, Jarell Alvarez" description="Product design case studies: MAVI client portal, Copperleaf Framework Designer, UI Avenue analytics, and earlier work.">
+<Page title="Work, Jarell Alvarez" description="Product design case studies: MAVI client portal, Copperleaf Framework Designer, UI Avenue analytics, and Corporate Ascent classroom game.">
   <h1 class="page-title">Work</h1>
-  <p class="page-sub">Three recent projects, then earlier ones from 2017 to 2019.</p>
+  <p class="page-sub">Recent projects.</p>
   <div class="cards">
     {featured.map(m => <WorkCard href={`/work/${m.slug}/`} company={m.meta.company} title={m.meta.title} summary={m.meta.summary} preview={m.preview} />)}
   </div>
-  <h2 class="h-sec">Earlier work</h2>
-  <div class="cards">
-    {studies('earlier').map(m => <WorkCard href={`/work/earlier/${m.slug}/`} company={m.meta.company} title={m.meta.title} summary={m.meta.summary} preview={m.preview} />)}
-  </div>
-  <p style="margin-top:1rem"><a href="/work/earlier/">All earlier work</a></p>
   <Mark />
 </Page>

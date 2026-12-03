@@ -11,10 +11,12 @@ import matter from 'gray-matter';
 const root = new URL('../../', import.meta.url), pub = new URL('../public/', import.meta.url);
 const cache = new URL('../.cache/img/', import.meta.url);
 // the cache is rebuilt whenever these settings change, so a quality change always takes effect
-const SETTINGS = JSON.stringify({ v: 2, full: 2400, locked: 2000, steps: [800, 1400], q: 88, qSmall: 95, avif: [60, 70] }), stamp = new URL('settings.json', cache);
+const SETTINGS = JSON.stringify({ v: 3, full: 2400, locked: 2000, steps: [800, 1400], thumb: 480, q: 88, qSmall: 95, avif: [60, 70] }), stamp = new URL('settings.json', cache);
 if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== SETTINGS) { rmSync(cache, { recursive: true, force: true }); mkdirSync(cache, { recursive: true }); writeFileSync(stamp, SETTINGS); }
 const LOCK = '<!-- lock -->';
-const refs = md => [...md.matchAll(/\(img\/([^)\s]+)\)/g)].map(m => m[1]);
+// pictures are named as ![alt](img/file) or, in a timeline, as  · img/file
+const refs = md => [...md.matchAll(/(?:\(|·\s*)img\/([^)\s]+)/g)].map(m => m[1]);
+const thumbRefs = md => new Set([...md.matchAll(/^:::(?:carousel|timeline)[^\n]*\n([\s\S]*?)^:::[ \t]*$/gm)].flatMap(m => refs(m[1])));
 export const webp = f => f.replace(/\.(png|jpe?g)$/i, '.webp');
 
 // Sizes: the full file keeps the source's own detail up to 2400px wide (never enlarged), AVIF and WebP copies at 800 and 1400px
@@ -32,7 +34,11 @@ for (const [coll, out] of [['work', 'work'], ['earlier', 'earlier-img']]) {
     const src = new URL(`${dir}/img/`, collDir), cdir = new URL(`${coll}/${dir}/`, cache);
     mkdirSync(cdir, { recursive: true }); mkdirSync(new URL(`${out}/${dir}/`, pub), { recursive: true });
     const { content } = matter(readFileSync(new URL(`${dir}/index.md`, collDir), 'utf8'));
-    const publicRefs = new Set(refs(content.split(LOCK)[0]));
+    const pubMd = content.split(LOCK)[0].replace(/<!--(?! lock -->)[\s\S]*?-->/g, ''), publicRefs = new Set(refs(pubMd)), thumbs = thumbRefs(content.replace(/<!--(?! lock -->)[\s\S]*?-->/g, ''));
+    // video files and posters named in the public part are copied as they are
+    const vdir = new URL(`${dir}/video/`, collDir);
+    if (existsSync(vdir)) { mkdirSync(new URL(`${out}/${dir}/video/`, pub), { recursive: true });
+      for (const v of new Set([...pubMd.matchAll(/video\/([^"\s)]+)/g)].map(m => m[1]))) { if (!existsSync(new URL(v, vdir))) throw new Error(`${dir}: video file video/${v} is missing`); cpSync(new URL(v, vdir), new URL(`${out}/${dir}/video/${v}`, pub)); } }
     for (const f of readdirSync(src)) {
       if (!/\.(png|jpe?g)$/i.test(f)) continue;
       const input = new URL(f, src), base = webp(f), stem = base.replace(/\.webp$/, ''), made = [];
@@ -42,6 +48,7 @@ for (const [coll, out] of [['work', 'work'], ['earlier', 'earlier-img']]) {
         const jobs = [[base, fullW, 'webp'], [`${stem}.avif`, fullW, 'avif']];
         const steps = STEPS.filter(w => w < fullW * 0.9);
         for (const w of steps) jobs.push([`${stem}-${w}.webp`, w, 'webp'], [`${stem}-${w}.avif`, w, 'avif']);
+        if (thumbs.has(f)) jobs.push([`${stem}-480.webp`, 480, 'webp']);
         const locked = fullW > LOCKED; if (locked) jobs.push([`${stem}-locked.webp`, LOCKED, 'webp']);
         for (const [name, w, fmt] of jobs) {
           const t = new URL(name, cdir); made.push(name);
@@ -80,7 +87,7 @@ writeFileSync(new URL('admin/preview.css', pub), css('tokens.css') + css('site.c
 // 4. Approved public content for the Ask Jarell AI fallback (netlify/functions/ask.mjs). Public parts only:
 //    everything below a lock marker and every [JARELL] note is left out.
 {
-  const strip = t => t.replace(/^\[JARELL\].*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\{\{\w+\}\}/g, '').replace(/:::\w*/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  const strip = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/^\[JARELL\].*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\{\{\w+\}\}/g, '').replace(/:::\w*/g, '').replace(/\n{3,}/g, '\n\n').trim();
   const out = [];
   const ask = JSON.parse(readFileSync(new URL('content/ask.json', root), 'utf8')).items;
   out.push('# Written answers\n' + ask.map(i => `Q: ${i.q}\nA: ${i.a}`).join('\n\n'));

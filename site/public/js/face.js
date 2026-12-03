@@ -200,10 +200,14 @@
     lastStop = e.detail.i;
     lastStop = e.detail.i; });
   // ordinary scrolling (phones, inner pages): its eyes follow the page down or up now and then
-  let sy = scrollY, st = performance.now(), sT = 0; addEventListener('scroll', () => {
-    const now = performance.now(), d = scrollY - sy, dt = Math.max(1, now - st); if (S.riding || now - sT < 2200) { sy = scrollY; st = now; return; }
-    if (Math.abs(d) < 160 && !(Math.abs(d) > 70 && Math.abs(d) / dt > 1.4)) return;
-    sy = scrollY; st = now; sT = now; if (Math.abs(d) / dt > 1.1) Face.ride(1500, d > 0 ? 1 : -1); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
+  // A burst is a run of scroll events less than 200ms apart: its distance over its duration is the speed, so a quick flick rides even after minutes of reading.
+  let sy = scrollY, bt = 0, bx = 0, last = 0, sT = 0; addEventListener('scroll', () => {
+    const now = performance.now(), d = scrollY - sy; sy = scrollY;
+    if (now - last > 200) { bt = now; bx = 0; } last = now; bx += d;
+    if (S.riding || now - sT < 2200) { bt = now; bx = 0; return; }
+    const dist = Math.abs(bx), speed = dist / Math.max(16, now - bt + 16);
+    if (dist < 160 && !(dist > 70 && speed > 1.4)) return;
+    sT = now; bx = 0; bt = now; if (speed > 1.1) Face.ride(1500, d > 0 ? 1 : -1); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
   // idle: now and then it glances around, raises a brow or smiles
   (function idle() { setTimeout(() => {
     if (!document.hidden && !S.talk && !S.typing && !S.hover && !S.think && !S.flash && faces().length) {

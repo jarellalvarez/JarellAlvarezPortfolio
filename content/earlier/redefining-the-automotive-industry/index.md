@@ -20,16 +20,16 @@ preview: /img/earlier/redefining-the-automotive-industry.png
 
 The automotive industry is a stale, aging industry and a lot of their websites show it. During my time at Convertus, I was responsible for creating mockups for various clients which included homepages, forms, back-end portals, landing pages etc. Some client requests were absurd, and branding for dealerships meant their favourite colour: #FF0000 or designs that “POP!”. My job was to minimize their pain points and identify what they actually needed for their site, even if they didn’t know it yet within tight deadlines. Here’s a collection of my favourite designs from RFP’s (Request for Proposals) with Land Rover Canada, Mazda Canada and FCA (Alfa Romeo, RAM, Dodge, Fiat), dealership sites and more.
 
-![moms auto financing mock up](img/screen-01.jpg)
+![Moms Auto Financing site on desktop and mobile: green wave hero with a red truck, three approval steps and a testimonial.](img/screen-01.jpg "A financing site, not a dealership. The copy leads with reassurance: your credit situation does not matter.")
 
-![jaguar land rover RFP mock up](img/screen-02.jpg)
+![Land Rover dealership site on mobile and desktop: Discovery Sport hero, inventory search, and Velar, Sport and Evoque models.](img/screen-02.jpg "From the Land Rover Canada RFP. Search sits right under the hero, followed by models and a list of reasons to choose the dealer.")
 
-![nortern honda mock up](img/screen-03.jpg)
+![Northern Honda site on desktop and mobile: misty forest hero, four shortcut tiles, a model lineup and a list of perks.](img/screen-03.jpg "Billed as Driving Excellence Dealer 2017. The Northern Advantage list includes a dog-friendly waiting area and free tire storage with purchase.")
 
-![grand touring auto mock up](img/screen-04.jpg)
+![Grand Touring Automobiles site on mobile and desktop: blue supercar hero, a grid of luxury brand logos and Instagram posts.](img/screen-04.jpg "A luxury dealer group in Toronto and Waterloo. The brand grid lists each make, with a toggle between the two locations.")
 
-![alfa romeo RFP mock up](img/screen-05.jpg)
+![Alfa Romeo Demo dealership homepage: red sedan hero with a lease offer, inventory search, photo tiles, video and a map.](img/screen-05.jpg "From the FCA RFP. Photo tiles of the red seats and grille lead into a section on what sets the dealership apart.")
 
-![mazda RFP mock up](img/screen-06.jpg)
+![Dark Convertus Mazda homepage: red SUV hero with search, a car and SUV carousel, 50th anniversary banner and budget slider.](img/screen-06.jpg "From the Mazda Canada RFP. Each model shows how many are in stock, and a slider searches inventory by budget.")
 
-![mobile finance mock up](img/screen-07.jpg)
+![Mobile Finance homepage beside a loan application that asks about budget, loan type, where you'll buy, birthday and more.](img/screen-07.jpg "The application asks one question per screen with a progress bar, and ends on a thank-you page.")
