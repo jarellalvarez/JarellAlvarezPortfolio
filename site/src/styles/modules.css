@@ -7,9 +7,9 @@
 
 /* At a glance */
 .glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:2rem 0;background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);overflow:clip}
-.glance>div{background:var(--surface);padding:.9rem 1.1rem}
-.glance dt{font-size:.8125rem;font-weight:600;color:var(--ink-2);margin-bottom:.15rem}
-.glance dd{margin:0;font-size:.9375rem;line-height:1.5}
+.glance>div{background:var(--surface);padding:1.25rem 1.4rem}
+.glance dt{font-family:var(--display);font-size:1.125rem;font-weight:var(--dw,700);color:var(--ink);margin-bottom:.35rem}
+.glance dd{margin:0;font-size:1.0625rem;line-height:1.5;color:var(--ink)}
 
 /* four stats sit in one row, then 2 by 2 in a narrow column */
 .stats:has(> div:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem 1.5rem}
