@@ -32,7 +32,7 @@ stats:
     label: "version 3's Console, Desk and Projector became one projectable screen"
 ---
 
-:::video{src="video/ca-overview.mp4" poster="video/ca-overview-poster.jpg" caption="Corporate Ascent in 49 seconds. Demo data, captions on"}
+:::video{src="video/ca-overview.mp4" poster="video/ca-overview-poster.jpg" caption="Corporate Ascent in 49 seconds. Demo data, captions on. Music: Powerup! by Jeremy Blake"}
 :::
 
 :::glance
@@ -217,7 +217,7 @@ Set G played the same week, but its survey and week record didn't save, so these
 :::
 -->
 
-:::video{src="video/walkthrough.mp4" poster="video/walkthrough-poster.jpg" caption="The full walkthrough: before, during and after class, then the town between classes"}
+:::video{src="video/walkthrough.mp4" poster="video/walkthrough-poster.jpg" caption="A full tour of the game in 2:27, no voiceover. Before, during and after class, then the town between classes. Music: Powerup! by Jeremy Blake"}
 :::
 
 ## What's next
