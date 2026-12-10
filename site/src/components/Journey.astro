@@ -3,6 +3,7 @@
 // Phones and reduced motion: the same content as a plain stack. All text comes from the same data as the folders.
 import { links } from '../lib/links.mjs';
 import sharp from 'sharp';
+import { srcset } from '../lib/previews.mjs';
 const { wins = [], pvs = [] } = Astro.props;
 // Real pixel size of each preview, so the browser can reserve its box before it loads. CSS still sets the shown size.
 const dims = {};
@@ -18,7 +19,7 @@ for (const x of [...wins, ...pvs]) if (x.preview?.startsWith('/')) {
       {wins.map(w => (
         <a class="j-win" href={w.href}>
           <span class="j-bar" aria-hidden="true"><u></u><u></u><u></u>{w.glyph ? <svg class="j-gl" viewBox="19 19 18 18" set:html={w.glyph} /> : <em></em>}<b>{w.label}</b></span>
-          {w.preview && <img src={w.preview} {...dims[w.preview]} alt="" loading="lazy" decoding="async" />}
+          {w.preview && <img src={w.preview} srcset={srcset(w.preview, dims[w.preview]?.width)} sizes="(max-width: 720px) 100vw, 780px" {...dims[w.preview]} alt="" loading="lazy" decoding="async" />}
           <div class="j-txt">
             <h2>{w.title || w.label}</h2>
             <p class="j-sub">{w.sub || w.label}</p>
@@ -34,7 +35,7 @@ for (const x of [...wins, ...pvs]) if (x.preview?.startsWith('/')) {
       {pvs.map(v => (
         <li class="j-pv">
           <a href={v.href} target={v.external ? '_blank' : undefined} rel={v.external ? 'noopener' : undefined}>
-            {v.preview && <img src={v.preview} {...dims[v.preview]} alt="" loading="lazy" decoding="async" style={v.focus ? `object-position:${v.focus}` : undefined} />}
+            {v.preview && <img src={v.preview} srcset={srcset(v.preview, dims[v.preview]?.width)} sizes="(max-width: 720px) 100vw, 780px" {...dims[v.preview]} alt="" loading="lazy" decoding="async" style={v.focus ? `object-position:${v.focus}` : undefined} />}
             <div><h3>{v.label}</h3>{v.text && <p>{v.text}</p>}</div>
           </a>
         </li>
