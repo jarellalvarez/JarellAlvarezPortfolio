@@ -291,12 +291,24 @@ function grow(w,from,back){
   return a.finished.catch(()=>{});
 }
 
-/* "Learn more" folder: its popover opens just above the folder, inside the screen, and closes once a folder inside is picked */
-{const pop=document.getElementById('stack-pop'),btn=document.querySelector('.stack-btn');
-  if(pop&&btn){pop.addEventListener('toggle',e=>{if(e.newState!=='open')return;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
-      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=Math.max(8,r.top-h-10)+'px'});
-    pop.querySelectorAll('.folder').forEach(a=>a.addEventListener('click',()=>pop.hidePopover()));
-    pop.querySelector('.sp-zoom').onclick=()=>{pop.classList.toggle('big');pop.dispatchEvent(new ToggleEvent('toggle',{newState:'open'}))}}}
+/* "Learn more" folder: hovering opens its window right away and leaving closes it; a click pins it open until it is closed, Escape is pressed or the page is clicked elsewhere */
+{const pop=document.getElementById('stack-pop'),btn=document.querySelector('.stack-btn'),li=btn&&btn.closest('.stack');
+  if(pop&&btn){let pinned=false,t=0;
+    const place=()=>{const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=Math.max(8,r.top-h-10)+'px'};
+    const open=()=>{clearTimeout(t);if(!pop.matches(':popover-open'))pop.showPopover();place()};
+    const close=()=>{clearTimeout(t);pinned=false;if(pop.matches(':popover-open'))pop.hidePopover()};
+    pop.addEventListener('toggle',e=>{btn.setAttribute('aria-expanded',e.newState==='open');if(e.newState!=='open'){pinned=false;pop.classList.remove('big')}});
+    btn.removeAttribute('popovertarget');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','stack-pop');
+    btn.addEventListener('click',()=>{if(pinned)close();else{pinned=true;open()}});
+    for(const el of [btn,pop]){
+      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')open()});
+      el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)t=setTimeout(close,180)})}
+    document.addEventListener('pointerdown',e=>{if(pinned&&!li.contains(e.target))close()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.matches(':popover-open')){close();btn.focus()}});
+    pop.querySelectorAll('[popovertargetaction="hide"]').forEach(b=>{b.removeAttribute('popovertarget');b.addEventListener('click',close)});
+    pop.querySelectorAll('.folder').forEach(f=>f.addEventListener('click',close));
+    pop.querySelector('.sp-zoom').onclick=()=>{pop.classList.toggle('big');place()}}}
 
 /* Folder preview text types itself in on hover or focus */
 document.querySelectorAll('.folder .peek > span').forEach(t=>{

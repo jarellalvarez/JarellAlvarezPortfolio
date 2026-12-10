@@ -104,24 +104,19 @@ body.j-on .coach{opacity:0;pointer-events:none}
 
 /* "Learn more" folder: one folder holding About, Community, Photography and Kind words */
 .stack-btn{background:none;border:0;color:inherit;font-family:inherit;cursor:pointer}
-.stack-btn .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .25rem;padding:.8rem .3rem .7rem;font-style:normal}
-.stack-btn .sp-grid i{display:grid;justify-items:center;gap:.3rem;font-style:normal}
-.stack-btn .sp-grid svg{width:44px;height:36px;transform:none}
-.stack-btn .sp-grid b{font-size:.75rem;font-weight:500}
-.stack:has(.stack-pop:popover-open) .peek{display:none}
 /* the open "Learn more" folder looks like a Finder window in the current style: title bar with the three lights, then roomy icons */
-.stack-pop{position:fixed;inset:auto;margin:0;padding:0;border:0;border-radius:var(--r-win,12px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow:hidden;min-width:min(30rem,calc(100vw - 16px))}
+.stack-pop{position:fixed;inset:auto;margin:0;padding:0;border:0;border-radius:var(--r-win,12px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow:hidden;max-width:calc(100vw - 16px)}
 .stack-pop::backdrop{background:transparent}
 .stack-pop .sp-bar{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:.45rem .5rem .45rem 1rem;border-bottom:1px solid var(--line)}
-.stack-pop .sp-title{position:absolute;left:50%;transform:translateX(-50%);font-size:.8125rem;font-weight:600;pointer-events:none}
-.stack-pop .folders{margin:0;padding:1.75rem 2rem 1.5rem;gap:1.5rem 2rem;flex-wrap:nowrap;justify-content:center}
+.stack-pop .sp-title{margin-right:auto;font-size:.8125rem;font-weight:600;pointer-events:none}
+.stack-pop .folders{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:1.5rem 1.75rem 1.25rem;gap:1.25rem 1.5rem!important;max-width:none!important;justify-items:center}
 .stack-pop .folder{width:auto;min-width:5.5rem}
 .stack-pop .folder>svg{width:59px;height:48px}
 .stack-pop .folder .lbl{font-size:.8125rem}
 .stack-pop .folder .peek{display:none}
-.stack-pop.big .folders{padding:2.5rem 3rem 2.25rem;gap:2rem 3rem}
+.stack-pop.big .folders{padding:2.25rem 2.75rem 2rem;gap:1.75rem 2.5rem!important}
 .stack-pop.big .folder>svg{width:84px;height:69px}
-@media (max-width:720px){.stack-pop li.m-hide{display:flex!important;justify-content:center}.stack-pop .folders{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:1.25rem 1rem;gap:1.25rem 1rem!important;max-width:none!important}}
+@media (max-width:720px){.stack-pop li.m-hide{display:flex!important;justify-content:center}.stack-pop{width:min(19rem,calc(100vw - 16px))}.stack-pop .folders{padding:1.25rem 1rem;gap:1.25rem .75rem!important}}
 
 /* Phones: work folders and the Learn more folder share one evenly spaced three-column grid */
 @media (max-width:720px){
