@@ -9,7 +9,7 @@ const SOURCES = {
   mavi: C + 'mavi/img/hifi-candidates.png',
   copperleaf: C + 'copperleaf/img/navigation-guide.jpg',
   'ui-avenue': C + 'uiavenue/img/screen-10.jpg',
-  'corporate-ascent': C + 'corporate-ascent/img/town-instructor.png',
+  'corporate-ascent': C + 'corporate-ascent/img/preview.png',
   vdc: P + 'pv-vdc-2x.png',
   photography: P + 'pv-photography-2x.png',
   kind: P + 'pv-kind-2x.png',
