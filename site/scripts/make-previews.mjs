@@ -6,7 +6,7 @@ import sharp from 'sharp';
 
 const C = '../content/work/', P = '../.playwright-mcp/';
 const SOURCES = {
-  mavi: C + 'mavi/img/dashboard-hero.png',
+  mavi: C + 'mavi/img/hifi-candidates.png',
   copperleaf: C + 'copperleaf/img/navigation-guide.jpg',
   'ui-avenue': C + 'uiavenue/img/screen-10.jpg',
   'corporate-ascent': C + 'corporate-ascent/img/town-instructor.png',
@@ -14,7 +14,7 @@ const SOURCES = {
   photography: P + 'pv-photography-2x.png',
   kind: P + 'pv-kind-2x.png',
 };
-const ASPECT = { mavi: 1200 / 679, copperleaf: 806 / 482, 'ui-avenue': 900 / 586, 'corporate-ascent': 1200 / 737, vdc: 1.7, photography: 1.7, kind: 600 / 400 };
+const ASPECT = { mavi: 1.6, copperleaf: 806 / 482, 'ui-avenue': 900 / 586, 'corporate-ascent': 1200 / 737, vdc: 1.7, photography: 1.7, kind: 600 / 400 };
 
 for (const [name, src] of Object.entries(SOURCES)) {
   const meta = await sharp(src).metadata(), ar = ASPECT[name];

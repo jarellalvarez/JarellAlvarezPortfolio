@@ -21,7 +21,7 @@ stats:
 ---
 
 
-![High-fidelity MAVI client portal dashboard with a next interview bar, summary stat tiles and four quick access cards.](img/dashboard-hero.png "Clients couldn't see where things stood. This previewed where we wanted to head: one home screen that shows what needs attention next.")
+![High-fidelity MAVI candidate review screen with three candidate cards, a progress bar for review, interviews and agreement, and a confirmed interview card in purple.](img/hifi-candidates.png "The candidate review screen from the high-fidelity prototype. Clients review candidates, book interviews and see what is confirmed in one place.")
 
 :::glance
 - **Problem:** Clients ran hiring through email and manual coordination, and couldn't see where things stood.
@@ -67,6 +67,17 @@ I led design on a new client portal: one place to review candidates, book interv
 [JARELL] Results go here once the portal is live and measured. Ask me later.
 
 ![Before and after of the portal navigation, a dense boxed sidebar on the left and a lighter, more spaced one on the right.](img/navigation-comparison.png "The cards stay the same while the navigation gets lighter and the current item is easier to spot.")
+
+## The high-fidelity portal
+
+:::carousel{caption="High-fidelity screens from the client portal prototype"}
+![Portal overview with open roles, the current team and upcoming interviews.](img/hifi-dashboard.png "Overview: open roles, the current team and the next interviews on one screen.")
+![Candidate profile with a summary, work history, competencies and internal feedback.](img/hifi-profile.png "Candidate profile: the summary first, then experience, competencies and feedback.")
+![My Team screen with trial, new hire and full-time placements and their stats.](img/hifi-team.png "My Team: each placement shows its status, start date and hours, with the next action as the main button.")
+![My Tasks screen with urgent and due soon actions, each with one main button.](img/hifi-tasks.png "My Tasks: pending actions grouped by urgency, each with one main button.")
+:::
+
+A clickable version of this prototype is in the full case study.
 
 <!-- lock -->
 
@@ -161,6 +172,8 @@ We deferred billing, messaging and the advanced dashboard. The first version doe
 I also stopped designing every screen in hi-fi. I picked the ones that would expose problems and align people: candidate pipeline, profile, feedback, scheduling, sign-up and navigation states.
 
 ## Where it stands
+
+<figure class="proto"><iframe src="/prototypes/mavi/" title="Clickable MAVI client portal prototype" loading="lazy"></iframe><figcaption>The clickable high-fidelity prototype. Use the sidebar and buttons to move between screens. <a href="/prototypes/mavi/" target="_blank" rel="noopener">Open it full screen</a>.</figcaption></figure>
 
 The designs were reviewed by product, engineering, platform and leadership and handed off for build.
 

@@ -88,3 +88,6 @@ body .coach{transition:opacity .4s ease;animation-duration:.45s}
 
 /* the first-visit drag tip belongs to the home screen: hidden while the tour is playing */
 body.j-on .coach{opacity:0;pointer-events:none}
+/* clickable prototype embedded in a case study */
+.proto{margin:2.5rem 0}
+.proto iframe{display:block;width:100%;aspect-ratio:16/10;border:1px solid var(--line);border-radius:var(--r-md);background:#fff}
