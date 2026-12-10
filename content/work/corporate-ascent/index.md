@@ -32,7 +32,8 @@ stats:
     label: "version 3's Console, Desk and Projector became one projectable screen"
 ---
 
-![The class town on the instructor's screen. Demo data, local rehearsal build](img/town-instructor.png)
+:::video{src="video/ca-overview.mp4" poster="video/ca-overview-poster.jpg" caption="Corporate Ascent in 49 seconds. Demo data, captions on"}
+:::
 
 :::glance
 - **Problem:** Students enjoyed a single design challenge, but their energy dropped as the weeks went on.
@@ -198,11 +199,26 @@ In the first staging walkthrough, two of the eight findings were the interface n
 - Six took part in Inspiration nominations or the Shop vote.
 - Five filled out the post-class survey.
 
+### Second class: a harder brief
+
+The second class was Design Me a Parking Lot. In Set F, 11 students signed in and 9 picked a role. Nine filled out the end-of-class survey.
+
+:::callout{tone=insight title="Set F, week two, 9 survey responses (1 to 5)"}
+Challenge **4.2**, ease **3.8**, motivation **3.9**. In week one the same three questions averaged **4.2**, **4.3** and **4.8** across both sets (6 responses).
+:::
+
+Ease and motivation were lower this time. It was a different group, a harder brief and a small sample, so I'm not reading it as a trend. What I told the class was to ask better questions earlier and get specific about the core problem and the context before they think about layout.
+
+Set G played the same week, but its survey and week record didn't save, so these numbers are Set F only.
+
 <!-- PROTOTYPE EMBED (hidden until built). See the prototype plan.
 ## Try it
 :::prototype{src="https://REPLACE/corporate-ascent-demo/" title="Walk around the town, then run a week" fallback="video/walkthrough.mp4"}
 :::
 -->
+
+:::video{src="video/walkthrough.mp4" poster="video/walkthrough-poster.jpg" caption="The full walkthrough: before, during and after class, then the town between classes"}
+:::
 
 ## What's next
 
