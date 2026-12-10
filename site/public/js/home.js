@@ -366,8 +366,8 @@ function greenMenu(w){
 function escape(f){
   if(calm)return Promise.resolve();
   const r=f.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.4,away=-Math.min(120,r.left-12);
-  const open='<path d="M18 11V6a2 2 0 0 0-4 0v0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
-  const shut='<path d="M18 11.5V9a2 2 0 0 0-4 0v1.4M14 10V8a2 2 0 0 0-4 0v2M10 9.9V9a2 2 0 0 0-4 0v5M6 14a2 2 0 0 0-4 0"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/>';
+  const open='<g class="o"><rect x="7.05" y="3.6" width="2.6" height="9.4" rx="1.3"/><rect x="10.55" y="2.2" width="2.6" height="10.8" rx="1.3"/><rect x="14.05" y="3" width="2.6" height="10" rx="1.3"/><rect x="17.55" y="5.4" width="2.4" height="8.4" rx="1.2"/><rect x="6.8" y="10.2" width="13.4" height="10.6" rx="4.2"/><rect x="2.85" y="10.2" width="2.6" height="8.4" rx="1.3" transform="rotate(-40 4.15 14.4)"/></g><g class="f"><rect x="7.05" y="3.6" width="2.6" height="9.4" rx="1.3"/><rect x="10.55" y="2.2" width="2.6" height="10.8" rx="1.3"/><rect x="14.05" y="3" width="2.6" height="10" rx="1.3"/><rect x="17.55" y="5.4" width="2.4" height="8.4" rx="1.2"/><rect x="6.8" y="10.2" width="13.4" height="10.6" rx="4.2"/><rect x="2.85" y="10.2" width="2.6" height="8.4" rx="1.3" transform="rotate(-40 4.15 14.4)"/></g>';
+  const shut='<g class="o"><rect x="7.05" y="8" width="2.6" height="6.2" rx="1.3"/><rect x="10.55" y="7.2" width="2.6" height="7" rx="1.3"/><rect x="14.05" y="7.6" width="2.6" height="6.6" rx="1.3"/><rect x="17.55" y="8.6" width="2.4" height="5.6" rx="1.2"/><rect x="6.8" y="10.2" width="13.4" height="10.6" rx="4.2"/><rect x="3.45" y="11.4" width="2.6" height="6.4" rx="1.3" transform="rotate(-38 4.75 14.6)"/></g><g class="f"><rect x="7.05" y="8" width="2.6" height="6.2" rx="1.3"/><rect x="10.55" y="7.2" width="2.6" height="7" rx="1.3"/><rect x="14.05" y="7.6" width="2.6" height="6.6" rx="1.3"/><rect x="17.55" y="8.6" width="2.4" height="5.6" rx="1.2"/><rect x="6.8" y="10.2" width="13.4" height="10.6" rx="4.2"/><rect x="3.45" y="11.4" width="2.6" height="6.4" rx="1.3" transform="rotate(-38 4.75 14.6)"/></g>';
   const hand=document.createElement('div');hand.className='grab-hand';hand.setAttribute('aria-hidden','true');
   hand.innerHTML='<svg viewBox="0 0 24 24">'+open+'</svg>';document.body.append(hand);
   const set=d=>hand.firstChild.innerHTML=d, at=(x,y,s=1,rot=0)=>`translate(${x-15}px,${y-15}px) rotate(${rot}deg) scale(${s})`;
@@ -402,11 +402,11 @@ function escape(f){
 }
 
 /* First visit: one folder sits out of place and a two-step tip teaches dragging. Mouse users only; skippable; remembered */
-(()=>{let seen;try{seen=localStorage.getItem('tip-drag-2')}catch{seen='1'}
+(()=>{let seen;try{seen=localStorage.getItem('tip-drag-3')}catch{seen='1'}
   // a refresh shows it again (browsers can't tell a normal refresh from a hard one)
   if(performance.getEntriesByType('navigation')[0]?.type==='reload')seen=null;
   if(seen||mobile()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
-  const done=()=>{try{localStorage.setItem('tip-drag-2','1')}catch{}tip.remove();f.classList.remove('stray','tipped');document.body.classList.remove('coach-on')};
+  const done=()=>{try{localStorage.setItem('tip-drag-3','1')}catch{}tip.remove();f.classList.remove('stray','tipped');document.body.classList.remove('coach-on')};
   const f=[...document.querySelectorAll('.folders .folder')].find(x=>/MAVI/.test(x.textContent));if(!f)return;
   const tip=document.createElement('div');tip.className='coach';tip.setAttribute('role','status');
   const step=n=>{tip.innerHTML=`<p><b>${n} of 2</b> ${n===1?'Folders move. Try dragging MAVI Client Portal.':'Nice. Now click it to open the case study.'}</p><button type="button">Skip</button>`;tip.querySelector('button').onclick=done;put()};
