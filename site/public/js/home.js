@@ -291,14 +291,17 @@ function grow(w,from,back){
   return a.finished.catch(()=>{});
 }
 
+/* The name waves once each time the pointer arrives on it */
+{const h=document.querySelector('.hero h1');if(h&&!calm)h.addEventListener('pointerenter',()=>{if(h.classList.contains('wave'))return;h.classList.add('wave');setTimeout(()=>h.classList.remove('wave'),950)})}
+
 /* "Learn more" folder: hovering opens its window right away and leaving closes it; a click pins it open until it is closed, Escape is pressed or the page is clicked elsewhere */
 {const pop=document.getElementById('stack-pop'),btn=document.querySelector('.stack-btn'),li=btn&&btn.closest('.stack');
   if(pop&&btn){let pinned=false,t=0;
     const place=()=>{const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
-      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=Math.max(8,r.top-h-10)+'px'};
+      pop.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=Math.max(8,r.top-h-10)+'px'};
     const open=()=>{clearTimeout(t);if(!pop.matches(':popover-open'))pop.showPopover();place()};
     const close=()=>{clearTimeout(t);pinned=false;if(pop.matches(':popover-open'))pop.hidePopover()};
-    pop.addEventListener('toggle',e=>{btn.setAttribute('aria-expanded',e.newState==='open');if(e.newState!=='open'){pinned=false;pop.classList.remove('big')}});
+    pop.addEventListener('toggle',e=>{btn.setAttribute('aria-expanded',e.newState==='open');li.classList.toggle('on',e.newState==='open');if(e.newState!=='open'){pinned=false;pop.classList.remove('big')}});
     btn.removeAttribute('popovertarget');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','stack-pop');
     btn.addEventListener('click',()=>{if(pinned)close();else{pinned=true;open()}});
     for(const el of [btn,pop]){
@@ -359,21 +362,60 @@ function greenMenu(w){
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{hide();snap(w,b.dataset.l)});
 }
 
+/* First visit, before the tip: the MAVI folder tries to sneak off, a grabbing hand catches it and drags it back. Any click or key skips it */
+function escape(f){
+  if(calm)return Promise.resolve();
+  const r=f.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.4,away=-Math.min(120,r.left-12);
+  const open='<path d="M18 11V6a2 2 0 0 0-4 0v0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
+  const shut='<path d="M18 11.5V9a2 2 0 0 0-4 0v1.4M14 10V8a2 2 0 0 0-4 0v2M10 9.9V9a2 2 0 0 0-4 0v5M6 14a2 2 0 0 0-4 0"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0"/>';
+  const hand=document.createElement('div');hand.className='grab-hand';hand.setAttribute('aria-hidden','true');
+  hand.innerHTML='<svg viewBox="0 0 24 24">'+open+'</svg>';document.body.append(hand);
+  const set=d=>hand.firstChild.innerHTML=d, at=(x,y,s=1,rot=0)=>`translate(${x-15}px,${y-15}px) rotate(${rot}deg) scale(${s})`;
+  const T=(x,y,rot=0,sx=1,sy=sx)=>`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sx},${sy})`;
+  const sv=f.querySelector('svg').getBoundingClientRect(),shade=document.createElement('div');shade.className='grab-shade';shade.setAttribute('aria-hidden','true');
+  shade.style.left=(sv.left+sv.width/2-32)+'px';shade.style.top=(sv.bottom-2)+'px';document.body.append(shade);
+  const fa=(list,o)=>Promise.all([f.animate(list.map(([x,y,rot=0,sx=1,sy=sx,offset])=>({transform:T(x,y,rot,sx,sy),...(offset==null?{}:{offset})})),o).finished,
+    shade.animate(list.map(([x,y,,sx=1,,offset])=>{const k=Math.max(0,Math.min(1,-y/20));return {transform:`translate(${x}px,0) scale(${(1.15-.7*k)*(sx>1?sx:1)})`,opacity:.9-.6*k,...(offset==null?{}:{offset})}}),o).finished]);
+  let stop=false;const skip=()=>{stop=true;f.getAnimations().forEach(a=>a.finish());shade.getAnimations().forEach(a=>a.finish());hand.getAnimations().forEach(a=>a.finish())};
+  addEventListener('pointerdown',skip,{once:true});addEventListener('keydown',skip,{once:true});
+  const run=async()=>{
+    // 1. it crouches, hops away, then two quick nervous hops on the spot
+    await fa([[0,0,0,1,1],[0,3,0,1.07,.9,.1],[away*.45,-20,-10,.95,1.07,.25],[away*.82,0,-3,1.08,.92,.38],[away*.84,0,0,1,1,.44],[away*.88,-15,5,.95,1.06,.53],[away*.92,0,0,1.07,.92,.62],[away*.96,-15,-5,.95,1.06,.73],[away,0,0,1.07,.92,.84],[away,0,0,1,1]],{duration:1250,easing:'ease-in-out',fill:'forwards'});
+    if(stop)return;
+    // 2. the hand swoops in from the lower right while it is not looking
+    await hand.animate([{transform:at(cx+260,cy+170,.8,-12),opacity:0},{transform:at(cx+away+18,cy+8,1.05,4),opacity:1,offset:.8},{transform:at(cx+away+6,cy,1,0),opacity:1}],{duration:520,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}).finished;
+    if(stop)return;
+    // 3. grab: the hand closes, the folder flinches
+    set(shut);
+    await Promise.all([hand.animate([{transform:at(cx+away+6,cy,1)},{transform:at(cx+away+6,cy+3,.86)}],{duration:140,easing:'ease-out',fill:'forwards'}).finished,
+      fa([[away,0,0,1,1],[away,-4,10,.94,1.06],[away,-6,8,1,1]],{duration:240,easing:'ease-out',fill:'forwards'})]);
+    if(stop)return;
+    // 4. dragged home, the folder trailing behind the hand and settling with a wobble
+    await Promise.all([hand.animate([{transform:at(cx+away+6,cy+3,.86)},{transform:at(cx+6,cy-7,.86)}],{duration:900,easing:'cubic-bezier(.5,0,.25,1)',fill:'forwards'}).finished,
+      fa([[away,-6,8,1,1],[away*.75,-16,14,1,1,.3],[away*.2,-16,10,1,1,.7],[8,-12,-5,1,1,.86],[-3,-10,2,1,1,.94],[0,-10,0,1,1]],{duration:1050,easing:'ease-in-out',fill:'forwards'})]);
+    if(stop)return;
+    // 5. let go; the shadow melts away as it settles
+    set(open);shade.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+    await hand.animate([{transform:at(cx+6,cy-7,.86),opacity:1},{transform:at(cx+40,cy+30,1),opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished;
+  };
+  return run().catch(()=>{}).finally(()=>{removeEventListener('pointerdown',skip);removeEventListener('keydown',skip);hand.remove();shade.remove();f.getAnimations().forEach(a=>a.cancel())});
+}
+
 /* First visit: one folder sits out of place and a two-step tip teaches dragging. Mouse users only; skippable; remembered */
 (()=>{let seen;try{seen=localStorage.getItem('tip-drag-2')}catch{seen='1'}
   // a refresh shows it again (browsers can't tell a normal refresh from a hard one)
   if(performance.getEntriesByType('navigation')[0]?.type==='reload')seen=null;
   if(seen||mobile()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
-  const done=()=>{try{localStorage.setItem('tip-drag-2','1')}catch{}tip.remove();f.classList.remove('stray');document.body.classList.remove('coach-on')};
+  const done=()=>{try{localStorage.setItem('tip-drag-2','1')}catch{}tip.remove();f.classList.remove('stray','tipped');document.body.classList.remove('coach-on')};
   const f=[...document.querySelectorAll('.folders .folder')].find(x=>/MAVI/.test(x.textContent));if(!f)return;
   const tip=document.createElement('div');tip.className='coach';tip.setAttribute('role','status');
   const step=n=>{tip.innerHTML=`<p><b>${n} of 2</b> ${n===1?'Folders move. Try dragging MAVI Client Portal.':'Nice. Now click it to open the case study.'}</p><button type="button">Skip</button>`;tip.querySelector('button').onclick=done;put()};
   const put=()=>{if(document.body.classList.contains('j-on'))return;const r=f.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.classList.remove('below');tip.style.top=Math.max(8,r.top-tip.offsetHeight-14)+'px'};
-  setTimeout(()=>{f.classList.add('stray');f.style.transform='translate(0,-10px)';document.body.classList.add('coach-on');document.body.append(tip);step(1);setTimeout(put,calm?0:560);
+  setTimeout(()=>escape(f).then(()=>{f.classList.add('stray','tipped');f.style.transform='translate(0,-10px)';document.body.classList.add('coach-on');document.body.append(tip);step(1);setTimeout(put,calm?0:560);
     f.addEventListener('pointerdown',()=>f.classList.remove('stray'),{once:true});f.addEventListener('click',()=>f.classList.remove('stray'),{once:true}); // the ground shadow goes as soon as the folder is touched
     document.addEventListener('folderdragged',()=>{f.classList.remove('stray');step(2);setTimeout(put,50)},{once:true});
     f.addEventListener('click',()=>{if(tip.isConnected&&tip.textContent.startsWith('2'))done()});
     addEventListener('resize',()=>{if(!tip.isConnected)return;if(mobile())done();else put()});
     // back on the home screen after the tour: put the tip back where the folder is
-    document.addEventListener('journey:stop',()=>{if(tip.isConnected)setTimeout(put,60)});addEventListener('scroll',()=>{if(tip.isConnected&&scrollY<5)put()},{passive:true})},calm?0:900);
+    document.addEventListener('journey:stop',()=>{if(tip.isConnected)setTimeout(put,60)});addEventListener('scroll',()=>{if(tip.isConnected&&scrollY<5)put()},{passive:true})}),calm?0:1500);
 })();

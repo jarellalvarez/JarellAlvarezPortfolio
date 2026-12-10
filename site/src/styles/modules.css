@@ -77,8 +77,6 @@
 .vid video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--r-md)}
 .vid video:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-/* while the first-visit drag tip is showing, folder preview cards wait, so hovering a folder never makes the tip blink */
-body.coach-on .folder .peek{display:none}
 /* it fades out and back in gently both ways, and its first entrance is a little slower, so it never pops */
 body .coach{transition:opacity .4s ease;animation-duration:.45s}
 @media (prefers-reduced-motion:reduce){body .coach{transition:none}}
@@ -129,4 +127,88 @@ body.j-on .coach{opacity:0;pointer-events:none}
 }
 
 /* the folder is labelled "Learn more" itself, so its group heading is for screen readers only */
-#fh-more{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#fh-more,#fh-work{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Hover pop: preview cards, folder icons and the Learn more window spring in with a small overshoot and leave quickly */
+.folders .folder .peek{transition:transform .16s cubic-bezier(.4,0,1,1),opacity .12s ease}
+.folders .folder:hover .peek,.folders .folder:focus-visible .peek{transition:transform .42s cubic-bezier(.34,1.56,.64,1),opacity .16s ease}
+.folders .folder svg{transition:transform .38s cubic-bezier(.34,1.7,.64,1)}
+.folders .folder .paper{transition:transform .4s cubic-bezier(.34,1.7,.64,1)}
+.stack-pop{transform-origin:50% 100%;opacity:0;transform:translateY(10px) scale(.9);transition:opacity .14s ease,transform .16s cubic-bezier(.4,0,1,1),overlay .16s allow-discrete,display .16s allow-discrete}
+.stack-pop:popover-open{opacity:1;transform:none;transition:opacity .16s ease,transform .42s cubic-bezier(.34,1.56,.64,1),overlay .42s allow-discrete,display .42s allow-discrete}
+@starting-style{.stack-pop:popover-open{opacity:0;transform:translateY(10px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.stack-pop,.stack-pop:popover-open{transform:none;transition:opacity .12s}}
+
+/* the Learn more folder is a stack of two folders with a quiet hint of the style's highlight colour, so it reads as a group without shouting */
+.folders .stack-btn .back2{fill:color-mix(in srgb,var(--pop) 22%,var(--bg))}
+.folders .stack-btn .back{fill:color-mix(in srgb,var(--pop) 30%,var(--folder))}
+.folders .stack-btn .front{stroke:color-mix(in srgb,var(--pop) 30%,var(--folder))}
+.folders .stack-btn .glyph{fill:color-mix(in srgb,var(--pop) 30%,var(--folder))}
+@media (max-width:720px){.folders .stack-btn .tile{background:color-mix(in srgb,var(--pop) 7%,var(--shape))}.folders .stack-btn .tile svg{stroke:color-mix(in srgb,var(--pop) 35%,var(--ink))}}
+/* desktop: Learn more sits the same distance from Corporate Ascent as the folders sit from each other */
+@media (min-width:721px){main.hero .fgroups{column-gap:clamp(.4rem,1.4vw,1.1rem)}}
+/* the drag tip goes behind the home screen while a folder is hovered, so preview cards always sit on top of it */
+.desk:has(.folder:hover,.folder:focus-visible){z-index:16}
+
+/* the drag tip fades away while its folder (MAVI) is hovered */
+body:has(.folder.tipped:hover,.folder.tipped:focus-visible) .coach{opacity:0;transition:opacity .25s ease}
+/* first-visit intro: the hand that drags MAVI back into place */
+.grab-hand{position:fixed;left:0;top:0;z-index:90;width:30px;height:30px;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.grab-hand svg{width:100%;height:100%;fill:var(--surface);stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Desktop gets the phone's icon motion: folders pop in one after another, then bob gently; a press squeezes them */
+@media (min-width:721px) and (prefers-reduced-motion:no-preference){
+  .fgroups .folders>li{animation:d-pop .525s cubic-bezier(.2,1.2,.3,1) backwards}
+  .fgroup:nth-child(1) .folders>li:nth-child(1){animation-delay:.65s} .fgroup:nth-child(1) .folders>li:nth-child(2){animation-delay:.71s}
+  .fgroup:nth-child(1) .folders>li:nth-child(3){animation-delay:.77s} .fgroup:nth-child(1) .folders>li:nth-child(4){animation-delay:.83s} .fgroup:nth-child(2) .folders>li{animation-delay:.89s}
+  :where(.fgroups .folders) .folder>svg{animation:d-float 2.4s ease-in-out infinite}
+  :where(.fgroups .folders>li:nth-child(2n)) .folder>svg{animation-delay:-.9s} :where(.fgroups .folders>li:nth-child(3n)) .folder>svg{animation-delay:-1.7s}
+  .fgroups .folders .folder:active>svg{scale:.92;transition:scale .1s ease-out}
+  @keyframes d-pop{from{opacity:0;transform:translateY(22px) scale(.8)}}
+  @keyframes d-float{50%{translate:0 -3px}}
+}
+/* Phones: the second row (Corporate Ascent, Learn more) sits centred under the first */
+@media (max-width:720px){
+  main.hero .fgroups{grid-template-columns:repeat(6,minmax(0,1fr))}
+  main.hero .fgroups .fgroup>.folders>li{grid-column:span 2}
+  main.hero .fgroups .fgroup:first-child .folders>li:nth-child(4){grid-column:2/span 2}
+}
+
+/* MAVI keeps its little lift during the drag tip, without the ground shadow */
+.folders li:has(>.folder.stray)::after{display:none}
+/* the drag tip is a little see-through */
+body .coach{background:color-mix(in srgb,var(--tip-bg) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* Learn more window: it opens fast, then its four icons pop up one after another */
+.stack-pop .folders>li{animation:sp-icon .34s cubic-bezier(.34,1.6,.64,1) backwards!important}
+.stack-pop .folders>li:nth-child(1){animation-delay:.04s!important} .stack-pop .folders>li:nth-child(2){animation-delay:.08s!important}
+.stack-pop .folders>li:nth-child(3){animation-delay:.12s!important} .stack-pop .folders>li:nth-child(4){animation-delay:.16s!important}
+.stack-pop:popover-open{transition:opacity .12s ease,transform .3s cubic-bezier(.34,1.56,.64,1),overlay .3s allow-discrete,display .3s allow-discrete}
+@keyframes sp-icon{from{opacity:0;transform:translateY(8px) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.stack-pop .folders>li{animation:none!important}}
+
+/* Desktop folders show the same hand as the intro: open on hover, closed while pressed or dragged */
+@media (min-width:721px){
+  .fgroup>.folders>li>.folder{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='-1 -1 26 26'%3E%3Cg fill='white' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8'/%3E%3Cpath d='M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/%3E%3C/g%3E%3C/svg%3E") 13 13,grab}
+  .fgroup>.folders>li>.folder:active,.fgroup>.folders>li>.folder.dragging{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='-1 -1 26 26'%3E%3Cg fill='white' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11.5V9a2 2 0 0 0-4 0v1.4M14 10V8a2 2 0 0 0-4 0v2M10 9.9V9a2 2 0 0 0-4 0v5M6 14a2 2 0 0 0-4 0'/%3E%3Cpath d='M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0'/%3E%3C/g%3E%3C/svg%3E") 13 13,grabbing}
+}
+/* the name does a little wave when hovered */
+.hero h1 .ch{display:inline-block;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1.wave .ch{animation:ch-hop .55s cubic-bezier(.3,1.4,.5,1) calc(var(--i)*28ms) both}
+  @keyframes ch-hop{0%{transform:none}18%{transform:scale(1.08,.9)}45%{transform:translateY(-.16em) scale(.94,1.08)}72%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+}
+
+/* the ground shadow under MAVI while it runs off and is dragged back */
+.grab-shade{position:fixed;z-index:14;width:64px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 32%,transparent),transparent)}
+
+/* Phones: bolder app icons. Case studies are solid highlight tiles with light glyphs, Learn more and its contents are solid dark tiles */
+@media (max-width:720px){
+  .folders .folder .tile{background:var(--ink);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--ink) 70%,transparent)}
+  .folders .folder .tile svg{stroke:var(--bg)}
+  .folders .folder .tile.work{background:var(--pop);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--pop) 80%,transparent)}
+  .folders .folder .tile.work svg{stroke:var(--bg)}
+  .folders .stack-btn .tile{background:color-mix(in srgb,var(--pop) 35%,var(--ink))}
+  .folders .stack-btn .tile svg{stroke:var(--bg)}
+}
+/* the phone rule that spaces the home folders adds no extra gap inside the Learn more window */
+.stack-pop .folders{margin:0!important}
