@@ -6,9 +6,9 @@ import sharp from 'sharp';
 
 const C = '../content/work/', P = '../.playwright-mcp/';
 const SOURCES = {
-  mavi: C + 'mavi/img/hifi-candidates.png',
+  mavi: C + 'mavi/img/preview.png',
   copperleaf: C + 'copperleaf/img/navigation-guide.jpg',
-  'ui-avenue': C + 'uiavenue/img/screen-10.jpg',
+  'ui-avenue': C + 'uiavenue/img/screen-12.jpg',
   'corporate-ascent': C + 'corporate-ascent/img/preview.png',
   vdc: P + 'pv-vdc-2x.png',
   photography: P + 'pv-photography-2x.png',
@@ -27,7 +27,7 @@ for (const [name, src] of Object.entries(SOURCES)) {
   for (const w of [1600, 800, 480]) {
     if (w > cw && w !== 1600) continue;
     const width = Math.min(w, cw), file = `public/img/preview-${key}${w === 1600 ? '' : '-' + w}.webp`;
-    const info = await sharp(buf).resize({ width, withoutEnlargement: true }).webp({ quality: w === 1600 ? 72 : 78, effort: 5 }).toFile(file);
+    const info = await sharp(buf).resize({ width, withoutEnlargement: true }).webp({ quality: w === 1600 ? 82 : 85, effort: 5 }).toFile(file);
     out.push(`${file} ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)}KB`);
   }
   console.log(name, `(source ${meta.width}x${meta.height})\n  ` + out.join('\n  '));

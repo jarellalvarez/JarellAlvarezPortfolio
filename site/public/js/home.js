@@ -291,6 +291,13 @@ function grow(w,from,back){
   return a.finished.catch(()=>{});
 }
 
+/* "Learn more" folder: its popover opens just above the folder, inside the screen, and closes once a folder inside is picked */
+{const pop=document.getElementById('stack-pop'),btn=document.querySelector('.stack-btn');
+  if(pop&&btn){pop.addEventListener('toggle',e=>{if(e.newState!=='open')return;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=Math.max(8,r.top-h-10)+'px'});
+    pop.querySelectorAll('.folder').forEach(a=>a.addEventListener('click',()=>pop.hidePopover()));
+    pop.querySelector('.sp-zoom').onclick=()=>{pop.classList.toggle('big');pop.dispatchEvent(new ToggleEvent('toggle',{newState:'open'}))}}}
+
 /* Folder preview text types itself in on hover or focus */
 document.querySelectorAll('.folder .peek > span').forEach(t=>{
   const full=t.textContent, f=t.closest('.folder');let timer;
