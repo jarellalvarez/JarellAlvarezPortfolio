@@ -291,8 +291,30 @@ function grow(w,from,back){
   return a.finished.catch(()=>{});
 }
 
-/* The name waves once each time the pointer arrives on it */
-{const h=document.querySelector('.hero h1');if(h&&!calm)h.addEventListener('pointerenter',()=>{if(h.classList.contains('wave'))return;h.classList.add('wave');setTimeout(()=>h.classList.remove('wave'),950)})}
+/* The name plays: once on load, then a small move every 4 to 5 seconds while the home screen is quiet, and a bigger, different move each time it is hovered.
+   It pauses while a window is open, the tour is playing, the tab is hidden, the intro hand is out, or the pointer is busy elsewhere on the folders. */
+{const h=document.querySelector('.hero h1'),L=h?[...h.querySelectorAll('.ch')]:[];
+  if(L.length&&!calm){let busy=false,last='';
+    const E='cubic-bezier(.3,1.4,.5,1)';
+    const each=(fn,{stagger=28,dur=520,order=L}={})=>Promise.all(order.map((el,i)=>el.animate(fn(i,el),{duration:dur,delay:i*stagger,easing:'ease-in-out'}).finished));
+    const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+    const moves={
+      wave:(a)=>each(()=>[{transform:'none'},{transform:'scale(1.06,.92)',offset:.18},{transform:`translateY(-${a}em) scale(.95,1.07)`,offset:.45},{transform:'translateY(0) scale(1.04,.96)',offset:.72},{transform:'none'}],{stagger:28,dur:560}),
+      domino:(a)=>each(()=>[{transform:'none'},{transform:`rotate(${a}deg)`,offset:.35},{transform:`rotate(${-a/3}deg)`,offset:.7},{transform:'none'}],{stagger:34,dur:520}),
+      jiggle:(a)=>each(i=>{const d=i%2?a:-a;return [{transform:'none'},{transform:`rotate(${d}deg)`,offset:.2},{transform:`rotate(${-d}deg)`,offset:.45},{transform:`rotate(${d/2}deg)`,offset:.7},{transform:'none'}]},{stagger:0,dur:560}),
+      flip:()=>{const el=L[Math.floor(Math.random()*L.length)];return el.animate([{transform:'none'},{transform:'translateY(-.12em) rotateY(180deg)',offset:.5},{transform:'rotateY(360deg)'}],{duration:700,easing:E}).finished},
+      hop:(a)=>each(()=>[{transform:'none'},{transform:'scale(1.12,.84)',offset:.15},{transform:`translateY(-${a}em) scale(.9,1.12) rotate(${Math.random()*16-8}deg)`,offset:.45},{transform:'translateY(0) scale(1.1,.88)',offset:.75},{transform:'none'}],{stagger:45,dur:620,order:shuffle(L)}),
+      stretch:()=>each(()=>[{transform:'none'},{transform:'scale(.86,1.22)',offset:.35},{transform:'scale(1.12,.86)',offset:.65},{transform:'none'}],{stagger:22,dur:480}),
+      pop:()=>each(()=>[{transform:'none'},{transform:'scale(1.28) rotate(-6deg)',offset:.4},{transform:'scale(.94) rotate(3deg)',offset:.7},{transform:'none'}],{stagger:30,dur:520,order:shuffle(L).slice(0,4)})
+    };
+    const quiet=[()=>moves.wave(.07),()=>moves.domino(6),()=>moves.flip(),()=>moves.jiggle(3)];
+    const loud=[['wave',()=>moves.wave(.2)],['hop',()=>moves.hop(.26)],['stretch',()=>moves.stretch()],['jiggle',()=>moves.jiggle(9)],['domino',()=>moves.domino(14)],['pop',()=>moves.pop()]];
+    const play=async fn=>{if(busy)return;busy=true;try{await fn()}catch{}busy=false};
+    const blocked=()=>document.hidden||wins().length>0||document.body.classList.contains('j-on')||scrollY>40||document.querySelector('.grab-hand,.folder:hover,.folder.dragging');
+    setTimeout(()=>play(()=>moves.wave(.12)),700);
+    let qi=0;(function idle(){setTimeout(()=>{if(!blocked()&&!h.matches(':hover'))play(quiet[qi++%quiet.length]);idle()},4000+Math.random()*1000)})();
+    h.addEventListener('pointerenter',()=>{if(busy)return;const pick=loud.filter(m=>m[0]!==last);const m=pick[Math.floor(Math.random()*pick.length)];last=m[0];play(m[1])});
+  }}
 
 /* "Learn more" folder: hovering opens its window right away and leaving closes it; a click pins it open until it is closed, Escape is pressed or the page is clicked elsewhere */
 {const pop=document.getElementById('stack-pop'),btn=document.querySelector('.stack-btn'),li=btn&&btn.closest('.stack');
@@ -392,7 +414,7 @@ function escape(f){
     if(stop)return;
     // 4. dragged home, the folder trailing behind the hand and settling with a wobble
     await Promise.all([hand.animate([{transform:at(cx+away+6,cy+3,.86)},{transform:at(cx+6,cy-7,.86)}],{duration:900,easing:'cubic-bezier(.5,0,.25,1)',fill:'forwards'}).finished,
-      fa([[away,-6,8,1,1],[away*.75,-16,14,1,1,.3],[away*.2,-16,10,1,1,.7],[8,-12,-5,1,1,.86],[-3,-10,2,1,1,.94],[0,-10,0,1,1]],{duration:1050,easing:'ease-in-out',fill:'forwards'})]);
+      fa([[away,-6,8,1,1],[away*.75,-16,14,1,1,.3],[away*.2,-16,10,1,1,.7],[8,-4,-5,1.04,.96,.86],[-3,0,2,1.03,.97,.94],[0,0,0,1,1]],{duration:1050,easing:'ease-in-out',fill:'forwards'})]);
     if(stop)return;
     // 5. let go; the shadow melts away as it settles
     set(open);shade.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
@@ -411,7 +433,7 @@ function escape(f){
   const tip=document.createElement('div');tip.className='coach';tip.setAttribute('role','status');
   const step=n=>{tip.innerHTML=`<p><b>${n} of 2</b> ${n===1?'Folders move. Try dragging MAVI Client Portal.':'Nice. Now click it to open the case study.'}</p><button type="button">Skip</button>`;tip.querySelector('button').onclick=done;put()};
   const put=()=>{if(document.body.classList.contains('j-on'))return;const r=f.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.classList.remove('below');tip.style.top=Math.max(8,r.top-tip.offsetHeight-14)+'px'};
-  setTimeout(()=>escape(f).then(()=>{f.classList.add('stray','tipped');f.style.transform='translate(0,-10px)';document.body.classList.add('coach-on');document.body.append(tip);step(1);setTimeout(put,calm?0:560);
+  setTimeout(()=>escape(f).then(()=>{f.classList.add('stray','tipped');f.style.transform='';document.body.classList.add('coach-on');document.body.append(tip);step(1);setTimeout(put,calm?0:560);
     f.addEventListener('pointerdown',()=>f.classList.remove('stray'),{once:true});f.addEventListener('click',()=>f.classList.remove('stray'),{once:true}); // the ground shadow goes as soon as the folder is touched
     document.addEventListener('folderdragged',()=>{f.classList.remove('stray');step(2);setTimeout(put,50)},{once:true});
     f.addEventListener('click',()=>{if(tip.isConnected&&tip.textContent.startsWith('2'))done()});
