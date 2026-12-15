@@ -30,7 +30,7 @@ const lanes = [
 ];
 ---
 <Page title="Hi MakerSights, I'm Jarell" description="A short, interactive introduction for MakerSights." noindex cta={false}>
-  <article class="ms">
+  <article class="ms" data-guide-hello={JSON.stringify(["Welcome, MakerSights team! Thanks for stopping by.", "Press play up top for a 90-second tour, in my own voice.", "Questions after? Click me and ask away."])}>
 
     <section class="ms-sec ms-hero" id="ms-top" aria-labelledby="ms-h1">
       <p class="ms-eye"><span class="ms-hl" id="ms-eye1">A little introduction for MakerSights</span></p>
@@ -368,7 +368,7 @@ const lanes = [
       lastScroll = -9; audio.currentTime = t; tick();
     }
     function setPlaying(on: boolean) { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); }
-    function start() { bar.hidden = false; seek(0); audio.play(); }
+    function start() { document.dispatchEvent(new CustomEvent('guide:hush')); bar.hidden = false; seek(0); audio.play(); }
     function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; }
 
     audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });

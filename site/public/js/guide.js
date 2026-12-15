@@ -31,7 +31,9 @@
   // ---- welcome: on arrival it says hello and wonders if you have questions, one line every 5 seconds (two lines, then it is done) ----
   const S0 = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
   const place = (document.querySelector('.facts dd')?.textContent || '').trim();
-  const HELLO = [place && document.querySelector('.lede') ? `Welcome in! This is the ${place} case study.` : 'Welcome in! Glad you stopped by.', "Got any questions? I'm happy to help."];
+  // a page can bring its own welcome lines: data-guide-hello='["line one","line two"]'
+  let own = null; try { own = JSON.parse(document.querySelector('[data-guide-hello]')?.dataset.guideHello || 'null'); } catch {}
+  const HELLO = own || [place && document.querySelector('.lede') ? `Welcome in! This is the ${place} case study.` : 'Welcome in! Glad you stopped by.', "Got any questions? I'm happy to help."];
   let hi1 = 0, hiT = 0, typeT = 0;
   const hiBusy = () => document.hidden || document.documentElement.classList.contains('lb-open') || !!document.querySelector('.askpanel:not([hidden])');
   const speak = m => {
@@ -49,7 +51,7 @@
     if (hi1 < HELLO.length) hiT = setTimeout(hello, 5000);
   };
   if (S0('guide-quiet') !== '1') setTimeout(hello, calm ? 600 : 1500);
-  btn.addEventListener('click', stopHello); document.addEventListener('guide:ask', stopHello);
+  btn.addEventListener('click', stopHello); document.addEventListener('guide:ask', stopHello); document.addEventListener('guide:hush', stopHello);
 
   // ---- offers (case studies only) ----
   const story = document.querySelector('.lede ~ .story, .story[data-nudges]'); if (!story) return;
