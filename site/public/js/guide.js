@@ -52,9 +52,13 @@
   };
   if (S0('guide-quiet') !== '1') setTimeout(hello, calm ? 600 : 1500);
   btn.addEventListener('click', stopHello); document.addEventListener('guide:ask', stopHello); document.addEventListener('guide:hush', stopHello);
+  // a page can have the helper say one short line on demand (the MakerSights tour uses this for tidbits)
+  let sayT = 0;
+  document.addEventListener('guide:say', e => { if (hiBusy()) return; stopHello(); speak(e.detail.say); clearTimeout(sayT); sayT = setTimeout(() => hi.classList.remove('on'), 4500); });
 
-  // ---- offers (case studies only) ----
-  const story = document.querySelector('.lede ~ .story, .story[data-nudges]'); if (!story) return;
+  // ---- offers (case studies, or any page with data-nudges; data-nudge-max and data-nudge-gap (seconds) override 2 and 25) ----
+  const story = document.querySelector('.lede ~ .story, [data-nudges]'); if (!story) return;
+  const MAX = +(story.dataset.nudgeMax || 2), GAP = +(story.dataset.nudgeGap || 25) * 1000;
   let list = []; try { list = JSON.parse(story.dataset.nudges || '[]'); } catch {}
   if (!list.length) list = [{ at: 0.6, say: 'Anything I should explain better? Ask me.' }];
   const S = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
@@ -64,19 +68,20 @@
   const quiet = () => S('guide-quiet') === '1';
   const chatOpen = () => { const p = document.querySelector('.askpanel'); return !!p && !p.hidden; };
   const busy = () => document.hidden || chatOpen() || document.documentElement.classList.contains('lb-open') || [...document.querySelectorAll('video')].some(v => !v.paused)
-    || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || document.querySelector('dialog[open]');
+    || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || document.querySelector('dialog[open]') || !!document.documentElement.dataset.tour || hi.classList.contains('on');
   const hide = () => { clearTimeout(hideT); card.classList.remove('on'); setTimeout(() => { if (!card.classList.contains('on')) card.hidden = true; }, calm ? 0 : 220); cur = null; };
   const depth = () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const reached = n => typeof n.at === 'number' ? depth() >= n.at : (() => { const h = document.getElementById(n.at); return !!h && h.getBoundingClientRect().top < innerHeight * .6; })();
   const say = n => {
-    cur = n; txt.textContent = n.say; card.hidden = false; void card.offsetWidth; card.classList.add('on');
+    cur = n; txt.textContent = n.say; askBtn.hidden = !n.ask; card.hidden = false; void card.offsetWidth; card.classList.add('on');
     done.add(n.at); shown++; last = performance.now(); S('guide-n', shown); S('guide-done', JSON.stringify([...done]));
     window.Face?.flash?.('happy', 1200); hideT = setTimeout(hide, 10000);
   };
   setInterval(() => {
-    if (quiet() || cur || shown >= 2 || busy()) return; const now = performance.now();
-    if (now - born < 12000 || now - last < 25000 || now - lastScroll < 1200) return;
-    const n = list.find(x => !done.has(x.at) && reached(x)); if (n) say(n);
+    if (quiet() || cur || shown >= MAX || busy()) return; const now = performance.now();
+    if (now - born < 12000 || now - last < GAP || now - lastScroll < 1200) return;
+    // the latest spot reached, so the offer is about what is on screen, not something scrolled past
+    const n = list.findLast(x => !done.has(x.at) && reached(x)); if (n) say(n);
   }, 1500);
   card.querySelector('.gx').onclick = () => { const n = +(S('guide-x') || 0) + 1; S('guide-x', n); if (n >= 2) S('guide-quiet', '1'); hide(); };
   askBtn.onclick = () => { const q = cur?.ask; hide(); S('guide-quiet', '1'); document.dispatchEvent(new CustomEvent('guide:ask', { detail: { q } })); };

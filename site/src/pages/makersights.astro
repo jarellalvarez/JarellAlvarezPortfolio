@@ -22,6 +22,13 @@ const rows = [
 ];
 // worded the way the assistant speaks (as Jarell, "you"); the first two match written answers, the last two go to the AI fallback
 const prompts = ['How do you use AI in your design process?', 'What was UI Avenue?', 'How do you approach design systems and consistency?', 'What is your research approach?'];
+// Ask Jarell's lines while scrolling (guide.js: at most 4, 18s apart, only after scrolling pauses, never during the tour)
+const nudges = [
+  { at: 'ms-rabbit', say: 'Try the priority buttons. The best match changes, and so does the why.' },
+  { at: 'ms-flipsec', say: 'Flip to Brand. Same three products, a very different question.' },
+  { at: 'ms-loop', say: 'Want the longer version of how I ran research at Copperleaf?', ask: 'What is your research approach?' },
+  { at: 'ms-talk', say: 'Curious how I share rough work with a team?', ask: 'How do you share early, rough work with your team?' },
+];
 const steps = ['Collect', 'Make sense of it', 'Show options', 'Decide and share'];
 const lanes = [
   ['My mattress', null, ['Ten-plus tabs, reviews, Reddit and a trip to Sleep Country', 'My own headings and a list of what I actually needed', '14 mattresses, side by side', 'One mattress. No regrets (so far).']],
@@ -30,7 +37,7 @@ const lanes = [
 ];
 ---
 <Page title="Hi MakerSights, I'm Jarell" description="A short, interactive introduction for MakerSights." noindex cta={false}>
-  <article class="ms" data-guide-hello={JSON.stringify(["Welcome, MakerSights team! Thanks for stopping by.", "Press play up top for a 90-second tour, in my own voice.", "Questions after? Click me and ask away."])}>
+  <article class="ms" data-nudges={JSON.stringify(nudges)} data-nudge-max="4" data-nudge-gap="18" data-guide-hello={JSON.stringify(["Welcome, MakerSights team! Thanks for stopping by.", "Press play up top for a 90-second tour, in my own voice.", "Questions after? Click me and ask away."])}>
 
     <section class="ms-sec ms-hero" id="ms-top" aria-labelledby="ms-h1">
       <p class="ms-eye"><span class="ms-hl" id="ms-eye1">A little introduction for MakerSights</span></p>
@@ -324,6 +331,14 @@ const lanes = [
     document.querySelector<HTMLDetailsElement>('.ms-insight details')!.open = false;
     delete lanesEl.dataset.step; delete talkEl.dataset.on;
   }
+  // small asides from the helper while I talk: once each per play, keyed to what is highlighted
+  const TIPS: Record<string, string> = {
+    'ms-sheetfig': 'That “?” under Firmness is straight from the real sheet.',
+    'ms-note': 'Yes, 6.3. Not 6. Not 6.5.',
+    'ms-tbl': 'Tip: drag the bar below to replay any part.',
+    'ms-markbtn': 'Don’t worry, nothing gets sent. It’s just this page.',
+    'ms-ask': 'That’s me! Click me anytime.',
+  };
   const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
   fetch('/makersights/narration.json').then(r => r.ok ? r.json() : null).then((nar: Narration | null) => {
@@ -337,6 +352,7 @@ const lanes = [
     const cues = nar.cues, his = cues.filter(c => c.do.startsWith('hi:'));
     let ci = 0, raf = 0, lastScroll = -9, hi: Cue | null = null, hiEl: HTMLElement | null = null, dragging = false;
     let lit: { s: number; el: HTMLElement }[] = [];
+    const tipped = new Set<string>();
 
     function clearHi() { hiEl?.classList.remove('on', 'ms-spot'); hiEl?.querySelectorAll('.w').forEach(w => w.classList.remove('lit', 'now')); hi = hiEl = null; lit = []; }
     function tick() {
@@ -345,6 +361,8 @@ const lanes = [
       const h = his.findLast(c => c.t <= t) ?? null;
       if (h !== hi) {
         clearHi(); hi = h; hiEl = h && document.getElementById(h.do.slice(3));
+        const id = h?.do.slice(3) || '';
+        if (TIPS[id] && !tipped.has(id) && !audio.paused) { tipped.add(id); document.dispatchEvent(new CustomEvent('guide:say', { detail: { say: TIPS[id] } })); }
         if (hiEl) {
           if (hiEl.classList.contains('ms-hl')) {
             lit = match(nar!.words.filter(w => w.s >= h!.t - 0.05 && w.s <= (h!.e ?? h!.t) + 0.05), words(hiEl));
@@ -368,8 +386,8 @@ const lanes = [
       lastScroll = -9; audio.currentTime = t; tick();
     }
     function setPlaying(on: boolean) { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); }
-    function start() { document.dispatchEvent(new CustomEvent('guide:hush')); bar.hidden = false; seek(0); audio.play(); }
-    function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; }
+    function start() { document.dispatchEvent(new CustomEvent('guide:hush')); tipped.clear(); document.documentElement.dataset.tour = 'on'; bar.hidden = false; seek(0); audio.play(); }
+    function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; delete document.documentElement.dataset.tour; }
 
     audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
     audio.addEventListener('play', () => { setPlaying(true); raf = requestAnimationFrame(tick); });
