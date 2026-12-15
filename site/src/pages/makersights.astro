@@ -1,0 +1,590 @@
+---
+// Unlisted application page for MakerSights. Linked only from the application: not in the nav, the sitemap or search (noindex).
+// Hero rows, headings and needs come from Jarell's real mattress spreadsheet. The A/B/C comparison and the brand insight are invented for illustration.
+// Narrated tour: the script lives in narration/makersights.md, scripts/narration.mjs turns a recording into public/makersights/narration.{mp3,json}.
+// The play button only appears when that JSON exists.
+import Page from '../layouts/Page.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Mark from '../components/Mark.astro';
+import { studies } from '../lib/content.mjs';
+const work = ['copperleaf', 'ui-avenue', 'mavi'].map(s => studies().find(m => m.slug === s)).filter(Boolean);
+const tabs = ['Reviews', 'Comparisons', 'Price', 'Materials', 'Comfort', 'Returns', 'Warranty', 'Cooling', 'Firmness', 'Reddit'];
+// real rows, as written in the sheet at the time ('' = a cell I never filled in)
+const rows = [
+  ['Logan & Cove', '120 nights', '$1,099', '15 years', '5.5 or 7.5'],
+  ['Ghostbed Flex', '101 nights', '$1,596', '25 years', '5 to 6'],
+  ['Simba 5000', '100 nights, exchange', '$1,999', '10 years', '6.5'],
+  ['Casper Nova Hybrid', '100 nights, exchange', '$3,495', '10 years', '?'],
+  ['Puffy Lux', '101 nights', '$2,149', 'Lifetime', ''],
+  ['Silk and Snow Organic', '100 nights', '$1,400', '15 years', '6'],
+  ['The Hush', '100 nights', '$1,450', '', '7'],
+  ['DreamCloud Premier Rest', '365 nights', '$1,599', 'Lifetime', '6.5'],
+];
+// worded the way the assistant speaks (as Jarell, "you"); the first two match written answers, the last two go to the AI fallback
+const prompts = ['How do you use AI in your design process?', 'What was UI Avenue?', 'How do you approach design systems and consistency?', 'What is your research approach?'];
+const steps = ['Collect', 'Make sense of it', 'Show options', 'Decide and share'];
+const lanes = [
+  ['My mattress', null, ['Ten-plus tabs, reviews, Reddit and a trip to Sleep Country', 'My own headings and a list of what I actually needed', '14 mattresses, side by side', 'One mattress. No regrets (so far).']],
+  ['Copperleaf', '/work/copperleaf/', ['23 interviews and test sessions with internal users', 'Found where people got stuck, and set a usability baseline (SUS 64.7)', '23 rough ideas, narrowed to 3 tested directions', 'Shipped a guide in the product first, and tried the assistant with no developer time']],
+  ['At MakerSights, I’d', null, ['Gather consumer signal, human and synthetic', 'Group it into themes, with the source attached', 'Turn it into concepts a team can react to', 'Recommend one, and name what still needs validating']],
+];
+---
+<Page title="Hi MakerSights, I'm Jarell" description="A short, interactive introduction for MakerSights." noindex cta={false}>
+  <article class="ms">
+
+    <section class="ms-sec ms-hero" id="ms-top" aria-labelledby="ms-h1">
+      <p class="ms-eye"><span class="ms-hl" id="ms-eye1">A little introduction for MakerSights</span></p>
+      <h1 id="ms-h1" class="page-title"><span class="ms-hl" id="ms-h1t">My family literally calls me “the researcher.”</span></h1>
+      <div class="ms-copy">
+        <p><span class="ms-hl" id="ms-p1">Anytime someone in my family wants to buy something, they come to me. I'll have ten tabs open, comparing products, reading reviews and looking for things they might not have considered.</span></p>
+        <p>I once spent four months researching mattresses. And I genuinely did this for fun.</p>
+      </div>
+      <button type="button" class="ms-play" hidden>
+        <span class="ms-play-i" aria-hidden="true"></span>
+        <span><strong>Play the 90-second tour</strong><small>Narrated by me. I'll point things out as I go.</small></span>
+      </button>
+      <details class="ms-transcript" hidden><summary>Read the transcript</summary><p></p></details>
+
+      <figure class="ms-browser" id="ms-sheetfig" aria-labelledby="ms-sheet-cap">
+        <div class="ms-bar" aria-hidden="true">
+          <span class="ms-lights"><i></i><i></i><i></i></span>
+          <ol class="ms-tabs">{tabs.map((t, i) => <li style={`--i:${i}`}>{t}</li>)}</ol>
+        </div>
+        <div class="ms-sheetwrap">
+          <table class="ms-sheet">
+            <caption class="sr">Eight of the fourteen mattresses in my real research spreadsheet</caption>
+            <thead><tr>{['Brand', 'Trial', 'Price', 'Warranty', 'Firmness'].map(h => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>
+              {rows.map((r, i) => <tr style={`--i:${i}`}>{r.map((c, j) => j ? <td class={c ? '' : 'ms-empty'}>{c || <span class="sr">blank</span>}</td> : <th scope="row">{c}</th>)}</tr>)}
+              <tr class="ms-more" style={`--i:${rows.length}`}><td colspan="5">+ 6 more, a few barely started</td></tr>
+            </tbody>
+          </table>
+          <aside class="ms-note" id="ms-note" aria-label="My needs, from the same spreadsheet">
+            <p>Needs:</p>
+            <ul><li>Side sleep</li><li>Cooling</li><li>Medium firm, ~6.3</li><li>Great warranty</li></ul>
+          </aside>
+        </div>
+        <figcaption id="ms-sheet-cap">Rows from my real spreadsheet, prices before tax as I noted them at the time. The tabs are illustrative. My real search history was worse.</figcaption>
+      </figure>
+      <a class="ms-next" href="#ms-rabbit">Into the mattress rabbit hole <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="ms-sec" id="ms-rabbit" aria-labelledby="ms-h2">
+      <p class="ms-eye">01 · The four-month rabbit hole</p>
+      <h2 id="ms-h2" class="ms-h">Four months. One mattress. No regrets?</h2>
+      <div class="ms-copy">
+        <p>I compared popular mattress brands with lesser-known ones and came up with my own headings to help me make sense of everything. I even went to Sleep Country to try mattresses in person.</p>
+        <p>I've done the same kind of research when building my PC and helping other people decide what to buy. I love making informed decisions, saving money and avoiding regrets.</p>
+      </div>
+
+      <div class="ms-panel" id="ms-compare">
+        <fieldset class="ms-seg" id="ms-seg1">
+          <legend>What matters most to you?</legend>
+          <label><input type="radio" name="ms-pri" value="balance" checked /><span>Overall balance</span></label>
+          <label><input type="radio" name="ms-pri" value="budget" /><span>Budget</span></label>
+          <label><input type="radio" name="ms-pri" value="feel" /><span>Comfort</span></label>
+          <label><input type="radio" name="ms-pri" value="trial" /><span>Trial flexibility</span></label>
+        </fieldset>
+        <div class="ms-scroll">
+          <table class="ms-table" id="ms-tbl" data-pick="A">
+            <caption class="sr">Three example mattresses compared. The best match for the selected priority is marked.</caption>
+            <thead><tr><td></td>
+              {['A', 'B', 'C'].map(p => <th scope="col" data-col={p}><span class="ms-long">Mattress </span>{p}<span class="ms-badge" aria-hidden="true">Best match</span><span class="sr ms-sr-pick"></span></th>)}
+            </tr></thead>
+            <tbody>
+              <tr data-reveal style="--i:0"><th scope="row">Price (CAD)</th><td data-col="A">$1,200</td><td data-col="B">$1,650</td><td data-col="C">$850</td></tr>
+              <tr data-reveal style="--i:1"><th scope="row">Trial</th><td data-col="A">120 nights</td><td data-col="B">365 nights</td><td data-col="C">100 nights</td></tr>
+              <tr data-reveal style="--i:2"><th scope="row">Warranty</th><td data-col="A">15 years</td><td data-col="B">20 years</td><td data-col="C">10 years</td></tr>
+              <tr data-reveal style="--i:3"><th scope="row">Firmness</th><td data-col="A">7 / 10</td><td data-col="B">6.5 / 10</td><td data-col="C">8 / 10</td></tr>
+              <tr data-reveal style="--i:4" class="ms-fitrow"><th scope="row">Fit for this priority</th>
+                {['A', 'B', 'C'].map(p => <td data-col={p}><span class="ms-fit"><i></i></span><b class="ms-fitn"></b></td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ms-why" id="ms-why" aria-live="polite"><span class="ms-hl" id="ms-why-t">A balances price, trial and warranty in this example. B has the longest trial and feels closest to medium firm, but costs $450 more.</span></p>
+        <p class="ms-fine">Illustrative products and ratings, not my actual mattress research.</p>
+      </div>
+    </section>
+
+    <section class="ms-sec" id="ms-flipsec" aria-labelledby="ms-h3">
+      <p class="ms-eye">02 · Flip the perspective</p>
+      <h2 id="ms-h3" class="ms-h"><span class="ms-hl" id="ms-h3t">What if we flipped the question?</span></h2>
+
+      <div class="ms-panel ms-flip" data-view="consumer">
+        <fieldset class="ms-seg">
+          <legend>View as</legend>
+          <label><input type="radio" name="ms-view" value="consumer" checked /><span>Consumer</span></label>
+          <label><input type="radio" name="ms-view" value="brand" /><span>Brand</span></label>
+        </fieldset>
+        <p class="ms-q" aria-live="polite"><span class="ms-q-c">“Which product should I buy?”</span><span class="ms-q-b ms-hl" id="ms-qt">“Which product should we make?”</span></p>
+        <ul class="ms-concepts">
+          {[['A', '$1,200', 'Middle of the road'], ['B', '$1,650', 'Comfort first'], ['C', '$850', 'Budget pick']].map(([k, p, d], i) =>
+            <li data-col={k} style={`--i:${i}`}><small><span class="ms-q-c">Mattress</span><span class="ms-q-b">Concept</span> {k}</small><strong>{d}</strong><span>{p}</span></li>)}
+        </ul>
+        <div class="ms-insight">
+          <p class="ms-tag">Demo insight, invented for this page</p>
+          <p class="ms-rec">Explore Concept B with comfort-focused customers.</p>
+          <details>
+            <summary>Show the evidence</summary>
+            <ul class="ms-ev" id="ms-ev">
+              <li><span class="ms-src">Human</span>Illustrative human feedback: comfort was a recurring preference.</li>
+              <li><span class="ms-src syn">Synthetic</span>Illustrative synthetic feedback: Concept B appears promising.</li>
+            </ul>
+          </details>
+          <p class="ms-limit"><span class="ms-hl" id="ms-limit-t"><strong>Limitation:</strong> A synthetic prediction is not observed customer demand. Validate with actual customers before committing.</span></p>
+          <button type="button" class="btn ms-mark" id="ms-markbtn" aria-pressed="false">Mark for validation</button>
+          <p class="ms-status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="ms-copy">
+        <p>That's what caught my attention about MakerSights. You're helping brands make more informed decisions about the products they create, and ultimately those decisions affect people like me on the other end.</p>
+        <p>I'm curious about how we can make that process easier with AI, without losing sight of where the information comes from or how confident we should be in it.</p>
+      </div>
+      <p class="ms-fine">This is a sketch of my thinking, not MakerSights' product. Same three products, same components, two points of view.</p>
+    </section>
+
+    <section class="ms-sec" id="ms-loop" aria-labelledby="ms-h5">
+      <p class="ms-eye">03 · The same loop, at work</p>
+      <h2 id="ms-h5" class="ms-h"><span class="ms-hl" id="ms-h5t">My mattress spreadsheet and my design process are the same habit.</span></h2>
+      <div class="ms-copy">
+        <p>Collect more than I need, make sense of it, turn it into options people can react to, then decide together. At Copperleaf I ran that loop on an enterprise tool people found hard to learn.</p>
+      </div>
+      <div class="ms-lanes" data-reveal>
+        <div class="ms-lane ms-lane-h" aria-hidden="true"><span></span>{steps.map((s, c) => <span class="ms-stephead" style={`--c:${c}`}><b>{c + 1}</b>{s}</span>)}</div>
+        {lanes.map(([name, href, cells], l) =>
+          <div class={`ms-lane${l === 1 ? ' ms-lane-main' : ''}`} role="group" aria-label={name}>
+            <p class="ms-lane-name">{href ? <a href={href} class="ms-hl" id="ms-lane-cl">{name}</a> : name}</p>
+            {cells.map((c, j) => <p class="ms-cellbox" data-step={j + 1} style={`--c:${j};--l:${l}`}><span class="ms-steplabel">{steps[j]}</span>{c}</p>)}
+          </div>)}
+      </div>
+      <p class="ms-fine">Copperleaf numbers are from my case study. The MakerSights row is how I'd expect to work, not how your team works today.</p>
+    </section>
+
+    <section class="ms-sec" id="ms-talk" aria-labelledby="ms-h6">
+      <p class="ms-eye">04 · How I communicate</p>
+      <h2 id="ms-h6" class="ms-h"><span class="ms-hl" id="ms-h6t">Research only helps if people can act on it.</span></h2>
+      <ol class="ms-talk" data-reveal>
+        <li style="--c:0" data-talk="1">
+          <div class="ms-viz ms-viz-rough" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Show rough work early</h3>
+          <p>People react more honestly to a sketch than a polished screen. At Copperleaf I put 23 quick ideas in front of the team so we could cut and combine before building anything.</p>
+        </li>
+        <li style="--c:1" data-talk="2">
+          <div class="ms-viz ms-viz-ev" aria-hidden="true"><span class="ms-claim">Concept B</span><span class="ms-chip">23 sessions</span><span class="ms-chip">SUS 64.7</span></div>
+          <h3>Put the evidence next to the claim</h3>
+          <p>A recommendation travels further when its source travels with it: who said it, how many people, and what we measured.</p>
+        </li>
+        <li style="--c:2" data-talk="3">
+          <div class="ms-viz ms-viz-conf" aria-hidden="true"><span><i></i></span><small>Confidence</small></div>
+          <h3>Say what we don't know yet</h3>
+          <p>Naming the limit early builds trust. It's how I'd treat synthetic feedback too: a useful signal, then a real customer check.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ms-sec" id="ms-craft" aria-labelledby="ms-h4">
+      <p class="ms-eye">05 · From curiosity to craft</p>
+      <h2 id="ms-h4" class="ms-h">Research is how I think. Design is how I help.</h2>
+      <div class="ms-copy">
+        <p>That curiosity is also a big part of how I work as a product designer. At Copperleaf, I worked on complex enterprise decision-making experiences. At UI Avenue, I designed analytics for Shopify merchants. At MAVI, I've been exploring how AI can help me collaborate with founders, PMs and developers, and turn ideas into working prototypes.</p>
+        <p><span class="ms-hl" id="ms-excite">What excites me about MakerSights is the opportunity to bring these things together, while learning more about consumer research and how people make decisions with AI.</span></p>
+      </div>
+      <div class="cards ms-cards" id="ms-cards">
+        {work.map(m => <WorkCard href={`/work/${m.slug}/`} company={m.meta.company} title={m.meta.title} summary={m.meta.summary} preview={m.preview} />)}
+      </div>
+
+      <div class="ms-ask" id="ms-ask">
+        <p>Curious about my work? Ask my portfolio's AI assistant. It can make mistakes, so explore my case studies for details.</p>
+        <div class="ms-prompts">{prompts.map(q => <button type="button" class="bpill" data-q={q}>{q}</button>)}</div>
+      </div>
+
+      <p class="ms-close"><span class="ms-hl" id="ms-closet">I'd love to learn more about the problems your team is solving. Thanks for taking the time to get to know me. :)</span></p>
+      <div class="links">
+        <a class="btn solid" href="/work/">Explore my work</a>
+        <button type="button" class="btn" data-q="">Ask my AI assistant</button>
+      </div>
+    </section>
+
+    <Mark />
+  </article>
+
+  <div class="ms-player" hidden role="region" aria-label="Narrated tour">
+    <button type="button" class="ms-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
+    <input type="range" class="ms-seek" min="0" max="100" step="0.1" value="0" aria-label="Tour position" />
+    <span class="ms-time" aria-hidden="true">0:00</span>
+    <button type="button" class="ms-x" aria-label="Stop the tour">×</button>
+  </div>
+</Page>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- 01 comparison: priority picks a column, fit bars and copy follow
+  const WHY: Record<string, [string, string, number[]]> = {
+    balance: ['A', 'A balances price, trial and warranty in this example. B has the longest trial and feels closest to medium firm, but costs $450 more.', [88, 76, 58]],
+    budget: ['C', 'C is the cheapest by $350. The tradeoff: it is the firmest, with the shortest trial and warranty.', [66, 40, 94]],
+    feel: ['B', 'B is closest to the medium firm I wanted. The tradeoff: it is the most expensive of the three.', [62, 92, 45]],
+    trial: ['B', 'B gives you a full year to change your mind and the longest warranty. You pay $450 more than A for that peace of mind.', [60, 95, 48]],
+  };
+  const table = document.querySelector<HTMLElement>('.ms-table')!, why = document.getElementById('ms-why')!, whyText = document.getElementById('ms-why-t')!;
+  function pick(v: string) {
+    const [p, text, fit] = WHY[v];
+    table.dataset.pick = p; whyText.textContent = text;
+    table.querySelectorAll<HTMLElement>('thead th').forEach(th => { th.querySelector('.ms-sr-pick')!.textContent = th.dataset.col === p ? ', best match' : ''; });
+    table.querySelectorAll<HTMLElement>('.ms-fitrow td').forEach((td, i) => { td.style.setProperty('--v', String(fit[i] / 100)); td.querySelector('.ms-fitn')!.textContent = `${fit[i]}`; });
+    // restart the pop on the newly picked column
+    table.classList.remove('pop'); void table.offsetWidth; table.classList.add('pop');
+    why.classList.remove('pop'); void why.offsetWidth; why.classList.add('pop');
+  }
+  document.querySelectorAll<HTMLInputElement>('input[name=ms-pri]').forEach(r => r.addEventListener('change', () => pick(r.value)));
+  pick('balance'); table.classList.remove('pop'); why.classList.remove('pop');
+
+  // ---- 02 flip
+  const flip = document.querySelector<HTMLElement>('.ms-flip')!;
+  document.querySelectorAll<HTMLInputElement>('input[name=ms-view]').forEach(r => r.addEventListener('change', () => { flip.dataset.view = r.value; }));
+
+  // local, reversible state only: nothing is saved or sent
+  const mark = document.querySelector<HTMLButtonElement>('.ms-mark')!, status = document.querySelector('.ms-status')!;
+  function setMark(on: boolean) {
+    mark.setAttribute('aria-pressed', String(on)); mark.textContent = on ? 'Marked for validation ✓' : 'Mark for validation';
+    status.textContent = on ? 'Flagged for a real customer study before anyone commits. (Just on this page, nothing is sent.)' : '';
+  }
+  mark.addEventListener('click', () => setMark(mark.getAttribute('aria-pressed') !== 'true'));
+
+  // suggested questions open the existing Ask Jarell chat with the question ready to send
+  document.querySelectorAll<HTMLElement>('.ms [data-q]').forEach(b => b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('guide:ask', { detail: { q: b.dataset.q } }))));
+
+  // ---- motion: hero sequence and scroll reveals (skipped entirely with reduced motion, so everything just shows)
+  const browser = document.querySelector<HTMLElement>('.ms-browser')!;
+  const later: number[] = [];
+  function hero(stage: 't' | 'r' | 'n') { browser.classList.remove(stage); void browser.offsetWidth; browser.classList.add(stage); }
+  function heroAll() { later.forEach(clearTimeout); browser.classList.remove('t', 'r', 'n'); hero('t'); later.push(setTimeout(() => hero('r'), 2700), setTimeout(() => hero('n'), 5200)); }
+  if (!reduce) {
+    document.documentElement.classList.add('ms-motion');
+    heroAll();
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+  }
+
+  // ---- narrated tour: my voice drives the page. hi: cues highlight text already on the page (or ring a block); other cues set state.
+  // Everything is derived from audio time, so seeking replays the cues up to that point and lands in the right state.
+  type Cue = { t: number; e?: number; do: string };
+  type Narration = { draft?: boolean; words: { w: string; s: number; e: number }[]; cues: Cue[] };
+  const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const STOP = new Set(['the', 'a', 'an', 'and', 'of', 'to', 'it', 'i', 'is', 'in', 'for', 'my', 'me', 'with', 'but', 'you', 'we', 'that', 'this', 'at', 'on', 'how']);
+  // split an element's text into word spans once (re-done if its text was replaced, like the comparison's "why" line)
+  function words(el: HTMLElement) {
+    if (!el.querySelector('.w')) {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes: Text[] = [];
+      while (walk.nextNode()) nodes.push(walk.currentNode as Text);
+      nodes.forEach(n => n.replaceWith(...n.data.split(/(\s+)/).map(part => {
+        if (!part.trim()) return part;
+        const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = part; return sp;
+      })));
+    }
+    return [...el.querySelectorAll<HTMLElement>('.w')];
+  }
+  // in-order match (LCS) between what I said and the words on the page; unmatched words just stay plain
+  function match(said: { w: string; s: number }[], page: HTMLElement[]) {
+    const a = said.map(w => norm(w.w)), b = page.map(p => norm(p.textContent!));
+    const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+      L[i][j] = a[i] && a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out: { s: number; el: HTMLElement; stop: boolean }[] = [];
+    for (let i = 0, j = 0; i < a.length && j < b.length;) {
+      if (a[i] && a[i] === b[j]) { out.push({ s: said[i].s, el: page[j], stop: STOP.has(a[i]) }); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    }
+    return out.some(m => !m.stop) ? out : [];
+  }
+  const playBtn = document.querySelector<HTMLButtonElement>('.ms-play')!, bar = document.querySelector<HTMLElement>('.ms-player')!;
+  const pp = bar.querySelector<HTMLButtonElement>('.ms-pp')!, seekEl = bar.querySelector<HTMLInputElement>('.ms-seek')!, timeEl = bar.querySelector<HTMLElement>('.ms-time')!;
+  const lanesEl = document.querySelector<HTMLElement>('.ms-lanes')!, talkEl = document.querySelector<HTMLElement>('.ms-talk')!;
+  const radio = (name: string, v: string) => { const r = document.querySelector<HTMLInputElement>(`input[name=${name}][value=${v}]`)!; r.checked = true; r.dispatchEvent(new Event('change')); };
+  const go = (el: Element | null, block: ScrollLogicalPosition) => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block });
+
+  // quiet = replaying after a seek: set state, skip scrolling and restartable animations
+  function cue(c: string, quiet = false) {
+    const [k, v] = c.split(':');
+    if (k === 'scroll') quiet || go(document.getElementById(v), 'start');
+    else if (k === 'replay') reduce || (quiet ? browser.classList.add('t') : (later.forEach(clearTimeout), browser.classList.remove('r', 'n'), hero('t')));
+    else if (k === 'sheet') reduce || (quiet ? browser.classList.add('r') : hero('r'));
+    else if (k === 'needs') reduce || (quiet ? browser.classList.add('n') : hero('n'));
+    else if (k === 'pri') radio('ms-pri', v);
+    else if (k === 'view') radio('ms-view', v);
+    else if (k === 'open') document.querySelector<HTMLDetailsElement>('.ms-insight details')!.open = true;
+    else if (k === 'mark') setMark(true);
+    else if (k === 'step') { lanesEl.classList.add('in'); lanesEl.dataset.step = v; }
+    else if (k === 'talk') { talkEl.classList.add('in'); talkEl.dataset.on = v; }
+  }
+  function resetPage() {
+    radio('ms-pri', 'balance'); radio('ms-view', 'consumer'); setMark(false);
+    document.querySelector<HTMLDetailsElement>('.ms-insight details')!.open = false;
+    delete lanesEl.dataset.step; delete talkEl.dataset.on;
+  }
+  const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  fetch('/makersights/narration.json').then(r => r.ok ? r.json() : null).then((nar: Narration | null) => {
+    if (!nar?.cues?.length) return; // no recording yet: no button, no placeholder
+    const audio = new Audio('/makersights/narration.mp3'); audio.preload = 'metadata';
+    if (nar.draft) playBtn.querySelector('small')!.textContent = 'Draft voice for timing. My real recording is coming.';
+    playBtn.hidden = false;
+    const tr = document.querySelector<HTMLDetailsElement>('.ms-transcript')!;
+    tr.querySelector('p')!.textContent = nar.words.map(w => w.w).join(' '); tr.hidden = false;
+
+    const cues = nar.cues, his = cues.filter(c => c.do.startsWith('hi:'));
+    let ci = 0, raf = 0, lastScroll = -9, hi: Cue | null = null, hiEl: HTMLElement | null = null, dragging = false;
+    let lit: { s: number; el: HTMLElement }[] = [];
+
+    function clearHi() { hiEl?.classList.remove('on', 'ms-spot'); hiEl?.querySelectorAll('.w').forEach(w => w.classList.remove('lit', 'now')); hi = hiEl = null; lit = []; }
+    function tick() {
+      const t = audio.currentTime;
+      while (ci < cues.length && cues[ci].t <= t) { const c = cues[ci++].do; if (c.startsWith('scroll')) lastScroll = t; cue(c); }
+      const h = his.findLast(c => c.t <= t) ?? null;
+      if (h !== hi) {
+        clearHi(); hi = h; hiEl = h && document.getElementById(h.do.slice(3));
+        if (hiEl) {
+          if (hiEl.classList.contains('ms-hl')) {
+            lit = match(nar!.words.filter(w => w.s >= h!.t - 0.05 && w.s <= (h!.e ?? h!.t) + 0.05), words(hiEl));
+            if (!lit.length) hiEl.classList.add('on'); // nothing I said is written there: tint the whole line lightly
+          } else hiEl.classList.add('ms-spot');
+          const r = hiEl.getBoundingClientRect();
+          // keep what I'm talking about in view, unless a section scroll just happened
+          if (t - lastScroll > 1.2 && (r.top < 80 || r.bottom > innerHeight - 120)) go(hiEl, 'center');
+        }
+      }
+      const cur = lit.findLast(m => m.s <= t);
+      lit.forEach(m => { m.el.classList.toggle('lit', m.s <= t); m.el.classList.toggle('now', m === cur); });
+      if (!dragging) seekEl.value = String(t);
+      timeEl.textContent = `${mmss(t)} / ${mmss(audio.duration || 0)}`;
+      seekEl.setAttribute('aria-valuetext', `${mmss(t)} of ${mmss(audio.duration || 0)}`);
+      if (!audio.paused) raf = requestAnimationFrame(tick);
+    }
+    function seek(t: number) {
+      clearHi(); resetPage(); ci = 0;
+      while (ci < cues.length && cues[ci].t <= t) cue(cues[ci++].do, true);
+      lastScroll = -9; audio.currentTime = t; tick();
+    }
+    function setPlaying(on: boolean) { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); }
+    function start() { bar.hidden = false; seek(0); audio.play(); }
+    function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; }
+
+    audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
+    audio.addEventListener('play', () => { setPlaying(true); raf = requestAnimationFrame(tick); });
+    audio.addEventListener('pause', () => { setPlaying(false); cancelAnimationFrame(raf); });
+    audio.addEventListener('ended', () => setTimeout(stop, 1500));
+    seekEl.addEventListener('pointerdown', () => { dragging = true; });
+    seekEl.addEventListener('pointerup', () => { dragging = false; });
+    seekEl.addEventListener('input', () => seek(+seekEl.value));
+    playBtn.addEventListener('click', start);
+    pp.addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
+    bar.querySelector('.ms-x')!.addEventListener('click', stop);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bar.hidden) stop(); });
+  });
+</script>
+
+<style>
+  .ms{--ms-hi:color-mix(in srgb,var(--pop) 14%,var(--surface))}
+  .ms-sec{margin-top:6rem;scroll-margin-top:5rem} .ms-sec:first-child{margin-top:0}
+  .ms-eye{font-size:.875rem;font-weight:600;color:var(--ink-2);margin-bottom:.75rem}
+  .ms-h{font-family:var(--display);font-weight:var(--hw);letter-spacing:-.02em;font-size:clamp(var(--t-3),4vw,var(--t-5));line-height:1.1;text-wrap:balance;margin-bottom:1.25rem;max-width:24ch}
+  .ms-copy p{max-width:62ch;margin-bottom:1rem;text-wrap:pretty}
+  .ms-hero .ms-copy{margin-top:1.5rem;font-size:var(--t-1);line-height:1.5}
+  .ms-fine{font-size:.875rem;color:var(--ink-2);margin-top:.75rem}
+  .ms-next{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+
+  /* play button */
+  .ms-play{display:inline-flex;align-items:center;gap:.85rem;margin-top:.75rem;padding:.55rem 1.25rem .55rem .55rem;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:transform var(--dur-2) var(--spring),border-color var(--dur-2)}
+  .ms-play[hidden]{display:none}
+  .ms-play:hover{transform:translateY(-2px);border-color:var(--ink)} .ms-play:active{transform:scale(.97)}
+  .ms-play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .ms-play-i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pop);display:grid;place-items:center;position:relative}
+  .ms-play-i::before{content:"";margin-left:4px;border-left:13px solid var(--surface);border-top:8px solid transparent;border-bottom:8px solid transparent}
+  .ms-play-i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--pop);opacity:0;animation:ms-ping 2.4s var(--ease-out) infinite 1s}
+  @keyframes ms-ping{0%{opacity:.7;transform:scale(.9)}80%,100%{opacity:0;transform:scale(1.35)}}
+  .ms-play strong{display:block;font-weight:600} .ms-play small{display:block;font-size:.8125rem;color:var(--ink-2)}
+
+  /* hero browser with the real spreadsheet */
+  .ms-browser{scroll-margin-top:5rem;margin:2.5rem 0 1rem;border:1px solid var(--line);border-radius:var(--r-win);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .ms-bar{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem 0;background:color-mix(in srgb,var(--ink) 5%,var(--surface));border-bottom:1px solid var(--line)}
+  .ms-lights{display:flex;gap:6px;flex:none;padding-bottom:.6rem} .ms-lights i{width:12px;height:12px;border-radius:50%;background:var(--ctl-close)} .ms-lights i:nth-child(2){background:var(--ctl-min)} .ms-lights i:nth-child(3){background:var(--ctl-max)}
+  .ms-tabs{display:flex;gap:2px;list-style:none;padding:0;min-width:0;overflow:hidden;mask-image:linear-gradient(to right,#000 85%,transparent)}
+  .ms-tabs li{flex:0 1 7.5rem;min-width:3.25rem;padding:.45rem .7rem;border-radius:8px 8px 0 0;font-size:.8125rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);background:color-mix(in srgb,var(--ink) 6%,var(--surface))}
+  .ms-tabs li:last-child{background:var(--surface);color:var(--ink)}
+  .ms-sheetwrap{display:flex;gap:1.25rem;align-items:flex-end;padding:1rem 1.25rem .5rem;overflow-x:auto}
+  .ms-sheet{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
+  .ms-sheet th,.ms-sheet td{text-align:left;padding:.4rem .6rem;border:1px solid var(--line);white-space:nowrap}
+  .ms-sheet thead th{font-weight:600;color:var(--ink-2);background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+  .ms-sheet tbody th{font-weight:600}
+  .ms-empty{background:repeating-linear-gradient(-45deg,transparent 0 5px,color-mix(in srgb,var(--ink) 5%,transparent) 5px 7px)}
+  .ms-more td{color:var(--ink-2);font-style:italic;border-style:dashed}
+  .ms-note{flex:none;width:10.5rem;margin-bottom:1.5rem;padding:.8rem .9rem;background:color-mix(in srgb,var(--ctl-min) 55%,var(--surface));color:#2b2a28;border-radius:4px 4px 14px 4px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);transform:rotate(2.5deg);font-size:.8125rem;line-height:1.35}
+  .ms-note p{font-weight:700;margin-bottom:.25rem} .ms-note ul{padding-left:1rem;margin:0}
+  .ms-browser figcaption{padding:.5rem 1.25rem 1rem;font-size:.8125rem;color:var(--ink-2)}
+  /* sequence, only when motion is allowed: t = tabs, r = rows, n = note */
+  :global(.ms-motion) .ms-tabs li,:global(.ms-motion) .ms-sheet tbody tr,:global(.ms-motion) .ms-note{opacity:0}
+  .ms-browser.t .ms-tabs li{animation:ms-tab var(--dur-3) var(--spring) both;animation-delay:calc(var(--i) * 230ms)}
+  .ms-browser.r .ms-sheet tbody tr{animation:ms-row var(--dur-3) var(--ease-out) both;animation-delay:calc(var(--i) * 140ms)}
+  .ms-browser.n .ms-note{animation:ms-stick .7s var(--spring) both}
+  @keyframes ms-tab{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes ms-row{from{opacity:0;transform:translateX(-10px);background:var(--ms-hi)}to{opacity:1;transform:none}}
+  @keyframes ms-stick{from{opacity:0;transform:translateY(16px) rotate(-8deg) scale(.85)}to{opacity:1;transform:rotate(2.5deg)}}
+
+  /* shared panel and segmented control: one component for both interactions */
+  .ms-panel{margin:2rem 0;padding:1.5rem;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+  .ms-seg{border:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
+  .ms-seg legend{font-weight:600;margin-bottom:.6rem;padding:0}
+  .ms-seg label{position:relative}
+  .ms-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .ms-seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:var(--r-pill);border:1.5px solid var(--line);font-weight:600;font-size:.9375rem;transition:background var(--dur-2),color var(--dur-2),border-color var(--dur-2),transform var(--dur-2) var(--spring)}
+  .ms-seg label:hover span{border-color:var(--ink)}
+  .ms-seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .ms-seg label:active span{transform:scale(.95)}
+  .ms-seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+
+  .ms-scroll{overflow-x:auto}
+  .ms-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .ms-table th,.ms-table td{text-align:left;padding:.75rem;border-bottom:1px solid var(--line)}
+  .ms-table tbody th{font-weight:500;color:var(--ink-2);padding-left:0;white-space:nowrap}
+  .ms-table thead th{font-family:var(--display);font-weight:var(--hw);font-size:var(--t-1);vertical-align:bottom}
+  .ms-table [data-col]{transition:background var(--dur-3) var(--ease-out)}
+  .ms-badge{display:block;width:max-content;margin-top:.35rem;padding:.1rem .5rem;border-radius:var(--r-pill);font:600 .75rem/1.5 var(--sans);background:var(--ink);color:var(--bg);visibility:hidden}
+  .ms-table[data-pick=A] [data-col=A],.ms-table[data-pick=B] [data-col=B],.ms-table[data-pick=C] [data-col=C]{background:var(--ms-hi)}
+  .ms-table[data-pick=A] [data-col=A] .ms-badge,.ms-table[data-pick=B] [data-col=B] .ms-badge,.ms-table[data-pick=C] [data-col=C] .ms-badge{visibility:visible}
+  .ms-table.pop[data-pick=A] [data-col=A] .ms-badge,.ms-table.pop[data-pick=B] [data-col=B] .ms-badge,.ms-table.pop[data-pick=C] [data-col=C] .ms-badge{animation:ms-badge .5s var(--spring)}
+  .ms-table.pop[data-pick=A] td[data-col=A],.ms-table.pop[data-pick=B] td[data-col=B],.ms-table.pop[data-pick=C] td[data-col=C]{animation:ms-cell .45s var(--spring)}
+  @keyframes ms-badge{from{transform:scale(.4) translateY(6px);opacity:0}}
+  @keyframes ms-cell{40%{transform:scale(1.06)}}
+  .ms-fitrow td{vertical-align:middle}
+  .ms-fit{display:inline-block;vertical-align:middle;width:min(6rem,60%);height:.55rem;border-radius:var(--r-pill);background:var(--shape);overflow:hidden;margin-right:.5rem}
+  .ms-fit i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--ink-2);transform-origin:left;transform:scaleX(var(--v,0));transition:transform .7s var(--spring),background var(--dur-3)}
+  .ms-table[data-pick=A] [data-col=A] .ms-fit i,.ms-table[data-pick=B] [data-col=B] .ms-fit i,.ms-table[data-pick=C] [data-col=C] .ms-fit i{background:var(--pop)}
+  .ms-fitn{font-weight:600;font-size:.875rem}
+  .ms-why{margin-top:1.25rem;font-size:var(--t-1);line-height:1.45;max-width:52ch}
+  .ms-why.pop{animation:ms-in var(--dur-3) var(--ease-out)}
+  :global(.ms-motion) .ms-table tbody tr[data-reveal]{opacity:0;transform:translateY(8px);transition:opacity var(--dur-4) var(--ease-out),transform var(--dur-4) var(--ease-out);transition-delay:calc(var(--i) * 110ms)}
+  :global(.ms-motion) .ms-table tbody tr[data-reveal].in{opacity:1;transform:none}
+  :global(.ms-motion) .ms-table tbody tr:not(.in) .ms-fit i{transform:scaleX(0)}
+
+  /* 02: consumer / brand */
+  .ms-q{font-family:var(--display);font-weight:var(--hw);font-size:clamp(var(--t-2),3vw,var(--t-3));line-height:1.2;margin-bottom:1.25rem}
+  .ms-flip[data-view=consumer] .ms-q-b,.ms-flip[data-view=brand] .ms-q-c{display:none}
+  .ms-q>span{display:inline-block;animation:ms-in var(--dur-3) var(--ease-out)}
+  .ms-concepts{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+  .ms-concepts li{display:grid;gap:.15rem;padding:1rem;border:1px solid var(--line);border-radius:var(--r-md);transition:background var(--dur-3),border-color var(--dur-3),transform var(--dur-3) var(--spring)}
+  .ms-concepts small{font-size:.8125rem;color:var(--ink-2)} .ms-concepts strong{font-weight:600;line-height:1.25} .ms-concepts span{font-size:.9375rem;color:var(--ink-2)}
+  .ms-flip[data-view=brand] .ms-concepts [data-col=B]{background:var(--ms-hi);border-color:var(--ink);transform:translateY(-4px)}
+  .ms-flip[data-view=brand] .ms-concepts li{animation:ms-flipcard .5s var(--ease-out) both;animation-delay:calc(var(--i) * 80ms)}
+  @keyframes ms-flipcard{from{transform:rotateY(80deg);opacity:0}}
+  .ms-insight{display:none;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--line);animation:ms-in var(--dur-3) var(--ease-out)}
+  .ms-flip[data-view=brand] .ms-insight{display:block}
+  @keyframes ms-in{from{opacity:0;transform:translateY(6px)}}
+  .ms-tag{display:inline-block;padding:.1rem .6rem;border-radius:var(--r-pill);border:1px dashed var(--ink-2);font-size:.75rem;font-weight:600;color:var(--ink-2)}
+  .ms-rec{font-size:var(--t-1);font-weight:600;line-height:1.35;margin:.75rem 0}
+  .ms-insight details{margin:.5rem 0 1rem}
+  .ms-insight summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .ms-ev{list-style:none;padding:0;display:grid;gap:.5rem;margin-top:.25rem}
+  .ms-insight details[open] .ms-ev li{animation:ms-in var(--dur-3) var(--ease-out) both} .ms-insight details[open] .ms-ev li+li{animation-delay:120ms}
+  .ms-ev li{display:flex;gap:.75rem;align-items:baseline;font-size:.9375rem}
+  .ms-src{flex:none;width:5.5rem;text-align:center;padding:.1rem 0;border-radius:var(--r-pill);font-size:.75rem;font-weight:600;background:var(--ink);color:var(--bg)}
+  .ms-src.syn{background:none;color:var(--ink);border:1.5px dashed var(--ink)}
+  .ms-limit{font-size:.9375rem;color:var(--ink-2);max-width:60ch;margin-bottom:1rem}
+  .ms-mark{transition:transform var(--dur-2) var(--spring)} .ms-mark:active{transform:scale(.96)}
+  .ms-mark[aria-pressed=true]{background:var(--ink);color:var(--bg);animation:ms-badge .45s var(--spring)}
+  .ms-status{margin-top:.6rem;font-size:.875rem;color:var(--ink-2);min-height:1.4em}
+
+  /* 03: the loop, three lanes by four steps */
+  .ms-lanes{display:grid;gap:.6rem;margin:2rem 0 0}
+  .ms-lane{display:grid;grid-template-columns:9rem repeat(4,1fr);gap:.6rem;align-items:stretch}
+  .ms-stephead{display:flex;gap:.5rem;align-items:center;font-size:.8125rem;font-weight:600;color:var(--ink-2)}
+  .ms-stephead b{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;border:1.5px solid var(--ink-2);font-size:.75rem}
+  .ms-lane-name{align-self:center;font-weight:600;font-size:.9375rem;line-height:1.3}
+  .ms-lane-name a{text-underline-offset:3px}
+  .ms-cellbox{margin:0;padding:.85rem .9rem;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);font-size:.875rem;line-height:1.4;transition:background var(--dur-3),border-color var(--dur-3),transform var(--dur-3) var(--spring),box-shadow var(--dur-3)}
+  .ms-lane-main .ms-cellbox{border-color:var(--ink);border-width:1.5px}
+  .ms-lane:last-child .ms-cellbox{border-style:dashed}
+  .ms-steplabel{display:none}
+  .ms-lanes[data-step="1"] [data-step="1"],.ms-lanes[data-step="2"] [data-step="2"],.ms-lanes[data-step="3"] [data-step="3"],.ms-lanes[data-step="4"] [data-step="4"]{background:var(--ms-hi);transform:translateY(-3px);box-shadow:var(--shadow)}
+  :global(.ms-motion) .ms-lanes .ms-cellbox,:global(.ms-motion) .ms-lanes .ms-stephead{opacity:0;transform:translateY(10px);transition:opacity var(--dur-4) var(--ease-out),transform var(--dur-4) var(--spring),background var(--dur-3),box-shadow var(--dur-3);transition-delay:calc(var(--c) * 260ms + var(--l, 0) * 70ms)}
+  :global(.ms-motion) .ms-lanes.in .ms-cellbox,:global(.ms-motion) .ms-lanes.in .ms-stephead{opacity:1;transform:none}
+  :global(.ms-motion) .ms-lanes[data-step] .ms-cellbox{transition-delay:0s}
+  :global(.ms-motion) .ms-lanes.in[data-step="1"] [data-step="1"],:global(.ms-motion) .ms-lanes.in[data-step="2"] [data-step="2"],:global(.ms-motion) .ms-lanes.in[data-step="3"] [data-step="3"],:global(.ms-motion) .ms-lanes.in[data-step="4"] [data-step="4"]{transform:translateY(-3px)}
+
+  /* 04: how I communicate */
+  .ms-talk{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+  .ms-talk li{padding:1.25rem;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);transition:transform var(--dur-3) var(--spring),box-shadow var(--dur-3),border-color var(--dur-3)}
+  .ms-talk h3{font-weight:600;font-size:var(--t-1);line-height:1.25;margin:1rem 0 .4rem}
+  .ms-talk p{font-size:.9375rem;color:var(--ink-2);text-wrap:pretty}
+  .ms-talk[data-on="1"] [data-talk="1"],.ms-talk[data-on="2"] [data-talk="2"],.ms-talk[data-on="3"] [data-talk="3"]{border-color:var(--ink);transform:translateY(-4px);box-shadow:var(--shadow)}
+  .ms-viz{height:5.5rem;border-radius:var(--r-md);background:color-mix(in srgb,var(--ink) 4%,var(--surface));display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem;overflow:hidden}
+  .ms-viz-rough i{width:28%;height:100%;border:1.5px dashed var(--ink-2);border-radius:6px;background:linear-gradient(var(--shape),var(--shape)) 6px 8px/50% 5px no-repeat,linear-gradient(var(--shape),var(--shape)) 6px 18px/70% 5px no-repeat}
+  .ms-viz-rough i:nth-child(2){transform:rotate(-3deg)} .ms-viz-rough i:nth-child(3){transform:rotate(2deg)}
+  .ms-viz-ev{flex-wrap:wrap;align-content:center}
+  .ms-claim{padding:.25rem .7rem;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:.8125rem;font-weight:600}
+  .ms-chip{padding:.2rem .6rem;border-radius:var(--r-pill);border:1.5px solid var(--ink-2);font-size:.75rem;font-weight:600;color:var(--ink-2)}
+  .ms-viz-conf{flex-direction:column;align-items:stretch}
+  .ms-viz-conf span{height:.7rem;border-radius:var(--r-pill);border:1.5px dashed var(--ink-2);overflow:hidden}
+  .ms-viz-conf span i{display:block;height:100%;width:55%;background:var(--pop);transform-origin:left}
+  .ms-viz-conf small{font-size:.75rem;color:var(--ink-2);font-weight:600}
+  :global(.ms-motion) .ms-talk li{opacity:0;transform:translateY(14px);transition:opacity var(--dur-4) var(--ease-out),transform var(--dur-4) var(--spring),box-shadow var(--dur-3),border-color var(--dur-3);transition-delay:calc(var(--c) * 150ms)}
+  :global(.ms-motion) .ms-talk.in li{opacity:1;transform:none}
+  :global(.ms-motion) .ms-talk[data-on] li{transition-delay:0s}
+  :global(.ms-motion) .ms-talk.in[data-on="1"] [data-talk="1"],:global(.ms-motion) .ms-talk.in[data-on="2"] [data-talk="2"],:global(.ms-motion) .ms-talk.in[data-on="3"] [data-talk="3"]{transform:translateY(-4px)}
+  :global(.ms-motion) .ms-talk.in .ms-viz-rough i{animation:ms-in .5s var(--spring) both} :global(.ms-motion) .ms-talk.in .ms-viz-rough i:nth-child(2){animation-delay:.15s} :global(.ms-motion) .ms-talk.in .ms-viz-rough i:nth-child(3){animation-delay:.3s}
+  :global(.ms-motion) .ms-talk.in .ms-chip{animation:ms-badge .5s var(--spring) both;animation-delay:.5s} :global(.ms-motion) .ms-talk.in .ms-chip+.ms-chip{animation-delay:.7s}
+  :global(.ms-motion) .ms-talk.in .ms-viz-conf span i{animation:ms-conf 1.2s var(--ease-out) both .6s}
+  @keyframes ms-conf{from{transform:scaleX(0)}}
+
+  /* 05 */
+  .ms-cards{margin:2rem 0}
+  .ms-ask{margin-top:3rem;padding:1.5rem;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);scroll-margin-top:5rem}
+  .ms-ask p{margin-bottom:1rem;max-width:60ch}
+  .ms-prompts{display:flex;flex-wrap:wrap;gap:.5rem} .ms-prompts .bpill{min-height:44px;font-size:.875rem}
+  .ms-close{font-family:var(--display);font-size:clamp(var(--t-2),3vw,var(--t-3));line-height:1.25;max-width:30ch;margin:4rem 0 1.5rem;text-wrap:balance}
+
+  /* narration bar: sits above the dock */
+  .ms-player{position:fixed;z-index:110;left:50%;bottom:calc(4.75rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(34rem,calc(100% - 1.5rem));display:flex;align-items:center;gap:.75rem;padding:.4rem .5rem;border-radius:20px;background:var(--chrome);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);overflow:hidden;animation:ms-in var(--dur-3) var(--ease-out)}
+  .ms-player[hidden]{display:none}
+  .ms-pp,.ms-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;font:600 1.4rem/1 var(--sans);color:var(--ink);background:none}
+  .ms-pp{background:var(--ink)}
+  .ms-pp span{width:12px;height:14px;border-left:4px solid var(--bg);border-right:4px solid var(--bg)}
+  .ms-player.paused .ms-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
+  .ms-pp:focus-visible,.ms-x:focus-visible,.ms-seek:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .ms-seek{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--pop);cursor:pointer}
+  .ms-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .ms-transcript{margin-top:.75rem;max-width:62ch;font-size:.9375rem}
+  .ms-transcript[hidden]{display:none}
+  .ms-transcript summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+  .ms-transcript p{color:var(--ink-2);margin-top:.25rem}
+
+  /* tour highlights: words light up as I say them; blocks get a ring */
+  .ms-hl :global(.w){border-radius:.2em;transition:background var(--dur-3) var(--ease-out),box-shadow var(--dur-3) var(--ease-out)}
+  .ms-hl :global(.w.lit){background:color-mix(in srgb,var(--pop) 13%,transparent);box-shadow:0 0 0 .1em color-mix(in srgb,var(--pop) 13%,transparent)}
+  .ms-hl :global(.w.now){background:color-mix(in srgb,var(--pop) 24%,transparent);box-shadow:0 0 0 .1em color-mix(in srgb,var(--pop) 24%,transparent)}
+  .ms-hl.on{background:color-mix(in srgb,var(--pop) 9%,transparent);border-radius:.2em;box-shadow:0 0 0 .12em color-mix(in srgb,var(--pop) 9%,transparent)}
+  .ms-spot{outline:3px solid var(--pop);outline-offset:6px;border-radius:var(--r-md);animation:ms-ring .45s var(--ease-out)}
+  @keyframes ms-ring{from{outline-offset:18px;outline-color:transparent}}
+  @media (max-width:860px){
+    .ms-lane{grid-template-columns:1fr 1fr} .ms-lane-h{display:none}
+    .ms-lane-name{grid-column:1/-1;margin-top:.75rem}
+    .ms-steplabel{display:block;font-size:.75rem;font-weight:600;color:var(--ink-2);margin-bottom:.2rem}
+    .ms-talk{grid-template-columns:1fr}
+    .ms-sheetwrap{display:block} .ms-note{width:auto;max-width:16rem;margin:.75rem 0 .25rem;transform:rotate(1deg)}
+  }
+  @media (max-width:640px){
+    .ms-sec{margin-top:4.5rem}
+    .ms-panel,.ms-ask{padding:1.1rem}
+    .ms-sheet :is(th,td):is(:nth-child(2),:nth-child(4)){display:none} .ms-more td{display:table-cell!important} .ms-sheet th{white-space:normal}
+    .ms-table th,.ms-table td{padding:.6rem .4rem;font-size:.875rem} .ms-table thead th{font-size:var(--t-0)} .ms-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .ms-badge{padding:.1rem .4rem;font-size:.6875rem} .ms-table{table-layout:fixed} .ms-table tbody th{white-space:normal;width:5.5rem} .ms-table td{overflow-wrap:anywhere}
+    .ms-fit{width:100%;display:block;margin:0 0 .3rem}
+    .ms-concepts{grid-template-columns:1fr}
+    .ms-lane{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ms-play-i::after,.ms-q>span,.ms-insight,.ms-why.pop,.ms-mark[aria-pressed=true],.ms-insight details[open] .ms-ev li,.ms-flip[data-view=brand] .ms-concepts li,.ms-player,.ms-spot,.ms-table.pop *{animation:none!important}
+    .ms-seg span,.ms-table [data-col],.ms-concepts li,.ms-fit i,.ms-cellbox,.ms-talk li,.ms-play{transition:none}
+  }
+</style>
