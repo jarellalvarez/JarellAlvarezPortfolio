@@ -46,11 +46,11 @@
   const hello = () => {
     if (hi1 >= HELLO.length) return;
     if (hiBusy()) { hiT = setTimeout(hello, 2000); return; }
-    speak(HELLO[hi1++]); window.Face?.hello?.();
-    setTimeout(() => hi.classList.remove('on'), 4200);
+    const m = HELLO[hi1++]; speak(m); window.Face?.hello?.();
+    setTimeout(() => hi.classList.remove('on'), Math.max(4200, m.length * 60));   // longer lines stay up long enough to read
     if (hi1 < HELLO.length) hiT = setTimeout(hello, 5000);
   };
-  if (S0('guide-quiet') !== '1') setTimeout(hello, calm ? 600 : 1500);
+  if (S0('guide-quiet') !== '1') setTimeout(hello, own ? 300 : calm ? 600 : 1500);
   btn.addEventListener('click', stopHello); document.addEventListener('guide:ask', stopHello); document.addEventListener('guide:hush', stopHello);
   // a page can have the helper say one short line on demand (the MakerSights tour uses this for tidbits)
   let sayT = 0;
