@@ -70,12 +70,13 @@ I led design on a new client portal: one place to review candidates, book interv
 
 ## The high-fidelity portal
 
-:::carousel{caption="High-fidelity screens from the client portal prototype"}
-![Portal overview with open roles, the current team and upcoming interviews.](img/hifi-dashboard.png "Overview: open roles, the current team and the next interviews on one screen.")
-![Candidate profile with a summary, work history, competencies and internal feedback.](img/hifi-profile.png "Candidate profile: the summary first, then experience, competencies and feedback.")
-![My Team screen with trial, new hire and full-time placements and their stats.](img/hifi-team.png "My Team: each placement shows its status, start date and hours, with the next action as the main button.")
-![My Tasks screen with urgent and due soon actions, each with one main button.](img/hifi-tasks.png "My Tasks: pending actions grouped by urgency, each with one main button.")
-:::
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/mavi/video/loop-cand.jpg" aria-label="From the overview, the cursor clicks View Candidates for Tax Manager. Candidate cards load with summaries, skills and an interview already confirmed, then Schedule Interview opens a date picker." width="1920" height="1200"><source src="/work/mavi/video/loop-cand.mp4"></video><figcaption>Reviewing candidates. One click from the overview, and scheduling an interview stays on the same screen.</figcaption></figure>
+
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/mavi/video/loop-team.jpg" aria-label="The cursor clicks Confirm Placement on the overview and lands on My Team, where Alicia shows 3 days left in her trial and Confirm Placement is the main button." width="1920" height="1200"><source src="/work/mavi/video/loop-team.mp4"></video><figcaption>My Team. Each placement shows its status and hours, with the next action as the main button.</figcaption></figure>
+
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/mavi/video/loop-tasks.jpg" aria-label="The cursor opens My Tasks, then filters to Urgent and then Due Soon. Each task card has one main button." width="1920" height="1200"><source src="/work/mavi/video/loop-tasks.mp4"></video><figcaption>My Tasks. Pending actions grouped by urgency, so the urgent ones are first.</figcaption></figure>
+
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/mavi/video/loop-invite.jpg" aria-label="The cursor opens Invite Colleagues, adds a suggested colleague, then continues to roles and permissions, where Interviewer is recommended." width="1920" height="1200"><source src="/work/mavi/video/loop-invite.mp4"></video><figcaption>Inviting a colleague. Suggested people first, then a recommended role instead of a wall of permissions.</figcaption></figure>
 
 A clickable version of this prototype is in the full case study.
 
@@ -89,7 +90,7 @@ That cost three things: slower decisions, a disjointed experience, and a lot of 
 
 The brief was a self-serve portal that covers the whole hiring lifecycle and is simple enough for an MVP but can grow.
 
-![Blurred user flow diagram with three labelled paths for new and returning users.](img/user-flow-blurred.png "I had to create a new user flow from scratch for new clients. Blurred for confidentiality. Decisions and screens are shared on request.")
+![User flow diagram with three paths: a new user from the invite email to reviewing candidates and booking an interview, a returning user after a temporary password, and a returning user signing in.](img/user-flow.png "I had to create a new user flow from scratch for new clients. New users, users coming back after a temporary password, and returning users all land on the same candidate review.")
 
 :::timeline{label="The four decisions, in order"}
 - **Decision 1** · Two versions, then merge · img/dashboard-comparison.png

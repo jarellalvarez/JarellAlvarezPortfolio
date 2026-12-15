@@ -51,3 +51,11 @@
     h.tabIndex = -1; h.focus({ preventScroll: true });
   });
 })();
+
+// one recording plays at a time
+document.addEventListener('play', e => { if (e.target.matches?.('.rev-v')) document.querySelectorAll('.rev-v').forEach(v => { if (v !== e.target) v.pause(); }); }, true);
+
+// the small phone loop plays on its own while visible, unless reduced motion is on; the narrated video stays manual
+(() => { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? (e.target.dataset.held || e.target.play().catch(() => {})) : e.target.pause(); }), { threshold: .4 });
+  document.querySelectorAll('.av-loop').forEach(v => { io.observe(v); v.title = 'Click to pause or play'; v.addEventListener('click', () => { v.dataset.held = v.paused ? '' : '1'; v.paused ? v.play().catch(() => {}) : v.pause(); }); }); })();

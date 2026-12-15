@@ -126,13 +126,9 @@ Students really liked the voting. It was the mechanic I kept, and in version 4 t
 
 ### One screen while teaching
 
-:::pair
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/corporate-ascent/video/loop-ready.jpg" aria-label="Before Class with demo data. Confirming Week 8 clears the last red item, and the Ready rail switches to Ready: press Start class." width="1920" height="930"><source src="/work/corporate-ascent/video/loop-ready.mp4"></video><figcaption>Before Class. One confirm clears the last blocker, and the Ready rail says Start is safe. Demo data.</figcaption></figure>
 
-![Before Class: the challenge comes in from a file, and the Ready rail says what still blocks Start](img/before-class.png)
-
-![Live Class: one projectable view with the phase, timer and deliverables](img/live-class.png)
-
-:::
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/corporate-ascent/video/loop-phase.jpg" aria-label="Live Class with demo data. Pressing Next moves the class from Team Huddle to Press Conference, and the timer resets to 10:00." width="1920" height="1200"><source src="/work/corporate-ascent/video/loop-phase.mp4"></video><figcaption>Live Class. One projectable view: the phase, the timer and the deliverables. Pressing Next moves the class on. Demo data.</figcaption></figure>
 
 Setup moved to Before Class, where one challenge file fills in most of it. Live Class is a single screen I can project safely. Private notes stay on a separate cheat sheet. When the timer hits zero, nothing moves until I say so.
 
@@ -149,6 +145,8 @@ Questions are important even if they are "bad."
 :::
 
 ### A world worth coming back to
+
+<figure class="loop"><video class="av-loop" muted loop playsinline preload="none" poster="/work/corporate-ascent/video/loop-town.jpg" aria-label="The class town with demo characters. The instructor walks toward the shop, clicks Mira, and her welcome opens: Looking for the brief? Your Mission Board follows you around the plaza." width="1920" height="1200"><source src="/work/corporate-ascent/video/loop-town.mp4"></video><figcaption>The town everyone shares. Click Mira, the plaza guide, and she points you to the Mission Board. Demo data.</figcaption></figure>
 
 :::carousel{caption="The student side, on a laptop and a phone"}
 ![The student town on a laptop, as a fictional Test Student](img/student-town-desktop.png)

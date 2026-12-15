@@ -242,3 +242,31 @@ body .coach{background:color-mix(in srgb,var(--tip-bg) 78%,transparent);-webkit-
 .proto:is(:hover,:focus-within) .mk-ghost{animation:none;opacity:0;transition:opacity .2s}
 .mk-browser:hover .mk-live::before{animation:none}
 @media (prefers-reduced-motion:reduce){.mk-ghost{display:none}.mk-live::before{animation:none}}
+
+/* 2026 revisit recordings: videos fill the same scaled frames as the MAVI prototype */
+.rev-v{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.rev-v:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+
+/* the scaled desktop prototype is too small to use on a phone: the caption's full-screen link stays */
+@media (max-width:720px){.avenue-try .mk-browser{display:none}}
+/* Avenue 2026 preview: browser and phone on a cobalt backdrop, like the 2019 hero */
+.av-stage{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,4vw,2.75rem);border-radius:var(--r-md);
+  background:radial-gradient(60% 70% at 12% 18%,#cfe0ff 0,transparent 60%),radial-gradient(45% 55% at 88% 12%,#ffc9a3 0,transparent 60%),radial-gradient(70% 80% at 75% 95%,#6f95ff 0,transparent 65%),linear-gradient(140deg,#e4ecff 0%,#a9c1ff 45%,#5f86f2 100%)}
+/* film grain so the gradient reads soft, not flat */
+.av-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.35;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.av-stage>*{position:relative}
+.av-stage .mk-browser{border-color:transparent}
+.mk-screen .av-loop{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+/* short silent loops between paragraphs: under five seconds, so no pause control is needed */
+.story .loop{margin:2.5rem 0;max-width:56rem}
+.loop video{display:block;width:100%;height:auto;background:#0b1020;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow)}
+.story .loop.tall{max-width:30rem}
+.loop figcaption{margin-top:.6rem}
+
+/* folded original write-up (UI Avenue 2019) */
+.story details.orig{margin:2.5rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.story details.orig>summary{cursor:pointer;padding:1.1rem 0;font-weight:600;list-style:none;display:flex;align-items:center;gap:.6rem}
+.story details.orig>summary::-webkit-details-marker{display:none}
+.story details.orig>summary::before{content:"+";display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border:1px solid var(--line);border-radius:50%;font-weight:400}
+.story details.orig[open]>summary::before{content:"\2212"}
+.story details.orig>summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}

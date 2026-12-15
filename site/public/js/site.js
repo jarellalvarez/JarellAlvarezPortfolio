@@ -44,7 +44,7 @@ document.querySelectorAll('.mail').forEach(b => {
     main.querySelector('.page-toc')?.remove();
     const about = !!document.querySelector('.story.about');
     // About lists only its main sections; case studies list every heading
-    const heads = about ? [...main.querySelectorAll('h2.h-sec, .toc-mark')] : [...main.querySelectorAll('.story h2, .story h3')].filter(h => h.offsetParent || h.closest('.clamp'));
+    const heads = about ? [...main.querySelectorAll('h2.h-sec, .toc-mark')] : [...main.querySelectorAll('.story h2, .story h3')].filter(h => (h.offsetParent || h.closest('.clamp')) && !h.closest('details:not([open])'));
     if (heads.length < 2) return;
     heads.forEach((h, i) => { if (!h.id) h.id = 's-' + i; });
     const nav = document.createElement('nav'); nav.className = 'page-toc'; nav.setAttribute('aria-label', 'Contents');
@@ -58,6 +58,8 @@ document.querySelectorAll('.mail').forEach(b => {
     heads.forEach(h => io.observe(h));
   };
   build();
+  // a folded section (details) shows or hides its headings in the contents
+  main.addEventListener('toggle', build, true);
   // rebuild after a locked case study is unlocked
   new MutationObserver(build).observe(document.getElementById('story') || document.createElement('i'), { childList: true });
 })();
