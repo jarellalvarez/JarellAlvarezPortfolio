@@ -17,7 +17,8 @@
     if (save) put(k, v);
   }
   function pop() { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
-  for (const k in OPTS) set(k, get(k) || DEFAULT[k], false);
+  // a page can lock its light/dark mode (the MakerSights film is always dark)
+  for (const k in OPTS) if (!(k === 'mode' && root.dataset.lockTheme)) set(k, get(k) || DEFAULT[k], false);
 
   // On the homepage the header sits in the desktop layer, under windows and folders; float the panel above everything
   const lift = () => { if (!btn.closest('.desk')) return; if (panel.parentElement !== document.body) document.body.append(panel);

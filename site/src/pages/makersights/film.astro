@@ -12,6 +12,7 @@ const hello = ["Welcome, MakerSights team! I’m Jarell’s intelligent assistan
 const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data make sense', mavi: 'AI in a real workflow' };
 ---
 <Page title="MakerSights, meet Jarell: a short film" description="A short, narrated and interactive introduction for MakerSights." noindex cta={false}>
+  <script is:inline>document.documentElement.dataset.theme="dark";document.documentElement.dataset.lockTheme="1"</script>
   <section class="film" aria-label="A narrated, interactive introduction for MakerSights" data-guide-hello={JSON.stringify(hello)}>
     <canvas aria-hidden="true"></canvas>
     <p class="film-sr" aria-live="polite"></p>
@@ -85,9 +86,9 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
   .film-home,.film-written{position:absolute;top:1rem;display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:var(--r-pill);font-size:.875rem;font-weight:600;color:var(--ink);text-decoration:none}
   .film-home{left:1rem} .film-written{right:1rem}
   .film-home:hover,.film-written:hover{background:var(--line)}
-  .film-cc{position:absolute;left:50%;top:1rem;translate:-50% 0;width:max-content;max-width:min(36rem,calc(100% - 20rem));margin:0;padding:.5rem .9rem;border-radius:12px;background:var(--tip-bg);color:#fff;font-size:1rem;line-height:1.35;text-align:center}
+  .film-cc{position:absolute;left:50%;top:1rem;translate:-50% 0;width:max-content;max-width:min(36rem,calc(100% - 20rem));margin:0;padding:.5rem .9rem;border-radius:12px;background:var(--ink);color:var(--bg);font-size:1rem;line-height:1.35;text-align:center}
   .film-cc:empty,.film-cc[hidden]{display:none}
-  .film-cc :global(b){color:#fff;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:3px}
+  .film-cc :global(b){color:inherit;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:3px}
   .film-gate{position:absolute;inset:auto 0 10%;display:grid;justify-items:center;gap:1rem;text-align:center;padding:0 1.5rem}
   .film-gate[hidden],.film-task[hidden],.film-end[hidden],.film-bar[hidden],.film-rates[hidden]{display:none}
   .film-gate-t{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;margin:0}

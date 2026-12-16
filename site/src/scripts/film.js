@@ -90,7 +90,7 @@ const sceneAt = t => { let i = 0; S.forEach((s, k) => { if (t >= s.a - .001) i =
 // ---------- scene 0: the gate. A heap of my tabs that you blow away (or skip) ----------
 const R0 = rnd(11), TABS = ['Casper review', 'r/Mattress: help', 'Firmness 6.3?', '365-night trial', 'Best of 2025', 'Price drop alert', 'Warranty fine print',
   'Side sleeper tips', 'Logan & Cove', 'Hybrid vs foam', 'Teardown video', 'Return policy', 'Cooling covers', 'Coupon code', 'Edge support test', 'Puffy Lux'];
-const heap = TABS.map((n, i) => ({ n, x: 290 + R0() * 320, y: 130 + R0() * 170, r: (R0() - .5) * .9, vx: 0, vy: 0, vr: 0, i }));
+const heap = TABS.map((n, i) => ({ n, x: 290 + R0() * 320, y: 175 + R0() * 140, r: (R0() - .5) * .9, vx: 0, vy: 0, vr: 0, i }));
 let wind = 0, gust = 0, gone = 0;
 function drawTab(n, i, X, Y, r, s = 1, a = 1) {
   x.save(); x.globalAlpha = a; x.translate(X, Y); x.rotate(r); x.scale(s, s);
@@ -103,7 +103,9 @@ function drawTab(n, i, X, Y, r, s = 1, a = 1) {
 }
 function gateScene(dt) {
   const w = Math.max(wind, gust); gust *= Math.pow(.2, dt);
-  pop('Hi MakerSights,', W / 2, 180, 64, -1); pop('I’m Jarell.', W / 2, 250, 64, -1, { col: C.pop });
+  // the welcome sits above the heap; my name waits underneath it
+  pop('Welcome,', W / 2, 44, 30, -1, { w: 600, col: C.ink2 }); pop('MakerSights team', W / 2, 100, 68, -1, { col: C.pop });
+  pop('I’m Jarell.', W / 2, 250, 64, -1);
   gone = 0;
   heap.forEach((t, i) => {
     if (w > .08) { const dx = t.x - W / 2, dy = t.y - 360, d = Math.hypot(dx, dy) || 1, f = w * 2600 * (.6 + (i % 5) * .12);
@@ -399,7 +401,7 @@ function loop(s) {
   // 4. ship the smallest helpful thing
   if (T > st(4)) {
     const q = back(seg(T, st(4), st(4) + .5)), beat = got.ship || reduce ? 1 : 1 + Math.max(0, Math.sin(now * 5)) * .06;
-    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q) * beat, cl(q) * beat); rr(-40, -34, 80, 68, 12); x.fillStyle = C.pop; x.fill(); txt(got.ship ? 'Live' : 'v1', 0, 0, 22, '#fff', 800); x.restore();
+    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q) * beat, cl(q) * beat); rr(-40, -34, 80, 68, 12); x.fillStyle = C.pop; x.fill(); txt(got.ship ? 'Live' : 'v1', 0, 0, 22, C.bg, 800); x.restore();
     if (q >= 1) hit(X[3], Y, 90, 80, { click: () => ship() });
     pop('the smallest helpful thing, first', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
   }
@@ -444,7 +446,7 @@ function talk(s) {
     const q = back(seg(T, t2 + .3, t2 + .8)), wig = got.ev || held || reduce ? 0 : Math.sin(now * 6) * .04;
     x.save(); x.globalAlpha = cl(q); x.translate(evPos.x, evPos.y); x.rotate(wig); x.scale(cl(q), cl(q));
     x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = held ? 18 : 6; x.shadowOffsetY = 4; rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); x.shadowColor = 'transparent';
-    txt(got.ev ? 'Evidence ✓' : 'Evidence', 0, 0, 14, '#fff', 700); x.restore();
+    txt(got.ev ? 'Evidence ✓' : 'Evidence', 0, 0, 14, C.bg, 700); x.restore();
     if (!got.ev && q >= 1) hit(evPos.x, evPos.y, 150, 44, { drag: p => { evPos = { x: p.x, y: p.y }; },
       drop: () => { if (Math.hypot(evPos.x - EVT.x, evPos.y - EVT.y) < 60) attach(); else evPos = { ...EV0 }; } });
   }
@@ -517,6 +519,8 @@ function cc() {
   if (ccEl.hidden) return;
   const ws = nar.words, i = ws.findLastIndex(w => w.s <= T); if (i < 0) { ccEl.textContent = ''; return; }
   let a = i, b = i; while (a > 0 && !/[.!?]$/.test(ws[a - 1].w)) a--; while (b < ws.length - 1 && !/[.!?]$/.test(ws[b].w)) b++;
+  // long sentences show in chunks of 12 words so the caption stays one or two lines
+  if (b - a > 13) { a += Math.floor((i - a) / 12) * 12; b = Math.min(b, a + 11); }
   ccEl.replaceChildren(...ws.slice(a, b + 1).flatMap((w, k) => { const n = a + k === i ? Object.assign(document.createElement('b'), { textContent: w.w }) : w.w; return k ? [' ', n] : [n]; }));
 }
 
