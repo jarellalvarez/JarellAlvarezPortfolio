@@ -18,9 +18,10 @@ export function bed(feel, glass = [13, 6]) {
     glass: { x: glass[0], y: glass[1], th: 0, w: 0, shake: 0, down: false, fall: 0, dir: 1, maxTh: 0 } };
 }
 
-export function drop(b, gx, gy) {
+// z: how high above the bed the ball starts. Higher drops hit harder
+export function drop(b, gx, gy, z = 70) {
   if (Math.hypot(gx - b.glass.x, gy - b.glass.y) < 2) gx = b.glass.x - 2; // never right on top of the glass
-  b.ball = { x: gx, y: gy, z: 70, vz: 0, rest: false }; }
+  b.ball = { x: gx, y: gy, z, vz: 0, rest: false }; }
 
 export function reset(b) { b.h.fill(0); b.v.fill(0); b.ball = null; Object.assign(b.glass, { th: 0, w: 0, shake: 0, down: false, fall: 0, maxTh: 0 }); }
 
@@ -63,8 +64,8 @@ export function step(b, dt) {
 }
 
 // run one drop to the end, for tests and tuning
-export function trial(feel, gx, gy, secs = 3) {
-  const b = bed(feel); drop(b, gx, gy);
+export function trial(feel, gx, gy, secs = 3, z = 70) {
+  const b = bed(feel); drop(b, gx, gy, z);
   for (let t = 0; t < secs; t += 1 / 60) step(b, 1 / 60);
   return b.glass;
 }

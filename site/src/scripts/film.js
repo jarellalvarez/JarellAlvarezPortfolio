@@ -53,7 +53,6 @@ function sfx(kind, vol = 1) {
   else if (kind === 'spill') { env(.1, .7); noise(.7, 900, .6); }
   else if (kind === 'whoosh') { env(.08, .5); noise(.5, 1200, .4); }
   else if (kind === 'pop') { env(.07, .2); osc('sine', 660, 990, .08); osc('sine', 990, 1320, .08, .06); }
-  else if (kind === 'chime') { env(.05, 1.1); osc('sine', 784, 784, 1); osc('sine', 1175, 1175, .8, .12); } // soft two-note "your turn"
   else if (kind === 'stamp') { env(.22, .3); osc('square', 90, 50, .15); noise(.1, 500, .8); }
 }
 
@@ -127,7 +126,7 @@ const TASK = {
     done: () => got.tabs >= 3, run: () => closeTab(), at: () => { const b = fall.find(t => !t.shut); return b && [b.x + b.ox, b.py + b.oy]; } },
   sheet: { say: 'My note says 6.3. Drag the dial there so you know what I was shopping for.', act: 'Set the dial to 6.3', nice: 'Locked in at 6.3.',
     done: () => got.dial, run: () => setDial(6.3), at: () => [680 + Math.cos(Math.PI * (1 + dial / 10)) * 58, 380 + Math.sin(Math.PI * (1 + dial / 10)) * 58] },
-  lab: { say: 'Test it like the ads do: drag the bowling ball onto each bed. Which one keeps the wine standing?', act: 'Drop on the next bed',
+  lab: { say: 'Test it like the ads do: hold the bowling ball over each bed, as high as you dare, and let go. Which one keeps the wine standing?', act: 'Drop on the next bed',
     nice: 'Same ball, different beds, different result.', many: true,
     done: () => got.beds.size >= 3, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0), at: () => [BALL.x, BALL.y, 1] },
   flip: { say: 'One of these signals is a guess. Flag the one that still needs real shoppers.', act: 'Flag the synthetic panel', nice: 'Right. That one needs real customers.',
@@ -293,16 +292,22 @@ function ballAt(X, Y, r) {
   x.fillStyle = gr; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1; x.stroke();
   [[-.25, -.35], [.1, -.45], [-.05, -.1]].forEach(([u, v]) => { x.beginPath(); x.arc(X + u * r, Y + v * r, r * .11, 0, 7); x.fillStyle = '#05070d'; x.fill(); });
 }
-// let go of the ball over a bed: it drops on the spot under it. Anywhere else it floats home
+// where the ball would land: the bed under it, the spot straight below, and how high above the bed it is
+function aim() {
+  const i = BEDS.findIndex(B => Math.abs(BALL.x - B.cx) < 125); if (i < 0 || BALL.home) return null;
+  const B = BEDS[i]; let gx = 1, d = 1e9;
+  for (let g = 1; g < GX - 1; g++) { const e = Math.abs(bedPoint(B, g, GY / 2)[0] - BALL.x); if (e < d) { d = e; gx = g; } }
+  const [sx, sy] = bedPoint(B, gx, GY / 2), z = (sy - BALL.y - 14) / .9;
+  return z < 0 ? null : { i, gx, sx, sy, z: Math.min(z, 420) };
+}
+// let go above a bed and it falls from there; anywhere else it floats home
 function letGo() {
-  let best = null;
-  BEDS.forEach((B, i) => { for (let gy = 1; gy < GY - 1; gy++) for (let gx = 1; gx < GX - 1; gx++) { const [qx, qy] = bedPoint(B, gx, gy), d = Math.hypot(qx - BALL.x, qy - BALL.y); if (d < 40 && (!best || d < best.d)) best = { i, gx, gy, d }; } });
-  if (best) dropOn(best.i, best.gx, best.gy);
+  const a = aim(); if (a) dropOn(a.i, a.gx, GY / 2, a.z);
   Object.assign(BALL, { x: 450, y: 170, home: true, t: now });
 }
-function dropOn(i, gx = 6 + Math.random() * 3, gy = 3 + Math.random() * 6) {
+function dropOn(i, gx = 6 + Math.random() * 3, gy = 3 + Math.random() * 6, z = 70) {
   const B = BEDS[i]; ac?.resume?.();
-  resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy); got.beds.add(i);
+  resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy, z); got.beds.add(i);
 }
 function labScene(s, dt) {
   const rise = i => back(seg(T, s.a + .2 + i * .15, s.a + .8 + i * .15)), budget = cueT('pri:budget'), feel = cueT('pri:feel'), trial = cueT('pri:trial');
@@ -341,6 +346,11 @@ function labScene(s, dt) {
   if (rb > 0) {
     const bob = BALL.home && !reduce ? Math.sin(now * 2.4) * 5 : 0;
     if (BALL.home) { x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(BALL.x, BALL.y + 34, 18 - bob, 4, 0, 0, 7); x.fill(); }
+    // while you hold it over a bed: where it lands, and from how high
+    const a = aim();
+    if (a) { x.save(); x.strokeStyle = C.ink2; x.lineWidth = 1.5; x.setLineDash([4, 5]); x.beginPath(); x.moveTo(BALL.x, BALL.y + 22); x.lineTo(a.sx, a.sy); x.stroke(); x.setLineDash([]);
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(a.sx, a.sy, 16, 5, 0, 0, 7); x.fill();
+      txt(`${Math.round(a.z / 2)} cm`, BALL.x + 34, BALL.y, 14, C.ink, 700, 'left'); x.restore(); }
     x.save(); x.globalAlpha = cl(rb); ballAt(BALL.x, BALL.y + bob, 22 * cl(rb)); x.restore();
     if (rb >= 1) hit(BALL.x, BALL.y, 64, 64, { drag: p => Object.assign(BALL, { x: p.x, y: p.y, home: false }), drop: letGo });
   }
@@ -502,6 +512,8 @@ function close(s) {
   if (thx) { pop('Thanks for getting to know me.', W / 2, 40, 34, thx - .1); if (crossed(thx)) { burst(W / 2, 60); sfx('pop'); } }
   drawConfetti();
 }
+// leaving the film for the rest of the site: carry the dark look along, unless they already picked a mode
+stage.addEventListener('click', e => { if (e.target.closest('a[href^="/"]')) try { localStorage.getItem('style-mode') || localStorage.setItem('style-mode', 'dark'); } catch {} });
 $('.film-ask').addEventListener('click', () => document.dispatchEvent(new CustomEvent('guide:ask', { detail: {} })));
 
 // ---------- the loop ----------
@@ -527,7 +539,7 @@ function frame(nowMs) {
     // stop right after my last sentence in the scene: your turn
     if (!audio.paused && cur < S.length - 1) {
       audio.volume = cl((S[cur].end - T) / .3, 0, 1); // the last breath fades out, so the stop never clips a word
-      if (T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; waitAt = cur; sfx('chime'); }
+      if (T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; waitAt = cur; }
     } else if (!audio.paused) audio.volume = 1;
     maxT = Math.max(maxT, T); turn(s, i); cc();
     seekEl.value = String(T); timeEl.textContent = `${mmss(T)} / ${mmss(audio.duration || 0)}`;

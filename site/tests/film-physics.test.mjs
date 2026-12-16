@@ -12,3 +12,6 @@ test('hybrid only tips the glass when the ball lands close', () => {
   assert.equal(trial(FEELS.A, 3, 6).down, false);
   assert.equal(trial(FEELS.A, 11, 6).down, true);
 });
+test('a higher drop shakes the glass more', () => {
+  assert.ok(trial(FEELS.A, 3, 6, 3, 300).shake > trial(FEELS.A, 3, 6).shake);
+});

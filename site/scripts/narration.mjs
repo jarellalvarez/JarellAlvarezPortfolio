@@ -2,6 +2,7 @@
 //
 //   node scripts/narration.mjs makersights ~/Desktop/voice.m4a   real recording (needs whisper-cli and a ggml model)
 //   node scripts/narration.mjs makersights --draft               macOS `say` voice, to check timing before recording
+//   node scripts/narration.mjs makersights --remix               new music under the voice already built; timings unchanged
 //
 // Reads narration/<page>.md (the script, with [[cue]] tags before the word they fire on).
 // Writes public/<page>/narration.mp3 and public/<page>/narration.json. Work files go to narration/build/.
@@ -62,7 +63,9 @@ if (process.argv[1] === import.meta.filename) {
   const voice = join(work, 'voice.wav');
   let timed;
 
-  if (input === '--draft') {
+  if (input === '--remix') {
+    if (!existsSync(voice)) { console.error(`No ${voice} yet: build from a recording first.`); process.exit(1); }
+  } else if (input === '--draft') {
     // one `say` clip per sentence, so sentence timing is exact; words share the sentence by length
     const parts = [], list = []; let t = 0;
     const sentences = [...new Set(words.map(w => w.n))];
@@ -95,14 +98,23 @@ if (process.argv[1] === import.meta.filename) {
     console.log(`aligned: ${hit} of ${words.length} script words heard`);
   }
 
-  // quiet generated pad (Fmaj7 to Cmaj7) with a soft arpeggio: no licensing to worry about
-  const D = dur(voice) + LEAD + 2.5;
-  const pad = (fs) => fs.map(f => `(sin(2*PI*${f}*t)+0.5*sin(2*PI*${f * 1.004}*t))`).join('+');
-  const w = '0.5*(1+cos(2*PI*t/16))';
-  const arp = [329.63, 392, 523.25, 659.25].map((f, i) => `eq(mod(floor(t/0.5),4),${i})*sin(2*PI*${f}*t)`).join('+');
-  const expr = `0.04*(${w}*(${pad([87.31, 110, 130.81, 164.81])})+(1-${w})*(${pad([130.81, 164.81, 196, 246.94])}))+0.025*(${arp})*exp(-5*mod(t,0.5))`;
+  // generated upbeat bed at 112 BPM (C G Am F): kick, offbeat hats, bass, chords and a 16th arpeggio. No licensing to worry about
+  const D = dur(voice) + LEAD + 2.5, b = 60 / 112, bar = 4 * b;
+  const ch = `mod(floor(t/${bar}),4)`, pick = vals => vals.map((v, i) => `eq(${ch},${i})*${v}`).join('+');
+  const CH = [[261.63, 329.63, 392], [246.94, 293.66, 392], [220, 261.63, 329.63], [174.61, 220, 261.63]];
+  const chord = CH.map((fs, i) => `eq(${ch},${i})*(${fs.map(f => `sin(2*PI*${f}*t)`).join('+')})`).join('+');
+  const bassF = pick([65.41, 49, 55, 43.65]), ph = `mod(t,${b})`, e8 = `mod(t,${b / 2})`, e16 = `mod(t,${b / 4})`;
+  const note = `mod(floor(t/${b / 4}),4)`;
+  const arp = CH.map((fs, i) => `eq(${ch},${i})*(${[fs[0] * 2, fs[1] * 2, fs[2] * 2, fs[1] * 2].map((f, k) => `eq(${note},${k})*sin(2*PI*${f}*t)`).join('+')})`).join('+');
+  const expr = [
+    `0.32*sin(2*PI*(52*${ph}+3*(1-exp(-28*${ph}))))*exp(-8*${ph})`,            // kick on every beat
+    `0.07*(2*random(0)-1)*exp(-55*mod(t+${b / 2},${b}))`,                       // hat on the offbeat
+    `0.13*sin(2*PI*${bassF}*2*t)*exp(-6*${e8})`,                                  // bass on eighths
+    `0.025*(${chord})`,                                                          // chords underneath
+    `0.04*(${arp})*exp(-14*${e16})`,                                             // bright arpeggio
+  ].join('+');
   const music = join(work, 'music.wav');
-  ff(['-f', 'lavfi', '-i', `aevalsrc='${expr}':s=44100:d=${D.toFixed(2)}`, '-af', `lowpass=f=1400,aecho=0.8:0.6:180|320:0.25|0.15,afade=t=in:d=2,afade=t=out:st=${(D - 3).toFixed(2)}:d=3,volume=2dB`, music]);
+  ff(['-f', 'lavfi', '-i', `aevalsrc='${expr}':s=44100:d=${D.toFixed(2)}`, '-af', `lowpass=f=9000,aecho=0.8:0.5:140:0.18,afade=t=in:d=1.5,afade=t=out:st=${(D - 3).toFixed(2)}:d=3,volume=2dB`, music]);
 
   // mix: music ducks under the voice
   const mp3 = join(out, 'narration.mp3');
@@ -110,6 +122,7 @@ if (process.argv[1] === import.meta.filename) {
     `[0:a]adelay=${LEAD * 1000}:all=1,apad,asplit=2[v][key];[1:a][key]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=700[m];[v][m]amix=inputs=2:normalize=0:duration=shortest,aformat=channel_layouts=stereo`,
     '-c:a', 'libmp3lame', '-b:a', '128k', mp3]);
 
+  if (input === '--remix') { console.log(`remixed ${mp3} (${dur(mp3).toFixed(1)}s)`); process.exit(0); }
   const r = x => Math.round(x * 1000) / 1000;
   const json = {
     draft: input === '--draft',
