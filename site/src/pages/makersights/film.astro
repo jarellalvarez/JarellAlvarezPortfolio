@@ -62,6 +62,7 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
       <button type="button" class="film-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
       <input type="range" class="film-seek" min="0" max="100" step="0.1" value="0" aria-label="Film position" />
       <span class="film-time" aria-hidden="true">0:00</span>
+      <button type="button" class="film-again">Start over</button>
       <button type="button" class="film-rate" aria-label="Playback speed: 1×" aria-expanded="false" aria-controls="film-rates">1×</button>
       <button type="button" class="film-ccb" aria-pressed="true" aria-label="Captions">CC</button>
     </div>
@@ -92,7 +93,7 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
   .film-cc{position:absolute;left:50%;top:1rem;translate:-50% 0;width:max-content;max-width:min(36rem,calc(100% - 20rem));margin:0;padding:.5rem .9rem;border-radius:12px;background:var(--ink);color:var(--bg);font-size:1rem;line-height:1.35;text-align:center}
   .film-cc:empty,.film-cc[hidden]{display:none}
   .film-cc :global(b){color:inherit;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:3px}
-  .film-gate{position:absolute;inset:auto 0 10%;display:grid;justify-items:center;gap:1rem;text-align:center;padding:0 1.5rem}
+  .film-gate{position:absolute;inset:auto 0 18%;display:grid;justify-items:center;gap:1rem;text-align:center;padding:0 1.5rem}
   .film-gate[hidden],.film-task[hidden],.film-end[hidden],.film-bar[hidden],.film-rates[hidden]{display:none}
   .film-gate-t{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;margin:0}
   .film-gate-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}

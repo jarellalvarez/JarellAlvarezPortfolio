@@ -607,6 +607,12 @@ const unlocked = () => { const s = S[sceneAt(T)]; return !TASK[s.id] || TASK[s.i
 pp.addEventListener('click', () => { if (!audio.paused) return audio.pause(); const i = sceneAt(T);
   if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else { waitAt = -1; audio.play(); } });
 goBtn.addEventListener('click', () => go(sceneAt(T) + 1));
+// start over: every task back to new, from the first scene
+$('.film-again').addEventListener('click', () => {
+  Object.assign(got, { tabs: 0, dial: false, flag: false, ship: false, ev: false }); got.beds.clear();
+  fall.forEach(t => { t.shut = 0; t.ox = t.oy = 0; }); dial = dialV = 0; evPos = { ...EV0 }; nope.fill(0); maxT = 0; taskKey = '';
+  go(0);
+});
 actBtn.addEventListener('click', () => { ac?.resume?.(); TASK[S[sceneAt(T)].id]?.run(); });
 ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });
 // the seek bar goes back, never past where you've been
