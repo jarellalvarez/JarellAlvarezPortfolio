@@ -32,9 +32,10 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
     <p class="film-cc" aria-hidden="true"></p>
 
     <div class="film-task" role="group" aria-label="Your turn" hidden>
+      <span class="film-kick">Your turn</span>
       <p aria-live="polite"></p>
       <button type="button" class="film-act"></button>
-      <button type="button" class="btn film-go" hidden>Next point →</button>
+      <button type="button" class="film-go" hidden>Next point →</button>
     </div>
 
     <div class="film-end" hidden>
@@ -77,6 +78,8 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
   /* the film is the whole page: no page scroll behind it */
   html:has(.film){overflow:hidden}
   html:has(.film) header.top,html:has(.film) .dock{display:none}
+  /* the Ask Jarell helper in colour, so it reads on the dark film */
+  html:has(.film) .guide .note{fill:color-mix(in srgb,var(--pop) 80%,#fff)}
 </style>
 
 <style>
@@ -98,10 +101,17 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
   .film-gate small{color:var(--ink-2);font-size:.8125rem}
   .film-meter{width:12rem;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
   .film-meter span{display:block;height:100%;width:0;background:var(--pop);transition:width .08s linear}
-  .film-task{position:absolute;left:50%;bottom:5.75rem;translate:-50% 0;display:flex;align-items:center;gap:.75rem;max-width:calc(100% - 2rem);padding:.4rem .4rem .4rem 1.1rem;border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--pop),var(--shadow);animation:film-in var(--dur-3) var(--ease-out)}
+  .film-task{position:absolute;left:50%;bottom:5.75rem;translate:-50% 0;display:flex;align-items:center;gap:.75rem;width:max-content;max-width:min(46rem,calc(100% - 2rem));padding:.4rem .4rem .4rem .5rem;border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--pop),var(--shadow);animation:film-in var(--dur-3) var(--ease-out)}
   .film-task p{margin:0;font-weight:700;font-size:.9375rem}
   .film-act{font-size:.875rem}
-  .film-go{min-height:44px}
+  .film-kick{flex:none;padding:.25rem .6rem;border-radius:var(--r-pill);background:var(--pop);color:var(--bg);font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .film-kick[hidden]{display:none}
+  .film-task.wait{animation:film-in var(--dur-3) var(--ease-out),film-glow 1.6s ease-in-out infinite}
+  .film-go{min-height:44px;padding:0 1.25rem;border:0;border-radius:var(--r-pill);background:var(--pop);color:var(--bg);font:700 1rem/1 var(--sans);cursor:pointer;animation:film-hello 4s ease-in-out .6s infinite}
+  .film-go:hover{filter:brightness(1.08)}
+  /* a small hello every few seconds: obvious, never frantic */
+  @keyframes film-hello{0%,84%,100%{transform:none}87%{transform:translateX(-4px) rotate(-2deg)}90%{transform:translateX(4px) rotate(2deg)}93%{transform:translateX(-3px)}96%{transform:translateX(2px)}}
+  @keyframes film-glow{50%{box-shadow:inset 0 0 0 2px var(--pop),0 0 0 8px color-mix(in srgb,var(--pop) 25%,transparent),var(--shadow)}}
   .film-end{position:absolute;left:50%;top:50%;translate:-50% -42%;width:min(52rem,calc(100% - 2rem));display:grid;gap:1.25rem;animation:film-in var(--dur-3) var(--ease-out)}
   .film-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
   .film-card{display:grid;gap:.35rem;padding:.6rem .6rem .9rem;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);text-decoration:none;transition:translate var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
@@ -140,5 +150,5 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
     .film-task{flex-wrap:wrap;justify-content:center;border-radius:20px;padding:.6rem}
     .film-task p{width:100%;text-align:center}
   }
-  @media (prefers-reduced-motion:reduce){.film-task,.film-end,.film-rates{animation:none}.film-card{transition:none}}
+  @media (prefers-reduced-motion:reduce){.film-task,.film-task.wait,.film-go,.film-end,.film-rates{animation:none}.film-card{transition:none}}
 </style>

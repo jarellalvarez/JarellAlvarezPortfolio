@@ -7,7 +7,7 @@ const stage = document.querySelector('.film'), cv = stage.querySelector('canvas'
 const $ = s => stage.querySelector(s);
 const gate = $('.film-gate'), meter = $('.film-meter'), endEl = $('.film-end'), ccEl = $('.film-cc'), srEl = $('.film-sr');
 const bar = $('.film-bar'), pp = $('.film-pp'), seekEl = $('.film-seek'), timeEl = $('.film-time'), ccBtn = $('.film-ccb');
-const taskEl = $('.film-task'), taskSay = $('.film-task p'), actBtn = $('.film-act'), goBtn = $('.film-go');
+const taskEl = $('.film-task'), taskSay = $('.film-task p'), kickEl = $('.film-kick'), actBtn = $('.film-act'), goBtn = $('.film-go');
 const rateBtn = $('.film-rate'), rates = $('.film-rates');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = 900, H = 600; // design space; scaled to fit the stage
@@ -53,6 +53,7 @@ function sfx(kind, vol = 1) {
   else if (kind === 'spill') { env(.1, .7); noise(.7, 900, .6); }
   else if (kind === 'whoosh') { env(.08, .5); noise(.5, 1200, .4); }
   else if (kind === 'pop') { env(.07, .2); osc('sine', 660, 990, .08); osc('sine', 990, 1320, .08, .06); }
+  else if (kind === 'chime') { env(.05, 1.1); osc('sine', 784, 784, 1); osc('sine', 1175, 1175, .8, .12); } // soft two-note "your turn"
   else if (kind === 'stamp') { env(.22, .3); osc('square', 90, 50, .15); noise(.1, 500, .8); }
 }
 
@@ -79,7 +80,7 @@ cv.addEventListener('pointermove', e => { const p = toDesign(e); if (held) held.
 cv.addEventListener('pointerup', e => { if (held) { held.drop?.(toDesign(e)); held = null; } });
 
 // ---------- timeline from the narration ----------
-let nar, audio, S = [], T = 0, prevT = 0, started = false, now = 0, maxT = 0, cur = 0; // cur: the scene you're in; the audio never runs past its end
+let nar, audio, S = [], T = 0, prevT = 0, started = false, now = 0, maxT = 0, cur = 0, waitAt = -1, autoT = 0; // cur: the scene you're in; the audio never runs past its end
 const cueT = (k) => nar.cues.find(c => c.do === k)?.t ?? 0;
 const said = (re, from = 0) => nar.words.find(w => w.s >= from && re.test(w.w.replace(/[^\w’'-]/g, '')))?.s ?? from;
 const crossed = t => started && !audio.paused && prevT < t && T >= t;
@@ -122,12 +123,19 @@ function gateScene(dt) {
 // ---------- your turn: each scene waits for one hands-on move before "Next point" unlocks ----------
 const got = { tabs: 0, dial: false, beds: new Set(), flag: false, ship: false, ev: false };
 const TASK = {
-  hello: { say: 'Your turn: click three of my tabs to close them.', act: 'Close a tab', done: () => got.tabs >= 3, run: () => closeTab() },
-  sheet: { say: 'Your turn: drag the dial to my 6.3.', act: 'Set the dial to 6.3', done: () => got.dial, run: () => setDial(6.3) },
-  lab: { say: 'Your turn: drop the bowling ball on all three beds.', act: 'Drop on the next bed', done: () => got.beds.size >= 3, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0) },
-  flip: { say: 'Your turn: flag the signal that needs real customers.', act: 'Flag the synthetic panel', done: () => got.flag, run: () => flagChip(3) },
-  loop: { say: 'Your turn: ship v1.', act: 'Ship v1', done: () => got.ship, run: () => ship() },
-  talk: { say: 'Your turn: drag the evidence up to the claim.', act: 'Attach the evidence', done: () => got.ev, run: () => attach() },
+  hello: { say: 'Ten tabs is too many. Close three of mine.', act: 'Close a tab', nice: 'Better. Three fewer tabs.', many: true,
+    done: () => got.tabs >= 3, run: () => closeTab(), at: () => { const b = fall.find(t => !t.shut); return b && [b.x + b.ox, b.py + b.oy]; } },
+  sheet: { say: 'My note says 6.3. Drag the dial there so you know what I was shopping for.', act: 'Set the dial to 6.3', nice: 'Locked in at 6.3.',
+    done: () => got.dial, run: () => setDial(6.3), at: () => [680 + Math.cos(Math.PI * (1 + dial / 10)) * 58, 380 + Math.sin(Math.PI * (1 + dial / 10)) * 58] },
+  lab: { say: 'Test it like the ads do: drag the bowling ball onto each bed. Which one keeps the wine standing?', act: 'Drop on the next bed',
+    nice: 'Same ball, different beds, different result.', many: true,
+    done: () => got.beds.size >= 3, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0), at: () => [BALL.x, BALL.y, 1] },
+  flip: { say: 'One of these signals is a guess. Flag the one that still needs real shoppers.', act: 'Flag the synthetic panel', nice: 'Right. That one needs real customers.',
+    done: () => got.flag, run: () => flagChip(3), at: () => [640, 396] },
+  loop: { say: 'Small and helpful beats big and late. Ship v1.', act: 'Ship v1', nice: 'Shipped. Now we learn from it.',
+    done: () => got.ship, run: () => ship(), at: () => [790, 320] },
+  talk: { say: 'A claim lands better with proof beside it. Drag the evidence under the claim.', act: 'Attach the evidence', nice: 'Claim and proof, side by side.',
+    done: () => got.ev, run: () => attach(), at: () => [evPos.x, evPos.y] },
 };
 
 // ---------- scene 1: hello ----------
@@ -172,9 +180,8 @@ let dial = 0, dialV = 0;
 function setDial(v) { dialV = cl(v, 0, 10); if (!got.dial && Math.abs(dialV - 6.3) < .25) { dialV = 6.3; got.dial = true; sfx('pop'); burst(680, 330); } }
 function sheet(s) {
   const t0 = cueT('sheet'), needs = cueT('needs'), side = needs > 0 ? ease(seg(T, needs - .1, needs + .7)) : 0;
-  const tiltX = ptr.in && !reduce ? (ptr.x - W / 2) / W * .25 : 0, tiltY = ptr.in && !reduce ? (ptr.y - H / 2) / H * .12 : 0;
-  // the sheet: a card in perspective, rows flying in one after another
-  x.save(); x.translate(lerp(400, 290, side), lerp(330, 340, side)); x.transform(1, tiltY * .4, -.18 + tiltX, 1, 0, 0); x.scale(lerp(1, .78, side), lerp(1, .78, side));
+  // the sheet: a plain window, rows flying in one after another
+  x.save(); x.translate(lerp(400, 290, side), lerp(330, 340, side)); x.scale(lerp(1, .78, side), lerp(1, .78, side));
   const p = ease(seg(T, t0, t0 + .5)); x.globalAlpha = p; x.translate(0, (1 - p) * 40);
   x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 18;
   rr(-310, -200, 620, 400, 16); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke();
@@ -280,6 +287,19 @@ function drawBall(B) {
   x.fillStyle = gr; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill();
   [[-.25, -.35], [.1, -.45], [-.05, -.1]].forEach(([u, v]) => { x.beginPath(); x.arc(bx + u * r, by + v * r, r * .11, 0, 7); x.fillStyle = '#05070d'; x.fill(); });
 }
+const BALL = { x: 450, y: 170, home: true, t: 0 };
+function ballAt(X, Y, r) {
+  const gr = x.createRadialGradient(X - r * .35, Y - r * .4, r * .1, X, Y, r); gr.addColorStop(0, '#6b7ba3'); gr.addColorStop(1, '#151a2b');
+  x.fillStyle = gr; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1; x.stroke();
+  [[-.25, -.35], [.1, -.45], [-.05, -.1]].forEach(([u, v]) => { x.beginPath(); x.arc(X + u * r, Y + v * r, r * .11, 0, 7); x.fillStyle = '#05070d'; x.fill(); });
+}
+// let go of the ball over a bed: it drops on the spot under it. Anywhere else it floats home
+function letGo() {
+  let best = null;
+  BEDS.forEach((B, i) => { for (let gy = 1; gy < GY - 1; gy++) for (let gx = 1; gx < GX - 1; gx++) { const [qx, qy] = bedPoint(B, gx, gy), d = Math.hypot(qx - BALL.x, qy - BALL.y); if (d < 40 && (!best || d < best.d)) best = { i, gx, gy, d }; } });
+  if (best) dropOn(best.i, best.gx, best.gy);
+  Object.assign(BALL, { x: 450, y: 170, home: true, t: now });
+}
 function dropOn(i, gx = 6 + Math.random() * 3, gy = 3 + Math.random() * 6) {
   const B = BEDS[i]; ac?.resume?.();
   resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy); got.beds.add(i);
@@ -303,7 +323,7 @@ function labScene(s, dt) {
     if (before) drawBall(B); drawGlass(B, 1); if (!before) drawBall(B);
     txt(`${B.k} · ${FEELS[B.k].name}`, B.cx, B.cy + 92, 18, C.ink, 700);
     if (T > budget) pop(B.price, B.cx, B.cy + 118, 16, budget + i * .12, { w: 600, col: C.ink2 });
-    if (i === crown) { const y = B.cy - 140 + (reduce ? 0 : Math.sin(now * 3) * 3); txt('♛', B.cx - 70, y, 30, C.pop, 700); txt(crown === 2 ? 'Budget wins' : 'Comfort wins', B.cx + 6, y + 2, 16, C.pop, 700); }
+    if (i === crown) { const y = B.cy - 124 + (reduce ? 0 : Math.sin(now * 3) * 3); txt('♛', B.cx - 70, y, 30, C.pop, 700); txt(crown === 2 ? 'Budget wins' : 'Comfort wins', B.cx + 6, y + 2, 16, C.pop, 700); }
     if (ball && ball.hit) txt(g.down ? 'Spilled!' : 'Still standing', gx0, gy0 - 82, 14, g.down ? C.pop : C.ink, 700);
     x.restore();
     // click anywhere on a bed: the ball lands on the nearest spot
@@ -314,8 +334,16 @@ function labScene(s, dt) {
   if (T > budget && T < feel) pop('…but fewer trial nights and a shorter warranty', BEDS[2].cx, 150, 14, said(/give/i, budget), { w: 600, col: C.ink2 });
   // same data, different decision
   const same = said(/Same/i, trial), pri = said(/priorities/i, trial), dec = said(/decision/i, trial);
-  pop('Same data.', W / 2, 60, 30, same - .1); pop('Different priorities.', W / 2, 98, 30, pri - .2, { col: C.ink2 }); pop('Different decision.', W / 2, 136, 30, dec - .2, { col: C.pop });
+  pop('Same data.', W / 2, 40, 28, same - .1); pop('Different priorities.', W / 2, 74, 28, pri - .2, { col: C.ink2 }); pop('Different decision.', W / 2, 108, 28, dec - .2, { col: C.pop });
   if (got.beds.size >= 3) pop('Foam keeps the wine up. Springs spill it.', W / 2, 520, 18, T, { w: 700 });
+  // the ball you throw: it hovers in the middle once the beds are in
+  const rb = back(seg(T, s.a + 1, s.a + 1.5)) * (BALL.home ? back(seg(now, BALL.t, BALL.t + .4)) : 1);
+  if (rb > 0) {
+    const bob = BALL.home && !reduce ? Math.sin(now * 2.4) * 5 : 0;
+    if (BALL.home) { x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(BALL.x, BALL.y + 34, 18 - bob, 4, 0, 0, 7); x.fill(); }
+    x.save(); x.globalAlpha = cl(rb); ballAt(BALL.x, BALL.y + bob, 22 * cl(rb)); x.restore();
+    if (rb >= 1) hit(BALL.x, BALL.y, 64, 64, { drag: p => Object.assign(BALL, { x: p.x, y: p.y, home: false }), drop: letGo });
+  }
 }
 // ---------- scene 4: flip it around ----------
 let flipMine = null, flagT = 0;
@@ -497,22 +525,39 @@ function frame(nowMs) {
     DRAW[s.id](s, dt); x.globalAlpha = 1;
     endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
     // stop right after my last sentence in the scene: your turn
-    if (!audio.paused && cur < S.length - 1 && T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; }
+    if (!audio.paused && cur < S.length - 1) {
+      audio.volume = cl((S[cur].end - T) / .3, 0, 1); // the last breath fades out, so the stop never clips a word
+      if (T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; waitAt = cur; sfx('chime'); }
+    } else if (!audio.paused) audio.volume = 1;
     maxT = Math.max(maxT, T); turn(s, i); cc();
     seekEl.value = String(T); timeEl.textContent = `${mmss(T)} / ${mmss(audio.duration || 0)}`;
   }
   requestAnimationFrame(frame);
 }
 // the "your turn" bar: the task while it's open, then "Next point" once you've done it and I've finished talking
-const atEnd = (s, i) => i < S.length - 1 && audio.paused && T >= s.end - .05;
+const atEnd = (s, i) => waitAt === i && audio.paused; // set when the film holds for your turn
 function turn(s, i) {
   const tk = TASK[s.id], done = !tk || tk.done(), end = atEnd(s, i), show = !!tk && (end || T > s.end - 3 || done);
+  // a one-step task carries straight on to the next point; a playful one waits for you to say when
+  if (tk && done && end && !tk.many) { if (!autoT) autoT = now + 1.2; else if (now > autoT) { autoT = 0; return go(i + 1); } }
+  if (show && !done && !reduce) pointAt(tk.at?.());
   const key = [s.id, show, done, end].join();
   if (key === taskKey) return; taskKey = key;
   taskEl.hidden = !show; if (!show) { goBtn.hidden = true; return; }
-  taskSay.textContent = done ? (end ? 'Nice. On to the next point.' : 'Nice one.') : tk.say;
-  actBtn.hidden = done; actBtn.textContent = tk.act; goBtn.hidden = !(done && end);
-  if (done && end && stage.contains(document.activeElement)) goBtn.focus();
+  taskEl.classList.toggle('wait', end && !done);
+  kickEl.hidden = done; taskSay.textContent = done ? tk.nice : tk.say;
+  actBtn.hidden = done; actBtn.textContent = tk.act; goBtn.hidden = !(done && end && tk.many);
+  if (!goBtn.hidden && stage.contains(document.activeElement)) goBtn.focus();
+}
+// a pulsing ring and a bouncing arrow over the thing to touch
+function pointAt(p) {
+  if (!p) return; const [px, py, below] = p, k = (now * .8) % 1;
+  x.save(); x.strokeStyle = C.pop; x.lineWidth = 3;
+  x.globalAlpha = 1 - k; x.beginPath(); x.arc(px, py, 18 + k * 30, 0, 7); x.stroke();
+  // the arrow points down at the target, or up from below when the space above is taken
+  x.globalAlpha = 1; const bob = Math.abs(Math.sin(now * 4)) * 10, tip = below ? py + 34 + bob : py - 30 - bob, d = below ? 1 : -1;
+  x.fillStyle = C.pop; x.beginPath(); x.moveTo(px, tip); x.lineTo(px - 10, tip + d * 16); x.lineTo(px + 10, tip + d * 16); x.closePath(); x.fill();
+  x.restore();
 }
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function cc() {
@@ -535,6 +580,7 @@ function start() {
 }
 function go(i) {
   if (!started) return start();
+  waitAt = -1; autoT = 0; Object.assign(BALL, { x: 450, y: 170, home: true });
   i = cl(i, 0, S.length - 1); BEDS.forEach(B => resetBed(B.b)); flipMine = null; confetti = [];
   cur = i; audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; audio.play();
 }
@@ -544,12 +590,12 @@ $('.film-prev').addEventListener('click', () => go(sceneAt(T) - (T - S[sceneAt(T
 const unlocked = () => { const s = S[sceneAt(T)]; return !TASK[s.id] || TASK[s.id].done(); };
 // play never skips your turn: at the end of a scene it moves on only once the task is done
 pp.addEventListener('click', () => { if (!audio.paused) return audio.pause(); const i = sceneAt(T);
-  if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else audio.play(); });
+  if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else { waitAt = -1; audio.play(); } });
 goBtn.addEventListener('click', () => go(sceneAt(T) + 1));
 actBtn.addEventListener('click', () => { ac?.resume?.(); TASK[S[sceneAt(T)].id]?.run(); });
 ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });
 // the seek bar goes back, never past where you've been
-seekEl.addEventListener('input', () => { if (+seekEl.value > maxT) seekEl.value = String(maxT); audio.currentTime = +seekEl.value; cur = sceneAt(+seekEl.value); T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
+seekEl.addEventListener('input', () => { if (+seekEl.value > maxT) seekEl.value = String(maxT); audio.currentTime = +seekEl.value; cur = sceneAt(+seekEl.value); waitAt = -1; T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
 // keys: arrows move between scenes (forward only once your turn is done), space plays and pauses
 document.addEventListener('keydown', e => {
   if (!started || e.target.closest?.('input, textarea, [contenteditable], dialog')) return;
@@ -600,8 +646,9 @@ fetch('/makersights/narration.json').then(r => r.json()).then(n => {
   const sc0 = nar.cues.filter(c => c.do.startsWith('scroll:'));
   // each scene ends a breath after its last word (never into the next scene's first word); the next one starts right after
   S = sc0.map((c, i) => ({ id: SCENES[c.do.slice(7)], a: i ? c.t : 0, b: 1e9, end: 1e9 }));
-  S.forEach((sc, i) => { if (!i) return; const f = nar.words.findIndex(w => w.s >= sc.a), prev = S[i - 1];
-    prev.end = Math.min(nar.words[f - 1].e + .25, nar.words[f].s - .02); sc.a = Math.max(sc.a, prev.end + .01); prev.b = sc.a; });
+  S.forEach((sc, i) => { if (!i) return; const ws = nar.words, prev = S[i - 1];
+    let k = -1; ws.forEach((w, j) => { if (/[.!?]$/.test(w.w) && j < ws.length - 1 && (k < 0 || Math.abs(w.e - sc.a) < Math.abs(ws[k].e - sc.a))) k = j; });
+    prev.end = Math.min(ws[k].e + .3, ws[k + 1].s - .02); sc.a = prev.end + .01; prev.b = sc.a; });
   document.querySelector('.film-transcript p').textContent = nar.words.map(w => w.w).join(' ');
   audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
   audio.addEventListener('play', () => setPlaying(true));
