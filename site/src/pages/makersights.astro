@@ -221,6 +221,7 @@ const lanes = [
     <button type="button" class="ms-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
     <input type="range" class="ms-seek" min="0" max="100" step="0.1" value="0" aria-label="Tour position" />
     <span class="ms-time" aria-hidden="true">0:00</span>
+    <button type="button" class="ms-rate" aria-label="Speed: normal">1×</button>
     <button type="button" class="ms-x" aria-label="Stop the tour">×</button>
   </div>
 </Page>
@@ -354,7 +355,25 @@ const lanes = [
     let lit: { s: number; el: HTMLElement }[] = [];
     const tipped = new Set<string>();
 
-    function clearHi() { hiEl?.classList.remove('on', 'ms-spot'); hiEl?.querySelectorAll('.w').forEach(w => w.classList.remove('lit', 'now')); hi = hiEl = null; lit = []; }
+    // a soft two-note pop when a component (not a line of text) lights up; made here, nothing to download
+    let ctx: AudioContext | null = null, moving: Animation[] = [];
+    function pop() {
+      if (!ctx) return;
+      const t0 = ctx.currentTime, g = ctx.createGain();
+      g.connect(ctx.destination); g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      [660, 990].forEach((f, i) => { const o = ctx!.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(t0 + i * 0.06); o.stop(t0 + 0.24); });
+    }
+    // keep a highlighted component moving while I talk about it: its parts bob in turn, or the whole thing breathes
+    function liven(el: HTMLElement) {
+      if (reduce) return;
+      const parts = el.matches('.ms-seg, .ms-ev, .ms-cards') ? [...el.children].filter(c => c.tagName !== 'LEGEND') : [...el.querySelectorAll('tbody tr')];
+      const loop = { duration: 1800, iterations: Infinity, easing: 'ease-in-out' };
+      moving = parts.length
+        ? parts.map((c, i) => c.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 0.1 }, { translate: '0 0', offset: 0.22 }, { translate: '0 0' }], { ...loop, delay: i * 90 }))
+        : [el.animate([{ scale: 1 }, { scale: 1.02, offset: 0.12 }, { scale: 1, offset: 0.28 }, { scale: 1 }], loop)];
+    }
+    function clearHi() { moving.forEach(a => a.cancel()); moving = []; hiEl?.classList.remove('on', 'ms-spot'); hiEl?.querySelectorAll('.w').forEach(w => w.classList.remove('lit', 'now')); hi = hiEl = null; lit = []; }
     function tick() {
       const t = audio.currentTime;
       while (ci < cues.length && cues[ci].t <= t) { const c = cues[ci++].do; if (c.startsWith('scroll')) lastScroll = t; cue(c); }
@@ -367,7 +386,7 @@ const lanes = [
           if (hiEl.classList.contains('ms-hl')) {
             lit = match(nar!.words.filter(w => w.s >= h!.t - 0.05 && w.s <= (h!.e ?? h!.t) + 0.05), words(hiEl));
             if (!lit.length) hiEl.classList.add('on'); // nothing I said is written there: tint the whole line lightly
-          } else hiEl.classList.add('ms-spot');
+          } else { hiEl.classList.add('ms-spot'); liven(hiEl); if (!audio.paused && !dragging) pop(); }
           const r = hiEl.getBoundingClientRect();
           // keep what I'm talking about in view, unless a section scroll just happened
           if (t - lastScroll > 1.2 && (r.top < 80 || r.bottom > innerHeight - 120)) go(hiEl, 'center');
@@ -386,7 +405,7 @@ const lanes = [
       lastScroll = -9; audio.currentTime = t; tick();
     }
     function setPlaying(on: boolean) { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); }
-    function start() { document.dispatchEvent(new CustomEvent('guide:hush')); tipped.clear(); document.documentElement.dataset.tour = 'on'; bar.hidden = false; seek(0); audio.play(); }
+    function start() { ctx ??= new AudioContext(); document.dispatchEvent(new CustomEvent('guide:hush')); tipped.clear(); document.documentElement.dataset.tour = 'on'; bar.hidden = false; seek(0); audio.play(); }
     function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; delete document.documentElement.dataset.tour; }
 
     audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
@@ -399,6 +418,11 @@ const lanes = [
     playBtn.addEventListener('click', start);
     pp.addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
     bar.querySelector('.ms-x')!.addEventListener('click', stop);
+    const RATES = [[1, 'normal'], [2, 'faster'], [3, 'super fast']] as const, rateBtn = bar.querySelector<HTMLButtonElement>('.ms-rate')!;
+    rateBtn.addEventListener('click', () => {
+      const [r, name] = RATES[(RATES.findIndex(([x]) => x === audio.playbackRate) + 1) % RATES.length];
+      audio.playbackRate = r; rateBtn.textContent = `${r}×`; rateBtn.setAttribute('aria-label', `Speed: ${name}`);
+    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bar.hidden) stop(); });
   });
 </script>
@@ -569,7 +593,9 @@ const lanes = [
   .ms-pp{background:var(--ink)}
   .ms-pp span{width:12px;height:14px;border-left:4px solid var(--bg);border-right:4px solid var(--bg)}
   .ms-player.paused .ms-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
-  .ms-pp:focus-visible,.ms-x:focus-visible,.ms-seek:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .ms-rate{flex:none;min-width:44px;height:44px;border:0;border-radius:22px;cursor:pointer;font:600 .875rem/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);background:none}
+  .ms-rate:hover{background:var(--line)}
+  .ms-rate:focus-visible,.ms-pp:focus-visible,.ms-x:focus-visible,.ms-seek:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .ms-seek{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--pop);cursor:pointer}
   .ms-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
   .ms-transcript{margin-top:.75rem;max-width:62ch;font-size:.9375rem}
@@ -582,7 +608,8 @@ const lanes = [
   .ms-hl :global(.w.lit){background:color-mix(in srgb,var(--pop) 13%,transparent);box-shadow:0 0 0 .1em color-mix(in srgb,var(--pop) 13%,transparent)}
   .ms-hl :global(.w.now){background:color-mix(in srgb,var(--pop) 24%,transparent);box-shadow:0 0 0 .1em color-mix(in srgb,var(--pop) 24%,transparent)}
   .ms-hl.on{background:color-mix(in srgb,var(--pop) 9%,transparent);border-radius:.2em;box-shadow:0 0 0 .12em color-mix(in srgb,var(--pop) 9%,transparent)}
-  .ms-spot{outline:3px solid var(--pop);outline-offset:6px;border-radius:var(--r-md);animation:ms-ring .45s var(--ease-out)}
+  .ms-spot{outline:3px solid var(--pop);outline-offset:6px;border-radius:var(--r-md);animation:ms-ring .45s var(--ease-out),ms-breathe 1.8s .45s ease-in-out infinite}
+  @keyframes ms-breathe{50%{outline-offset:10px;outline-color:color-mix(in srgb,var(--pop) 55%,transparent)}}
   @keyframes ms-ring{from{outline-offset:18px;outline-color:transparent}}
   @media (max-width:860px){
     .ms-lane{grid-template-columns:1fr 1fr} .ms-lane-h{display:none}
