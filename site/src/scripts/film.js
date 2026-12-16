@@ -91,6 +91,7 @@ const sceneAt = t => { let i = 0; S.forEach((s, k) => { if (t >= s.a - .001) i =
 const R0 = rnd(11), TABS = ['Casper review', 'r/Mattress: help', 'Firmness 6.3?', '365-night trial', 'Best of 2025', 'Price drop alert', 'Warranty fine print',
   'Side sleeper tips', 'Logan & Cove', 'Hybrid vs foam', 'Teardown video', 'Return policy', 'Cooling covers', 'Coupon code', 'Edge support test', 'Puffy Lux'];
 const heap = TABS.map((n, i) => ({ n, x: 290 + R0() * 320, y: 175 + R0() * 140, r: (R0() - .5) * .9, vx: 0, vy: 0, vr: 0, i }));
+heap.forEach(t => { t.home = [t.x, t.y, t.r]; }); // where each tab sits, for starting over
 let wind = 0, gust = 0, gone = 0;
 function drawTab(n, i, X, Y, r, s = 1, a = 1) {
   x.save(); x.globalAlpha = a; x.translate(X, Y); x.rotate(r); x.scale(s, s);
@@ -601,17 +602,22 @@ function go(i) {
 }
 const setPlaying = on => { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); };
 $('.film-skip').addEventListener('click', () => { ac ??= new AudioContext(); gust = 1.4; setTimeout(start, 900); });
-$('.film-prev').addEventListener('click', () => go(sceneAt(T) - (T - S[sceneAt(T)].a > 2 ? 0 : 1)));
 const unlocked = () => { const s = S[sceneAt(T)]; return !TASK[s.id] || TASK[s.id].done(); };
 // play never skips your turn: at the end of a scene it moves on only once the task is done
 pp.addEventListener('click', () => { if (!audio.paused) return audio.pause(); const i = sceneAt(T);
   if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else { waitAt = -1; audio.play(); } });
 goBtn.addEventListener('click', () => go(sceneAt(T) + 1));
 // start over: every task back to new, from the first scene
+// start over: back to the mic screen with the tabs piled up again and every task new
 $('.film-again').addEventListener('click', () => {
+  audio.pause(); audio.currentTime = 0; T = prevT = 0; started = false; cur = 0; waitAt = -1; autoT = 0; shown = -1;
   Object.assign(got, { tabs: 0, dial: false, flag: false, ship: false, ev: false }); got.beds.clear();
   fall.forEach(t => { t.shut = 0; t.ox = t.oy = 0; }); dial = dialV = 0; evPos = { ...EV0 }; nope.fill(0); maxT = 0; taskKey = '';
-  go(0);
+  heap.forEach(t => { [t.x, t.y, t.r] = t.home; t.vx = t.vy = t.vr = 0; }); wind = gust = 0; flipMine = null; confetti = [];
+  BEDS.forEach(B => resetBed(B.b)); Object.assign(BALL, { x: 450, y: 170, home: true });
+  taskEl.hidden = endEl.hidden = bar.hidden = true; gate.hidden = false; delete document.documentElement.dataset.tour;
+  $('.film-gate-t').innerHTML = 'Blow into your mic, or say hi,<br />to clear my tabs.'; $('.film-mic').hidden = false; meter.hidden = true;
+  $('.film-skip').focus();
 });
 actBtn.addEventListener('click', () => { ac?.resume?.(); TASK[S[sceneAt(T)].id]?.run(); });
 ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });

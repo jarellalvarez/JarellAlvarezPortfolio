@@ -58,11 +58,10 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
     </div>
 
     <div class="film-bar" hidden>
-      <button type="button" class="film-prev" aria-label="Previous scene">‹</button>
+      <button type="button" class="film-again" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="film-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
       <input type="range" class="film-seek" min="0" max="100" step="0.1" value="0" aria-label="Film position" />
       <span class="film-time" aria-hidden="true">0:00</span>
-      <button type="button" class="film-again">Start over</button>
       <button type="button" class="film-rate" aria-label="Playback speed: 1×" aria-expanded="false" aria-controls="film-rates">1×</button>
       <button type="button" class="film-ccb" aria-pressed="true" aria-label="Captions">CC</button>
     </div>
@@ -133,7 +132,7 @@ const why = { copperleaf: 'Research to a shipped fix', 'ui-avenue': 'Making data
   .film-bar .film-pp:hover{background:var(--ink)}
   .film-pp span{width:12px;height:14px;border-left:4px solid var(--bg);border-right:4px solid var(--bg)}
   .film-bar.paused .film-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
-  .film-prev{font-size:1.4rem!important}
+  .film-again{display:grid;place-items:center;padding:0!important}
   .film-seek{flex:1;min-width:3rem;accent-color:var(--pop);height:44px;cursor:pointer}
   .film-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2);padding:0 .25rem}
   .film-ccb[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
