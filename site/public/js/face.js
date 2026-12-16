@@ -103,7 +103,7 @@
       window.buddySay && window.buddySay("Leaving already? Ask me anything first.");
     },
     // follows the scroll with its eyes: down when you go forward, up (with a raised brow) when you go back
-    look(dir) { Face.glance(0, dir * 3.2, 1300); if (dir < 0) Face.flash('curious', 1000); },
+    look(dir) { Face.glance(0, dir * 2.4, 800); if (dir < 0) Face.flash('curious', 700); },
     // a rollercoaster ride: a nervous climb, a screaming drop that banks and shakes, then a happy "wheee" as it rolls into the station.
     // ms = how long the scroll takes. The shake only runs while the ride does.
     // too many steps too fast: a bead of sweat runs down his temple
@@ -117,7 +117,8 @@
       heads().forEach(h => h.classList.add('sick')); Face.flash('sick', 1700); Face.wave(true);
       later('unsick', () => { heads().forEach(h => h.classList.remove('sick')); Face.flash('happy', 1100); }, 1700);
     },
-    ride(ms = 1400, dir = 1) {
+    // soft: a scale for how big the moves are (ordinary scrolling rides smaller than the homepage tour)
+    ride(ms = 1400, dir = 1, soft = 1) {
       // count recent steps: three in 2.5s makes him sweat, four in 4s makes him a little sick once the ride ends
       const n0 = performance.now(); S.steps = (S.steps || []).filter(t => n0 - t < 4000); S.steps.push(n0);
       if (S.steps.length >= 4 && n0 - (S.sickAt || -1e9) > 12000) S.sickAt = n0, S.queasy = true;
@@ -133,8 +134,8 @@
       const climb = ms * .3, drop = ms * .82, hs = heads(), sm = x => x * x * (3 - 2 * x);
       const tick = now => {
         const t = now - t0, len = S.rideEnd - t0; if (t > len) return stop();
-        const env = sm(Math.min(1, t / 320)) * sm(Math.min(1, (len - t) / 380));          // eases in and out, never abrupt
-        const busy = S.talk || S.typing, dropping = S.ride === 'drop', k = dropping ? sm(Math.min(1, (t - climb) / 260)) : 0, a = busy ? .65 : 1;
+        const env = sm(Math.min(1, t / Math.min(320, len * .25))) * sm(Math.min(1, (len - t) / Math.min(380, len * .3)));          // eases in and out, never abrupt
+        const busy = S.talk || S.typing, dropping = S.ride === 'drop', k = dropping ? sm(Math.min(1, (t - climb) / 260)) : 0, a = (busy ? .65 : 1) * soft;
         const sway = (dropping ? Math.sin(t / 60) * 4.2 * k + Math.sin(t / 140) * 2.4 : Math.sin(t / 260) * .9) * a * env;
         const lean = (t < climb ? -3.5 : dropping ? 2.4 * k : 0) * a * env;
         hs.forEach(h => { h.style.rotate = `${lean + sway}deg`; h.style.translate = dropping ? `${Math.sin(t / 41) * .7 * a * env}px ${Math.sin(t / 31) * 1 * k * a * env}px` : '0 0'; });
@@ -204,10 +205,10 @@
   let sy = scrollY, bt = 0, bx = 0, last = 0, sT = 0; addEventListener('scroll', () => {
     const now = performance.now(), d = scrollY - sy; sy = scrollY;
     if (now - last > 200) { bt = now; bx = 0; } last = now; bx += d;
-    if (S.riding || now - sT < 2200) { bt = now; bx = 0; return; }
+    if (S.riding || now - sT < 4000) { bt = now; bx = 0; return; }
     const dist = Math.abs(bx), speed = dist / Math.max(16, now - bt + 16);
-    if (dist < 160 && !(dist > 70 && speed > 1.4)) return;
-    sT = now; bx = 0; bt = now; if (speed > 1.1) Face.ride(1500, d > 0 ? 1 : -1); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
+    if (dist < 320 && !(dist > 160 && speed > 2.2)) return;   // only a real flick, not a nudge of the wheel
+    sT = now; bx = 0; bt = now; if (speed > 1.8) Face.ride(650, d > 0 ? 1 : -1, .55); else Face.look(d > 0 ? 1 : -1); }, { passive: true });
   // idle: now and then it glances around, raises a brow or smiles
   (function idle() { setTimeout(() => {
     if (!document.hidden && !S.talk && !S.typing && !S.hover && !S.think && !S.flash && faces().length) {

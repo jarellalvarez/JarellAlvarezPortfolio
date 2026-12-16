@@ -221,8 +221,11 @@ const lanes = [
     <button type="button" class="ms-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
     <input type="range" class="ms-seek" min="0" max="100" step="0.1" value="0" aria-label="Tour position" />
     <span class="ms-time" aria-hidden="true">0:00</span>
-    <button type="button" class="ms-rate" aria-label="Speed: normal">1×</button>
+    <button type="button" class="ms-rate" aria-label="Playback speed: 1×" aria-expanded="false" aria-controls="ms-rates">1×</button>
     <button type="button" class="ms-x" aria-label="Stop the tour">×</button>
+  </div>
+  <div class="ms-rates" id="ms-rates" role="radiogroup" aria-label="Playback speed" hidden>
+    {[1, 1.25, 1.5, 1.75, 2].map(r => <button type="button" role="radio" aria-checked={r === 1 ? 'true' : 'false'} data-rate={r}>{r}×</button>)}
   </div>
 </Page>
 
@@ -406,7 +409,7 @@ const lanes = [
     }
     function setPlaying(on: boolean) { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); }
     function start() { ctx ??= new AudioContext(); document.dispatchEvent(new CustomEvent('guide:hush')); tipped.clear(); document.documentElement.dataset.tour = 'on'; bar.hidden = false; seek(0); audio.play(); }
-    function stop() { audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; delete document.documentElement.dataset.tour; }
+    function stop() { drawer(false); audio.pause(); cancelAnimationFrame(raf); clearHi(); bar.hidden = true; delete document.documentElement.dataset.tour; }
 
     audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
     audio.addEventListener('play', () => { setPlaying(true); raf = requestAnimationFrame(tick); });
@@ -418,12 +421,24 @@ const lanes = [
     playBtn.addEventListener('click', start);
     pp.addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
     bar.querySelector('.ms-x')!.addEventListener('click', stop);
-    const RATES = [[1, 'normal'], [2, 'faster'], [3, 'super fast']] as const, rateBtn = bar.querySelector<HTMLButtonElement>('.ms-rate')!;
-    rateBtn.addEventListener('click', () => {
-      const [r, name] = RATES[(RATES.findIndex(([x]) => x === audio.playbackRate) + 1) % RATES.length];
-      audio.playbackRate = r; rateBtn.textContent = `${r}×`; rateBtn.setAttribute('aria-label', `Speed: ${name}`);
+    // speed drawer: opens above the player, closes on a pick, Escape or a click elsewhere
+    const rateBtn = bar.querySelector<HTMLButtonElement>('.ms-rate')!, rates = document.querySelector<HTMLElement>('.ms-rates')!;
+    const drawer = (open: boolean) => { rates.hidden = !open; rateBtn.setAttribute('aria-expanded', String(open)); if (!open) return;
+      const r = rateBtn.getBoundingClientRect(); // sit right above the speed button
+      rates.style.left = `${r.left + r.width / 2}px`; rates.style.bottom = `${innerHeight - bar.getBoundingClientRect().top + 8}px`;
+      rates.querySelector<HTMLElement>('[aria-checked=true]')!.focus(); };
+    rateBtn.addEventListener('click', () => drawer(rates.hidden));
+    rates.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-rate]'); if (!b) return;
+      audio.playbackRate = +b.dataset.rate!; rateBtn.textContent = b.textContent; rateBtn.setAttribute('aria-label', `Playback speed: ${b.textContent}`);
+      rates.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      drawer(false); rateBtn.focus();
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bar.hidden) stop(); });
+    document.addEventListener('pointerdown', e => { if (!rates.hidden && !rates.contains(e.target as Node) && e.target !== rateBtn) drawer(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || bar.hidden) return;
+      if (!rates.hidden) { drawer(false); rateBtn.focus(); } else stop();
+    });
   });
 </script>
 
@@ -595,6 +610,13 @@ const lanes = [
   .ms-player.paused .ms-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
   .ms-rate{flex:none;min-width:44px;height:44px;border:0;border-radius:22px;cursor:pointer;font:600 .875rem/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);background:none}
   .ms-rate:hover{background:var(--line)}
+  .ms-rates{position:fixed;z-index:111;translate:-50% 0;display:flex;flex-direction:column;gap:2px;padding:.35rem;border-radius:16px;background:var(--chrome);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);transform-origin:bottom center;animation:ms-drawer var(--dur-2) var(--ease-out)}
+  .ms-rates[hidden]{display:none}
+  .ms-rates button{min-width:5rem;min-height:40px;padding:0 .9rem;border:0;border-radius:10px;cursor:pointer;font:600 .875rem/1 var(--sans);font-variant-numeric:tabular-nums;text-align:left;color:var(--ink);background:none}
+  .ms-rates button:hover{background:var(--line)}
+  .ms-rates button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+  .ms-rates button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+  @keyframes ms-drawer{from{opacity:0;transform:translateY(8px) scale(.96)}}
   .ms-rate:focus-visible,.ms-pp:focus-visible,.ms-x:focus-visible,.ms-seek:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .ms-seek{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--pop);cursor:pointer}
   .ms-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
@@ -629,7 +651,7 @@ const lanes = [
     .ms-lane{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){
-    .ms-play-i::after,.ms-q>span,.ms-insight,.ms-why.pop,.ms-mark[aria-pressed=true],.ms-insight details[open] .ms-ev li,.ms-flip[data-view=brand] .ms-concepts li,.ms-player,.ms-spot,.ms-table.pop *{animation:none!important}
+    .ms-play-i::after,.ms-q>span,.ms-insight,.ms-why.pop,.ms-mark[aria-pressed=true],.ms-insight details[open] .ms-ev li,.ms-flip[data-view=brand] .ms-concepts li,.ms-player,.ms-rates,.ms-spot,.ms-table.pop *{animation:none!important}
     .ms-seg span,.ms-table [data-col],.ms-concepts li,.ms-fit i,.ms-cellbox,.ms-talk li,.ms-play{transition:none}
   }
 </style>
