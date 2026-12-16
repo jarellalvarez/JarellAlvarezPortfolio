@@ -640,9 +640,10 @@ $('.film-mic').addEventListener('click', async () => {
       an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const rms = Math.sqrt(sum / buf.length);
       const t = performance.now(), dt = (t - tp) / 1000; tp = t;
       if (t - t0 < 400) { floor = (floor * n + rms) / ++n; return (mic.raf = requestAnimationFrame(listen)); } // a moment to hear the room
-      const lvl = cl((rms - floor * 1.2 - .003) * 60); wind = Math.max(lvl, wind * .9);
-      if (lvl > .12) blown += dt; if (blown > 1) gust = 1.4; // a second of blowing or talking clears the lot
-      meter.firstElementChild.style.width = `${Math.max(wind, cl(blown)) * 100}%`;
+      // between the first (too deaf) and second (too eager) tuning: room noise and taps don't count, a real blow does
+      const lvl = cl((rms - floor * 1.4 - .006) * 32); wind = Math.max(lvl, wind * .9);
+      blown = lvl > .3 ? blown + dt : Math.max(0, blown - dt * .5); if (blown > 2.2) gust = 1.4; // about two seconds of steady blowing clears the lot
+      meter.firstElementChild.style.width = `${Math.max(wind * .5, cl(blown / 2.2)) * 100}%`;
       mic.raf = requestAnimationFrame(listen);
     };
     listen();
