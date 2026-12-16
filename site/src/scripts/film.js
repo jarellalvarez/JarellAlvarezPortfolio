@@ -1,0 +1,558 @@
+// /makersights/film: Jarell's narration drives seven scenes drawn on one canvas.
+// Everything you see is a function of the audio time T, so seeking, scrolling between scenes and changing speed all just work.
+// Live bits (the gate's tabs, the mattress physics, pointer reactions) run on real time on top of that.
+import { GX, GY, FEELS, bed, drop, reset as resetBed, step } from './film-physics.mjs';
+
+const stage = document.querySelector('.film'), cv = stage.querySelector('canvas'), x = cv.getContext('2d');
+const $ = s => stage.querySelector(s);
+const gate = $('.film-gate'), meter = $('.film-meter'), lab = $('.film-lab'), endEl = $('.film-end'), ccEl = $('.film-cc'), srEl = $('.film-sr');
+const bar = $('.film-bar'), pp = $('.film-pp'), seekEl = $('.film-seek'), timeEl = $('.film-time'), autoBtn = $('.film-auto'), ccBtn = $('.film-ccb');
+const rateBtn = $('.film-rate'), rates = $('.film-rates');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W = 900, H = 600; // design space; scaled to fit the stage
+
+// ---------- small helpers ----------
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const ease = p => 1 - Math.pow(1 - cl(p), 3);
+const io = p => { p = cl(p); return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+const back = p => { p = cl(p); const s = 1.9; return 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2); };
+const seg = (t, a, b) => cl((t - a) / (b - a));
+function rnd(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+let C = {}, FONT = 'sans-serif';
+function colors() {
+  const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue(n).trim();
+  C = { bg: v('--bg'), ink: v('--ink'), ink2: v('--ink-2'), pop: v('--pop'), surf: v('--surface'), line: v('--line') };
+  FONT = v('--display') || 'sans-serif';
+}
+const font = (size, w = 700) => { x.font = `${w} ${size}px ${FONT}`; };
+function txt(s, X, Y, size, col = C.ink, w = 700, al = 'center') { font(size, w); x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(s, X, Y); }
+function rr(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+// a word or line that springs in at time `at` (and can leave at `out`)
+function pop(s, X, Y, size, at, o = {}) {
+  const p = seg(T, at, at + .45); if (p <= 0) return 0;
+  const q = o.out ? 1 - seg(T, o.out, o.out + .35) : 1; if (q <= 0) return 0;
+  x.save(); x.globalAlpha = Math.min(1, p * 2) * q; x.translate(X, Y + (1 - ease(p)) * 18);
+  const sc = o.slam ? lerp(2.2, 1, back(p)) : lerp(.85, 1, back(p)); x.scale(sc, sc); if (o.rot) x.rotate(o.rot);
+  txt(s, 0, 0, size, o.col || C.ink, o.w || 700, o.al || 'center'); x.restore(); return p;
+}
+
+// ---------- sound effects (made here, nothing to download); quiet under the voice ----------
+let ac = null;
+function sfx(kind, vol = 1) {
+  if (!ac) return;
+  const t0 = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+  const env = (peak, dur) => { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak * vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); };
+  const osc = (type, f0, f1, dur, at = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur); o.connect(g); o.start(t0 + at); o.stop(t0 + at + dur + .05); };
+  const noise = (dur, f, q = 1) => { const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; s.buffer = b; s.connect(bp); bp.connect(g); s.start(t0); };
+  if (kind === 'thud') { env(.5, .45); osc('sine', 110, 38, .4); noise(.12, 200, .7); }
+  else if (kind === 'boing') { env(.12, .5); osc('triangle', 180, 420, .12); osc('triangle', 420, 160, .35, .12); }
+  else if (kind === 'clink') { env(.16, .9); osc('sine', 2400, 2350, .8); osc('sine', 3520, 3480, .6); osc('sine', 5200, 5150, .3); }
+  else if (kind === 'spill') { env(.1, .7); noise(.7, 900, .6); }
+  else if (kind === 'whoosh') { env(.08, .5); noise(.5, 1200, .4); }
+  else if (kind === 'pop') { env(.07, .2); osc('sine', 660, 990, .08); osc('sine', 990, 1320, .08, .06); }
+  else if (kind === 'stamp') { env(.22, .3); osc('square', 90, 50, .15); noise(.1, 500, .8); }
+}
+
+// ---------- canvas sizing and pointer, in design space ----------
+let dpr = 1, sc = 1, ox = 0, oy = 0, ptr = { x: W / 2, y: H / 2, in: false };
+function fit() {
+  const r = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  sc = Math.min(r.width / W, (r.height - 70) / H); ox = (r.width - W * sc) / 2; oy = Math.max(0, (r.height - 70 - H * sc) / 2);
+}
+addEventListener('resize', fit);
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc, in: true }; });
+cv.addEventListener('pointerleave', () => { ptr.in = false; });
+
+// ---------- timeline from the narration ----------
+let nar, audio, S = [], T = 0, prevT = 0, started = false, auto = true, now = 0;
+const cueT = (k) => nar.cues.find(c => c.do === k)?.t ?? 0;
+const said = (re, from = 0) => nar.words.find(w => w.s >= from && re.test(w.w.replace(/[^\w’'-]/g, '')))?.s ?? from;
+const crossed = t => started && !audio.paused && prevT < t && T >= t;
+const SCENES = { 'ms-top': 'hello', 'ms-sheetfig': 'sheet', 'ms-compare': 'lab', 'ms-flipsec': 'flip', 'ms-loop': 'loop', 'ms-talk': 'talk', 'ms-craft': 'close' };
+const TITLES = { hello: 'Hello', sheet: 'My mattress spreadsheet', lab: 'The mattress lab', flip: 'Flip it around', loop: 'The loop I use at work', talk: 'How I share it', close: 'Why MakerSights' };
+const sceneAt = t => { let i = 0; S.forEach((s, k) => { if (t >= s.a - .001) i = k; }); return i; };
+
+// ---------- scene 0: the gate. A heap of my tabs that you blow away (or skip) ----------
+const R0 = rnd(11), TABS = ['Casper review', 'r/Mattress: help', 'Firmness 6.3?', '365-night trial', 'Best of 2025', 'Price drop alert', 'Warranty fine print',
+  'Side sleeper tips', 'Logan & Cove', 'Hybrid vs foam', 'Teardown video', 'Return policy', 'Cooling covers', 'Coupon code', 'Edge support test', 'Puffy Lux'];
+const heap = TABS.map((n, i) => ({ n, x: 290 + R0() * 320, y: 130 + R0() * 170, r: (R0() - .5) * .9, vx: 0, vy: 0, vr: 0, i }));
+let wind = 0, gust = 0, gone = 0;
+function drawTab(n, i, X, Y, r, s = 1, a = 1) {
+  x.save(); x.globalAlpha = a; x.translate(X, Y); x.rotate(r); x.scale(s, s);
+  x.shadowColor = 'rgba(0,0,0,.16)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
+  rr(-74, -24, 148, 48, 10); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke();
+  rr(-74, -24, 148, 13, [10, 10, 0, 0]); x.fillStyle = i % 4 === 0 ? C.pop : C.line; x.fill();
+  for (let d = 0; d < 3; d++) { x.beginPath(); x.arc(-64 + d * 7, -17.5, 2, 0, 7); x.fillStyle = i % 4 === 0 ? C.surf : C.ink2; x.fill(); }
+  txt(n, -64, 5, 13, C.ink, 600, 'left'); x.fillStyle = C.line; x.fillRect(-64, 14, 60 + (i * 17) % 50, 3);
+  x.restore();
+}
+function gateScene(dt) {
+  const w = Math.max(wind, gust); gust *= Math.pow(.2, dt);
+  pop('Hi MakerSights,', W / 2, 180, 64, -1); pop('I’m Jarell.', W / 2, 250, 64, -1, { col: C.pop });
+  gone = 0;
+  heap.forEach((t, i) => {
+    if (w > .08) { const dx = t.x - W / 2, dy = t.y - 360, d = Math.hypot(dx, dy) || 1, f = w * 2600 * (.6 + (i % 5) * .12);
+      t.vx += (dx / d) * f * dt + (i % 2 ? 1 : -1) * 90 * w * dt; t.vy += ((dy / d) * f - 700 * w) * dt; t.vr += (i % 2 ? 1 : -1) * w * 6 * dt; }
+    t.vx *= Math.pow(.25, dt); t.vy *= Math.pow(.25, dt); t.vr *= Math.pow(.3, dt);
+    t.x += t.vx * dt; t.y += t.vy * dt; t.r += t.vr * dt;
+    // a breath of idle jiggle so it looks alive
+    const j = reduce ? 0 : Math.sin(now * 2 + i) * .012;
+    if (t.x < -120 || t.x > W + 120 || t.y < -80 || t.y > H + 80) gone++; else drawTab(t.n, i, t.x, t.y, t.r + j);
+  });
+  if (gone >= heap.length * .75 && !started) start();
+}
+
+// ---------- scene 1: hello ----------
+const R1 = rnd(7), fall = TABS.slice(0, 10).map((n, i) => ({ n, x: 120 + R1() * 660, r: (R1() - .5) * 1, d: i * .06 + R1() * .05, py: 420 + R1() * 70 - (i % 4) * 12, ox: 0, oy: 0 }));
+function hello(s) {
+  const hi = said(/^Hi$/i), jar = said(/Jarell/i), lit = said(/literally/i), ten = said(/^ten$/i, s.a + 3), buy = said(/buy/i, s.a + 3);
+  const up = ease(seg(T, lit - .2, lit + .4)) * 90;
+  pop('Hi MakerSights,', W / 2, 200 - up, 64, hi - .1, { out: buy });
+  pop('I’m Jarell.', W / 2, 272 - up, 64, jar - .1, { col: C.pop, out: buy });
+  if (crossed(lit + .3)) sfx('stamp', .6);
+  pop('My family calls me', W / 2, 250, 30, lit, { out: buy, col: C.ink2, w: 600 });
+  pop('“the researcher.”', W / 2, 315, 78, lit + .3, { slam: true, rot: -.05, col: C.ink, out: buy });
+  pop('Someone wants to buy something?', W / 2, 150, 34, buy, { w: 700 });
+  const come = said(/come/i, buy); // the tabs start piling in on "they come to me" and land before the scene ends
+  if (T > come - .2) {
+    pop('Ten tabs. Minimum.', W / 2, 205, 26, ten, { col: C.pop, w: 700 });
+    if (crossed(come)) sfx('whoosh', .8);
+    fall.forEach((b, i) => {
+      const f = seg(T, come + b.d, come + b.d + .5); if (f <= 0) return;
+      const y = lerp(-60, b.py, f * f) - Math.sin(seg(T, come + b.d + .5, come + b.d + .8) * Math.PI) * 16;
+      // the pointer nudges the pile around
+      if (ptr.in && !reduce) { const dx = b.x + b.ox - ptr.x, dy = y + b.oy - ptr.y, d = Math.hypot(dx, dy); if (d < 110) { b.ox += dx / d * 4; b.oy += dy / d * 4; } }
+      b.ox *= .96; b.oy *= .96;
+      drawTab(b.n, i, b.x + b.ox, y + b.oy, b.r + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9);
+    });
+  }
+}
+
+// ---------- scene 2: my real spreadsheet, then the sticky note ----------
+const ROWS = [['Logan & Cove', '120 nights', '$1,099', '15 years', '5.5 or 7.5'], ['Ghostbed Flex', '101 nights', '$1,596', '25 years', '5 to 6'],
+  ['Simba 5000', '100 nights', '$1,999', '10 years', '6.5'], ['Casper Nova Hybrid', '100 nights', '$3,495', '10 years', '?'],
+  ['Puffy Lux', '101 nights', '$2,149', 'Lifetime', ''], ['Silk and Snow Organic', '100 nights', '$1,400', '15 years', '6'],
+  ['The Hush', '100 nights', '$1,450', '', '7'], ['DreamCloud Premier Rest', '365 nights', '$1,599', 'Lifetime', '6.5']];
+const COLS = [['Brand', 0], ['Trial', 190], ['Price', 300], ['Warranty', 380], ['Firmness', 480]];
+let dial = 0;
+function sheet(s) {
+  const t0 = cueT('sheet'), needs = cueT('needs'), side = needs > 0 ? ease(seg(T, needs - .1, needs + .7)) : 0;
+  const tiltX = ptr.in && !reduce ? (ptr.x - W / 2) / W * .25 : 0, tiltY = ptr.in && !reduce ? (ptr.y - H / 2) / H * .12 : 0;
+  // the sheet: a card in perspective, rows flying in one after another
+  x.save(); x.translate(lerp(400, 290, side), lerp(330, 340, side)); x.transform(1, tiltY * .4, -.18 + tiltX, 1, 0, 0); x.scale(lerp(1, .78, side), lerp(1, .78, side));
+  const p = ease(seg(T, t0, t0 + .5)); x.globalAlpha = p; x.translate(0, (1 - p) * 40);
+  x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 18;
+  rr(-310, -200, 620, 400, 16); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke();
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { x.beginPath(); x.arc(-288 + i * 16, -178, 5, 0, 7); x.fillStyle = c; x.fill(); });
+  txt('Mattress research.xlsx', 0, -178, 13, C.ink2, 600);
+  COLS.forEach(([h, cx]) => txt(h, -290 + cx, -140, 13, C.ink, 700, 'left'));
+  ROWS.forEach((r, i) => {
+    const q = back(seg(T, t0 + .3 + i * .22, t0 + .75 + i * .22)); if (q <= 0) return;
+    x.save(); x.globalAlpha = cl(q); x.translate((1 - q) * 120, 0);
+    const y = -100 + i * 38; x.fillStyle = C.line; x.fillRect(-296, y - 19, 592, 1);
+    r.forEach((v, k) => txt(v || '—', -290 + COLS[k][1], y, 13, k === 4 && v === '?' ? C.pop : C.ink, k ? 500 : 600, 'left'));
+    x.restore();
+  });
+  if (crossed(t0 + .3)) sfx('whoosh', .6);
+  x.restore();
+  // the numbers, as they're said
+  const fourteen = said(/Fourteen/i, s.a), months = said(/months/i, s.a), fun = said(/fun/i, s.a);
+  if (side < .5) {
+    const n = Math.round(14 * ease(seg(T, fourteen, fourteen + .8)));
+    if (T > fourteen) { pop(String(n), 790, 190, 96, fourteen, { col: C.pop }); pop('mattresses', 790, 245, 18, fourteen + .1, { w: 600, col: C.ink2 }); }
+    pop('4', 790, 330, 96, months - .3); pop('months', 790, 385, 18, months - .2, { w: 600, col: C.ink2 });
+    pop('for fun.', 790, 470, 34, fun - .1, { rot: reduce ? 0 : Math.sin(now * 4) * .05, col: C.pop });
+  }
+  // the sticky note with what I needed, and a dial you can push around
+  if (needs > 0 && T > needs) {
+    const q = back(seg(T, needs, needs + .5)); if (crossed(needs + .1)) sfx('pop');
+    x.save(); x.translate(680, 300 + (1 - q) * -260); x.rotate(.05 + (1 - q) * -.4); x.scale(lerp(1.3, 1, cl(q)), lerp(1.3, 1, cl(q)));
+    x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#fde68a'; x.fillRect(-150, -170, 300, 340); x.shadowColor = 'transparent';
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(-45, -182, 90, 24);
+    txt('What I need', -120, -130, 22, '#1c1a17', 700, 'left');
+    [['Side sleeping', /Side/i], ['Cooling', /cooling/i]].forEach(([l, re], i) => {
+      const at = said(re, needs), c = seg(T, at, at + .3), y = -85 + i * 40;
+      x.strokeStyle = '#1c1a17'; x.lineWidth = 2; x.strokeRect(-120, y - 10, 20, 20);
+      if (c > 0) { x.beginPath(); x.moveTo(-116, y); x.lineTo(-110, y + 6); x.lineTo(lerp(-110, -98, c), lerp(y + 6, y - 10, c)); x.stroke(); }
+      txt(l, -88, y, 18, '#1c1a17', 600, 'left');
+    });
+    // dial: swings to 6.3 when I say it; nudge it with the pointer and it springs back
+    const six = said(/six/i, needs), target = T > six ? 6.3 : 0;
+    let want = target; const lx = ptr.x - 680, ly = ptr.y - (300 + 80);
+    if (ptr.in && Math.hypot(lx, ly) < 90 && ly < 10) want = cl(10 * (Math.atan2(ly, lx) + Math.PI) / Math.PI, 0, 10);
+    dial += (want - dial) * (reduce ? 1 : .12);
+    x.translate(0, 80); x.lineWidth = 10; x.lineCap = 'round';
+    x.strokeStyle = 'rgba(28,26,23,.15)'; x.beginPath(); x.arc(0, 0, 70, Math.PI, 0); x.stroke();
+    x.strokeStyle = C.pop; x.beginPath(); x.arc(0, 0, 70, Math.PI, Math.PI + Math.PI * dial / 10); x.stroke();
+    const a = Math.PI + Math.PI * dial / 10; x.lineWidth = 3; x.strokeStyle = '#1c1a17'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); x.stroke();
+    x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fillStyle = '#1c1a17'; x.fill();
+    txt(dial.toFixed(1) + ' / 10', 0, 30, 24, '#1c1a17', 700); txt('feel', 0, 54, 13, '#1c1a17', 500);
+    x.restore();
+    pop('(very specific, I know)', 680, 520, 16, said(/specific/i, needs), { w: 500, col: C.ink2 });
+  }
+}
+
+// ---------- scene 3: the mattress lab. Three beds, three wine glasses, one bowling ball ----------
+const BEDS = ['A', 'B', 'C'].map((k, i) => ({ k, b: bed(FEELS[k]), cx: 170 + i * 280, cy: 360, price: ['$1,200', '$1,650', '$850'][i], tipT: 0 }));
+let userDropped = false;
+function proj(X, Y, Z, cx, cy) { const yaw = -.42, pitch = .5, ca = Math.cos(yaw), sa = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x1 = X * ca - Z * sa, z1 = X * sa + Z * ca, y1 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, f = 800 / (800 + z2); return [cx + x1 * f, cy + y1 * f, f]; }
+const BW = 210, BD = 140, BH = 34, HS = .55;
+function bedPoint(B, gx, gy, lift = 0) { const i = Math.round(gy) * GX + Math.round(gx);
+  return proj((gx / (GX - 1) - .5) * BW, -BH / 2 + (B.b.h[i] || 0) * HS - lift, (gy / (GY - 1) - .5) * BD, B.cx, B.cy); }
+function drawBed(B, a) {
+  const { h } = B.b, P = [];
+  for (let j = 0; j < GY; j++) { P[j] = []; for (let i = 0; i < GX; i++) P[j][i] = proj((i / (GX - 1) - .5) * BW, -BH / 2 + h[j * GX + i] * HS, (j / (GY - 1) - .5) * BD, B.cx, B.cy); }
+  const bot = (i, j) => proj((i / (GX - 1) - .5) * BW, BH / 2, (j / (GY - 1) - .5) * BD, B.cx, B.cy);
+  x.save(); x.globalAlpha = a; x.lineJoin = 'round';
+  // floor shadow
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.ellipse(B.cx + 8, B.cy + 52, 150, 26, 0, 0, 7); x.fill();
+  const side = (pts, b1, b2, shade) => { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); pts.forEach(p => x.lineTo(p[0], p[1])); x.lineTo(b2[0], b2[1]); x.lineTo(b1[0], b1[1]); x.closePath(); x.fillStyle = shade; x.fill(); x.strokeStyle = C.ink; x.lineWidth = 1.3; x.stroke(); };
+  side(P[0], bot(0, 0), bot(GX - 1, 0), '#e7dcc8'); // the near long side
+  side(P.map(r => r[GX - 1]), bot(GX - 1, 0), bot(GX - 1, GY - 1), '#d6c8ae');
+  for (let j = 0; j < GY - 1; j++) for (let i = 0; i < GX - 1; i++) {
+    const a1 = P[j][i], b1 = P[j][i + 1], c1 = P[j + 1][i + 1], d1 = P[j + 1][i], dip = cl((h[j * GX + i] || 0) * .6, -30, 40);
+    const v = Math.round(250 - ((i + j) % 2) * 5 - dip); x.fillStyle = `rgb(${v},${v - 4},${v - 12})`;
+    x.beginPath(); x.moveTo(a1[0], a1[1]); x.lineTo(b1[0], b1[1]); x.lineTo(c1[0], c1[1]); x.lineTo(d1[0], d1[1]); x.closePath(); x.fill();
+  }
+  x.strokeStyle = 'rgba(28,26,23,.14)'; x.lineWidth = .8;
+  for (let j = 0; j < GY; j += 3) { x.beginPath(); P[j].forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); }
+  for (let i = 0; i < GX; i += 3) { x.beginPath(); P.forEach((r, j) => j ? x.lineTo(r[i][0], r[i][1]) : x.moveTo(r[i][0], r[i][1])); x.stroke(); }
+  x.strokeStyle = C.ink; x.lineWidth = 1.4; x.beginPath();
+  [...P[0], ...P.map(r => r[GX - 1]), ...P[GY - 1].slice().reverse(), ...P.map(r => r[0]).reverse()].forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke();
+  x.restore();
+}
+function drawGlass(B, a) {
+  const g = B.b.glass, [gx0, gy0, f] = bedPoint(B, g.x, g.y);
+  const fallA = g.down ? g.dir * Math.PI / 2 * (reduce ? 1 : 1 - Math.pow(1 - g.fall, 3) * Math.cos(g.fall * 9) * (1 - g.fall)) : g.th * 1.4;
+  x.save(); x.globalAlpha = a;
+  if (g.down) { const s = ease(g.fall); x.fillStyle = 'rgba(142,27,44,.75)'; x.beginPath(); x.ellipse(gx0 + g.dir * 40 * f, gy0 + 4, 46 * s * f, 12 * s * f, 0, 0, 7); x.fill(); }
+  x.translate(gx0, gy0); x.rotate(fallA); x.scale(f * 1.1, f * 1.1);
+  x.strokeStyle = C.ink; x.lineWidth = 1.5;
+  x.beginPath(); x.ellipse(0, 0, 11, 3, 0, 0, 7); x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -22); x.stroke();
+  // bowl, with wine that sloshes against the tilt
+  x.beginPath(); x.moveTo(0, -22); x.bezierCurveTo(-16, -24, -15, -46, -12, -56); x.lineTo(12, -56); x.bezierCurveTo(15, -46, 16, -24, 0, -22); x.closePath();
+  x.fillStyle = 'rgba(255,255,255,.4)'; x.fill();
+  if (!g.down || g.fall < .4) { x.save(); x.clip(); x.rotate(-fallA * .8); x.fillStyle = '#8e1b2c'; x.fillRect(-30, -40 + (g.down ? g.fall * 30 : 0), 60, 40); x.restore(); }
+  x.stroke(); x.restore();
+}
+function drawBall(B) {
+  const ball = B.b.ball; if (!ball) return;
+  const [bx, by, f] = bedPoint(B, ball.x, ball.y, Math.max(0, ball.z) * .9 + 14), r = 15 * f;
+  const [sx, sy] = bedPoint(B, ball.x, ball.y); x.fillStyle = `rgba(0,0,0,${cl(.25 - ball.z / 400, .05, .25)})`; x.beginPath(); x.ellipse(sx, sy, r * 1.1, r * .35, 0, 0, 7); x.fill();
+  const gr = x.createRadialGradient(bx - r * .35, by - r * .4, r * .1, bx, by, r); gr.addColorStop(0, '#5b6b8f'); gr.addColorStop(1, '#151a2b');
+  x.fillStyle = gr; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill();
+  [[-.25, -.35], [.1, -.45], [-.05, -.1]].forEach(([u, v]) => { x.beginPath(); x.arc(bx + u * r, by + v * r, r * .11, 0, 7); x.fillStyle = '#05070d'; x.fill(); });
+}
+function dropOn(i, gx = 6 + Math.random() * 3, gy = 3 + Math.random() * 6) {
+  const B = BEDS[i]; ac?.resume?.();
+  resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy);
+}
+function labScene(s, dt) {
+  const rise = i => back(seg(T, s.a + .2 + i * .15, s.a + .8 + i * .15)), budget = cueT('pri:budget'), feel = cueT('pri:feel'), trial = cueT('pri:trial');
+  pop('So here’s a simplified version.', W / 2, 70, 28, s.a, { out: budget });
+  const crown = T >= feel ? 1 : T >= budget ? 2 : -1;
+  if (crossed(budget) || crossed(feel)) sfx('pop');
+  BEDS.forEach((B, i) => {
+    const q = rise(i); if (q <= 0) return;
+    // physics runs on real time, so you can play with it while the film is paused
+    for (const e of step(B.b, Math.min(dt, 1 / 30))) {
+      if (e === 'thud') { sfx('thud', .9); if (B.k === 'C') sfx('boing'); }
+      if (e === 'tip') { B.tipT = now; sfx('clink'); setTimeout(() => sfx('spill'), 250); }
+    }
+    x.save(); x.translate(0, (1 - cl(q)) * 120); x.globalAlpha = cl(q);
+    drawBed(B, 1);
+    const g = B.b.glass, [gx0, gy0] = bedPoint(B, g.x, g.y);
+    const ball = B.b.ball, before = ball && bedPoint(B, ball.x, ball.y)[1] < gy0;
+    if (before) drawBall(B); drawGlass(B, 1); if (!before) drawBall(B);
+    txt(`${B.k} · ${FEELS[B.k].name}`, B.cx, B.cy + 92, 18, C.ink, 700);
+    if (T > budget) pop(B.price, B.cx, B.cy + 118, 16, budget + i * .12, { w: 600, col: C.ink2 });
+    if (i === crown) { const y = B.cy - 140 + (reduce ? 0 : Math.sin(now * 3) * 3); txt('♛', B.cx - 70, y, 30, C.pop, 700); txt(crown === 2 ? 'Budget wins' : 'Comfort wins', B.cx + 6, y + 2, 16, C.pop, 700); }
+    if (ball && ball.hit) txt(g.down ? 'Spilled!' : 'Still standing', gx0, gy0 - 82, 14, g.down ? C.pop : C.ink, 700);
+    x.restore();
+  });
+  if (T > budget && T < feel) pop('…but fewer trial nights and a shorter warranty', BEDS[2].cx, 150, 14, said(/give/i, budget), { w: 600, col: C.ink2 });
+  // same data, different decision
+  const same = said(/Same/i, trial), pri = said(/priorities/i, trial), dec = said(/decision/i, trial);
+  pop('Same data.', W / 2, 60, 30, same - .1); pop('Different priorities.', W / 2, 98, 30, pri - .2, { col: C.ink2 }); pop('Different decision.', W / 2, 136, 30, dec - .2, { col: C.pop });
+  // nobody played yet? show what happens
+  if (crossed(dec + .2) && !userDropped) { dropOn(2, 5, 6); setTimeout(() => !userDropped && dropOn(1, 5, 6), 900); }
+  const hintA = seg(T, s.a + 1.2, s.a + 1.6) * (T < same - .3 ? 1 : 0);
+  if (hintA > 0 && !userDropped) { x.save(); x.globalAlpha = hintA * (.7 + .3 * Math.sin(now * 4)); txt('Click a bed to drop a bowling ball. Will the wine survive?', W / 2, 190, 16, C.ink, 600); x.restore(); }
+}
+cv.addEventListener('click', e => {
+  if (!started || S[sceneAt(T)]?.id !== 'lab') return;
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left - ox) / sc, py = (e.clientY - r.top - oy) / sc;
+  let best = null;
+  BEDS.forEach((B, i) => { for (let gy = 1; gy < GY - 1; gy++) for (let gx = 1; gx < GX - 1; gx++) { const [qx, qy] = bedPoint(B, gx, gy), d = Math.hypot(qx - px, qy - py); if (d < 26 && (!best || d < best.d)) best = { i, gx, gy, d }; } });
+  if (best) { userDropped = true; dropOn(best.i, best.gx, best.gy); }
+});
+lab.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.drop) { userDropped = true; dropOn(+b.dataset.drop); } else BEDS.forEach(B => resetBed(B.b));
+});
+
+// ---------- scene 4: flip it around ----------
+let flipMine = null;
+const EV = [['Reviews', '1,240 written', .82], ['Returns', '3% of orders', .7], ['Survey', '300 shoppers', .62], ['Synthetic panel', 'AI personas', .3]];
+function flip(s) {
+  const view = cueT('view:brand'), open = cueT('open'), lim = cueT('hi:ms-limit-t'), mark = cueT('mark');
+  pop('Now flip it around.', W / 2, 64, 32, s.a + .1);
+  let p = io(seg(T, view, view + .7)); if (flipMine !== null) p = flipMine; if (crossed(view)) sfx('whoosh');
+  const cx = open > 0 && T > open ? lerp(450, 270, ease(seg(T, open, open + .6))) : 450, sx = Math.cos(p * Math.PI);
+  x.save(); x.translate(cx, 290); x.scale(Math.abs(sx) * (1 + Math.sin(p * Math.PI) * .08), 1);
+  x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 30; x.shadowOffsetY = 14;
+  rr(-200, -120, 400, 240, 20); x.fillStyle = sx >= 0 ? C.surf : C.ink; x.fill(); x.shadowColor = 'transparent';
+  if (sx >= 0) { txt('CONSUMER', 0, -76, 13, C.ink2, 700); txt('Which product', 0, -14, 36, C.ink); txt('should I buy?', 0, 30, 36, C.ink); }
+  else { txt('BRAND', 0, -76, 13, C.pop, 700); txt('Which product', 0, -14, 36, C.bg); txt('should we make?', 0, 30, 36, C.pop); }
+  x.restore();
+  pop('Click the card to flip it', cx, 440, 13, view + 1.2, { w: 500, col: C.ink2, out: open });
+  // the evidence, each with how confident we should be
+  if (open > 0 && T > open) EV.forEach(([n, d, c], i) => {
+    const q = back(seg(T, open + .3 + i * .25, open + .8 + i * .25)); if (q <= 0) return;
+    const y = 150 + i * 82, syn = i === 3, glow = syn && T > lim;
+    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160, y);
+    rr(-130, -32, 260, 64, 14); x.fillStyle = C.surf; x.fill(); x.lineWidth = glow ? 3 : 1.5; x.strokeStyle = glow ? C.pop : C.line; if (syn) x.setLineDash([6, 5]); x.stroke(); x.setLineDash([]);
+    txt(n, -114, -10, 16, C.ink, 700, 'left'); txt(d, -114, 12, 12, C.ink2, 500, 'left');
+    rr(40, -4, 76, 8, 4); x.fillStyle = C.line; x.fill(); rr(40, -4, 76 * c * ease(seg(T, open + .6 + i * .25, open + 1.4 + i * .25)), 8, 4); x.fillStyle = syn ? C.pop : C.ink; x.fill();
+    txt('confidence', 78, -16, 10, C.ink2, 500); x.restore();
+  });
+  if (open > 0) pop('Illustrative numbers', 640, 512, 11, open + 1, { w: 500, col: C.ink2 });
+  if (lim > 0 && T > lim) { pop('A great starting point.', 270, 470, 22, lim, { w: 700 }); pop('Not customer demand.', 270, 504, 22, said(/demand/i, lim) - .2, { col: C.pop }); }
+  if (mark > 0 && T > mark) {
+    const q = seg(T, mark, mark + .35); if (crossed(mark + .25)) sfx('stamp');
+    x.save(); x.translate(640, 462); x.rotate(-.06); x.scale(lerp(2.4, 1, ease(q)), lerp(2.4, 1, ease(q))); x.globalAlpha = cl(q * 2);
+    x.strokeStyle = C.pop; x.lineWidth = 3; rr(-150, -24, 300, 48, 8); x.stroke(); txt('VALIDATE WITH REAL CUSTOMERS', 0, 1, 15, C.pop, 800); x.restore();
+  }
+}
+cv.addEventListener('click', e => { if (S[sceneAt(T)]?.id === 'flip') { const cur = flipMine ?? (T > cueT('view:brand') + .35 ? 1 : 0); flipMine = cur > .5 ? 0 : 1; sfx('whoosh'); } });
+
+// ---------- scene 5: the loop I use at work (Copperleaf) ----------
+const R5 = rnd(5), STUCK = new Set([2, 7, 11, 15, 19, 21]);
+const sketches = Array.from({ length: 23 }, (_, i) => ({ a: R5() * 6.28, d: 40 + R5() * 60, r: (R5() - .5) * .8, keep: i === 4 || i === 11 || i === 17 }));
+let confetti = [];
+function loop(s) {
+  const st = k => cueT('step:' + k), cl0 = said(/Copperleaf/i, s.a), three = said(/three/i, st(3));
+  pop('The same loop I use at work.', W / 2, 64, 32, s.a + .1);
+  pop('At Copperleaf', W / 2, 104, 18, cl0, { col: C.pop, w: 700 });
+  const X = [150, 370, 590, 790], Y = 320;
+  // the loop path, drawn as the steps arrive, then back around
+  const prog = cl((T - st(1)) / (st(4) + 1.5 - st(1)));
+  if (prog > 0) { x.save(); x.strokeStyle = C.line; x.lineWidth = 4; x.setLineDash([2, 10]); x.lineCap = 'round'; x.lineDashOffset = reduce ? 0 : -now * 30;
+    x.beginPath(); x.moveTo(X[0], Y); x.lineTo(lerp(X[0], X[3], cl(prog * 1.3)), Y); x.stroke();
+    if (prog > .75) { const q = (prog - .75) / .25; x.beginPath(); x.moveTo(X[3], Y + 70); x.quadraticCurveTo(470, Y + 230, lerp(X[3], X[0], q), Y + 70 + Math.sin(q * Math.PI) * 0); x.stroke(); }
+    x.restore(); }
+  // 1. people: 23 sessions
+  if (T > st(1)) {
+    for (let i = 0; i < 23; i++) { const q = back(seg(T, st(1) + i * .04, st(1) + .3 + i * .04)); if (q <= 0) continue;
+      const a = (i / 23) * Math.PI * 2, px = X[0] + Math.cos(a) * 58, py = Y + Math.sin(a) * 58, stuck = STUCK.has(i) && T > st(2) + .2 + i * .02;
+      x.beginPath(); x.arc(px, py, 7 * cl(q), 0, 7); x.fillStyle = stuck ? C.pop : C.ink; x.fill();
+      if (stuck) { x.strokeStyle = C.pop; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 12 + (reduce ? 0 : Math.sin(now * 5 + i) * 2), 0, 7); x.stroke(); } }
+    pop(String(Math.round(23 * ease(seg(T, st(1), st(1) + 1)))), X[0], Y, 30, st(1));
+    pop('interviews + test sessions', X[0], Y + 96, 14, st(1) + .3, { w: 600, col: C.ink2 });
+  }
+  if (T > st(2)) { pop('where people got stuck', X[1], Y + 96, 14, st(2), { w: 600, col: C.pop });
+    pop('6 stuck points', X[1], Y, 22, st(2) + .2); }
+  // 3. 23 rough sketches, narrowed to 3
+  if (T > st(3)) {
+    const narrow = ease(seg(T, three - .2, three + .6));
+    sketches.forEach((k, i) => {
+      const q = back(seg(T, st(3) + i * .03, st(3) + .4 + i * .03)); if (q <= 0) return;
+      const away = k.keep ? 0 : narrow, kept = [4, 11, 17].indexOf(i);
+      let px = X[2] + Math.cos(k.a) * k.d * cl(q), py = Y + Math.sin(k.a) * k.d * .7 * cl(q), r = k.r;
+      if (k.keep) { px = lerp(px, X[2] - 46 + kept * 46, narrow); py = lerp(py, Y, narrow); r = lerp(r, 0, narrow); }
+      x.save(); x.globalAlpha = 1 - away; x.translate(px, py - away * 200); x.rotate(r + away * 2);
+      x.fillStyle = C.surf; x.strokeStyle = k.keep && narrow > .5 ? C.pop : C.ink; x.lineWidth = 1.5; x.fillRect(-18, -24, 36, 48); x.strokeRect(-18, -24, 36, 48);
+      x.beginPath(); x.moveTo(-11, -12); x.lineTo(9, -12); x.moveTo(-11, -2); x.lineTo(4, -2); x.moveTo(-11, 8); x.lineTo(10, 8); x.lineWidth = 1; x.stroke(); x.restore();
+    });
+    pop(narrow > .5 ? '23 ideas → 3' : '23 rough ideas', X[2], Y + 96, 14, st(3), { w: 600, col: C.ink2 });
+  }
+  // 4. ship the smallest helpful thing
+  if (T > st(4)) {
+    const q = back(seg(T, st(4), st(4) + .5)); if (crossed(st(4) + .2)) { sfx('pop'); burst(X[3], Y); }
+    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q), cl(q)); rr(-34, -30, 68, 60, 10); x.fillStyle = C.pop; x.fill(); txt('v1', 0, 0, 22, '#fff', 800); x.restore();
+    pop('shipped the smallest helpful thing', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
+  }
+  drawConfetti();
+}
+function burst(X, Y) { if (reduce) return; for (let i = 0; i < 60; i++) confetti.push({ x: X, y: Y, vx: (Math.random() - .5) * 420, vy: -200 - Math.random() * 300, r: Math.random() * 6, c: i % 3, life: 1.6 }); }
+function drawConfetti() { confetti = confetti.filter(p => (p.life -= 1 / 60) > 0); confetti.forEach(p => { p.vy += 600 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.r += .2;
+  x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = cl(p.life); x.fillStyle = [C.pop, C.ink, '#fde68a'][p.c]; x.fillRect(-4, -2, 8, 4); x.restore(); }); }
+cv.addEventListener('click', () => { if (S[sceneAt(T)]?.id === 'loop' && T > cueT('step:4')) { burst(ptr.x, ptr.y); sfx('pop'); } });
+
+// ---------- scene 6: how I share it ----------
+function talk(s) {
+  const k = n => cueT('talk:' + n);
+  pop('How I share it matters just as much.', W / 2, 70, 30, s.a + .1);
+  const P = [[170, 'Rough work, early'], [450, 'Evidence next to the claim'], [730, 'Say what we don’t know yet']];
+  P.forEach(([cx, label], i) => {
+    const t0 = k(i + 1), q = back(seg(T, t0, t0 + .5)); if (q <= 0 || !t0) return;
+    if (crossed(t0)) sfx('pop');
+    const lift = ptr.in && !reduce && Math.abs(ptr.x - cx) < 120 && Math.abs(ptr.y - 300) < 140 ? -8 : 0;
+    x.save(); x.translate(cx, 300 + (1 - cl(q)) * 80 + lift); x.globalAlpha = cl(q);
+    x.shadowColor = 'rgba(0,0,0,.14)'; x.shadowBlur = 24; x.shadowOffsetY = 10; rr(-120, -130, 240, 230, 18); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent';
+    x.strokeStyle = C.ink; x.lineWidth = 2; x.lineCap = 'round';
+    const d = ease(seg(T, t0 + .2, t0 + 1.6));
+    if (i === 0) { // a wobbly sketch drawing itself
+      x.beginPath(); for (let u = 0; u <= d; u += .01) { const a = u * Math.PI * 2, px = Math.cos(a) * 70 + Math.sin(u * 40) * 2, py = Math.sin(a) * 45 - 30 + Math.cos(u * 33) * 2; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+      if (d > .6) { x.beginPath(); x.moveTo(-40, -40); x.lineTo(lerp(-40, 30, (d - .6) / .4), -40); x.moveTo(-40, -20); x.lineTo(lerp(-40, 10, (d - .6) / .4), -20); x.stroke(); }
+    } else if (i === 1) { // claim bubble, and the evidence snapping on next to it
+      rr(-90, -95, 180, 50, 12); x.stroke(); txt('People skip step 3', 0, -70, 14, C.ink, 700);
+      const e = back(seg(T, t0 + .5, t0 + 1)); x.save(); x.translate(lerp(160, 0, cl(e)), 0); rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); txt('6 of 23 sessions', 0, 0, 13, '#fff', 700); x.restore();
+      if (e > .9) { x.setLineDash([3, 4]); x.beginPath(); x.moveTo(0, -45); x.lineTo(0, -18); x.stroke(); x.setLineDash([]); }
+    } else { // question marks, bouncing
+      for (let m = 0; m < 3; m++) txt('?', -50 + m * 50, -30 - Math.abs(Math.sin((reduce ? 0 : now) * 3 + m)) * 18 * d, 54, m === 1 ? C.pop : C.ink, 800);
+    }
+    txt(label, 0, 66, 15, C.ink, 700); x.restore();
+  });
+}
+
+// ---------- scene 7: why MakerSights ----------
+function close(s) {
+  const ms = said(/MakerSights/i, s.a), ai = said(/AI/, s.a), src = said(/where/i, s.a), cards = cueT('hi:ms-cards'), thx = cueT('hi:ms-closet');
+  const out = cards || 1e9;
+  pop('That’s what excites me about', W / 2, 120, 24, s.a + .1, { w: 600, col: C.ink2, out });
+  pop('MakerSights', W / 2, 180, 72, ms - .1, { col: C.pop, out });
+  pop('better product decisions, with AI', W / 2, 240, 24, ai - .3, { out });
+  // sources, each line traced back to where it came from
+  if (T > src - .2 && T < out + .4) {
+    const p = ease(seg(T, src - .2, src + 1)), q = 1 - seg(T, out, out + .4);
+    x.save(); x.globalAlpha = q; const D = [W / 2, 420];
+    [['Reviews', 230], ['Surveys', 450], ['Sales', 670]].forEach(([n, X], i) => {
+      x.strokeStyle = C.pop; x.lineWidth = 2; x.setLineDash([5, 6]); x.lineDashOffset = reduce ? 0 : now * 20; x.beginPath(); x.moveTo(X, 330); x.lineTo(lerp(X, D[0], p), lerp(330, D[1], p)); x.stroke(); x.setLineDash([]);
+      rr(X - 55, 312, 110, 36, 18); x.fillStyle = C.surf; x.fill(); x.strokeStyle = C.line; x.stroke(); txt(n, X, 330, 14, C.ink, 700);
+    });
+    rr(D[0] - 80, D[1] - 22, 160, 44, 22); x.fillStyle = C.ink; x.fill(); txt('Decision', D[0], D[1], 16, C.bg, 700);
+    pop('…without losing where it came from', W / 2, 500, 16, src, { w: 600, col: C.ink2 }); x.restore();
+  }
+  if (cards) { pop('Have a look around.', W / 2, 200, 40, cards, { out: thx }); }
+  if (thx) { pop('Thanks for getting to know me.', W / 2, 230, 44, thx - .1); if (crossed(thx)) { burst(W / 2, 230); sfx('pop'); } }
+  drawConfetti();
+}
+$('.film-ask').addEventListener('click', () => document.dispatchEvent(new CustomEvent('guide:ask', { detail: {} })));
+
+// ---------- the loop ----------
+const DRAW = { hello, sheet, lab: labScene, flip, loop, talk, close };
+let last = performance.now(), shown = -1, shake = 0;
+function frame(nowMs) {
+  const dt = Math.min(.05, (nowMs - last) / 1000); last = nowMs; now = nowMs / 1000;
+  if (started) { prevT = T; T = audio.currentTime; }
+  if (!C.bg) colors();
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, cv.width, cv.height);
+  // faint dot grid that drifts with the pointer
+  x.fillStyle = C.line; const px = ptr.in && !reduce ? (ptr.x - W / 2) * .01 : 0;
+  for (let gx = 0; gx < cv.width / dpr; gx += 28) for (let gy = 0; gy < cv.height / dpr; gy += 28) x.fillRect(gx + px, gy, 1.5, 1.5);
+  x.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+  if (!started) gateScene(dt);
+  else {
+    const i = sceneAt(T), s = S[i];
+    if (i !== shown) { shown = i; srEl.textContent = `Scene ${i + 1} of ${S.length}: ${TITLES[s.id]}`; confetti = []; if (s.id !== 'flip') flipMine = null; }
+    // a short cross-fade at the start of each scene
+    x.globalAlpha = reduce ? 1 : cl((T - s.a) / .35 + .2);
+    DRAW[s.id](s, dt); x.globalAlpha = 1;
+    lab.hidden = s.id !== 'lab'; endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
+    // with autoplay off, stop right where I finish the scene
+    if (!auto && !audio.paused && i < S.length - 1 && T >= s.b - .06) { audio.pause(); audio.currentTime = s.b - .06; }
+    if (audio.paused && i < S.length - 1 && T >= s.b - .1) { x.save(); x.globalAlpha = .6 + .4 * Math.sin(now * 4); txt('Scroll or press → for the next part', W / 2, H - 30, 15, C.ink2, 600); x.restore(); }
+    cc();
+    seekEl.value = String(T); timeEl.textContent = `${mmss(T)} / ${mmss(audio.duration || 0)}`;
+  }
+  requestAnimationFrame(frame);
+}
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function cc() {
+  if (ccEl.hidden) return;
+  const ws = nar.words, i = ws.findLastIndex(w => w.s <= T); if (i < 0) { ccEl.textContent = ''; return; }
+  let a = i, b = i; while (a > 0 && !/[.!?]$/.test(ws[a - 1].w)) a--; while (b < ws.length - 1 && !/[.!?]$/.test(ws[b].w)) b++;
+  ccEl.replaceChildren(...ws.slice(a, b + 1).flatMap((w, k) => { const n = a + k === i ? Object.assign(document.createElement('b'), { textContent: w.w }) : w.w; return k ? [' ', n] : [n]; }));
+}
+
+// ---------- controls ----------
+let waiting = false;
+function start() {
+  if (!audio) { waiting = true; return; } // pressed before the recording loaded: start as soon as it does
+  if (started) return; started = true; gate.hidden = true; bar.hidden = false; stopMic();
+  ac ??= new AudioContext(); sfx('whoosh');
+  document.dispatchEvent(new CustomEvent('guide:hush')); document.documentElement.dataset.tour = 'on';
+  audio.currentTime = 0; audio.play();
+}
+function go(i) {
+  if (!started) return start();
+  i = cl(i, 0, S.length - 1); BEDS.forEach(B => resetBed(B.b)); userDropped = false; flipMine = null; confetti = [];
+  audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; audio.play();
+}
+const setPlaying = on => { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); };
+$('.film-skip').addEventListener('click', () => { ac ??= new AudioContext(); gust = 1.4; setTimeout(start, 900); });
+$('.film-prev').addEventListener('click', () => go(sceneAt(T) - (T - S[sceneAt(T)].a > 2 ? 0 : 1)));
+$('.film-next').addEventListener('click', () => go(sceneAt(T) + 1));
+pp.addEventListener('click', () => { if (audio.paused) { const i = sceneAt(T); if (!auto && i < S.length - 1 && T >= S[i].b - .1) go(i + 1); else audio.play(); } else audio.pause(); });
+autoBtn.addEventListener('click', () => { auto = !auto; autoBtn.setAttribute('aria-pressed', String(auto)); });
+ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });
+seekEl.addEventListener('input', () => { audio.currentTime = +seekEl.value; T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
+// scroll, swipe and keys move one scene at a time
+let wheelAcc = 0, lock = 0;
+stage.addEventListener('wheel', e => {
+  if (!started) return;
+  const i = sceneAt(T), dir = Math.sign(e.deltaY);
+  if ((dir > 0 && i === S.length - 1) || (dir < 0 && i === 0)) return; // let the page scroll past the film
+  e.preventDefault(); if (performance.now() < lock) return;
+  wheelAcc += e.deltaY; if (Math.abs(wheelAcc) > 60) { go(i + Math.sign(wheelAcc)); wheelAcc = 0; lock = performance.now() + 900; }
+}, { passive: false });
+let ty0 = null;
+stage.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
+stage.addEventListener('touchend', e => { if (ty0 === null || !started) return; const d = ty0 - e.changedTouches[0].clientY; if (Math.abs(d) > 60) go(sceneAt(T) + Math.sign(d)); ty0 = null; });
+document.addEventListener('keydown', e => {
+  if (!started || e.target.closest?.('input, textarea, [contenteditable], dialog')) return;
+  if (e.key === 'Escape' && !rates.hidden) { drawer(false); rateBtn.focus(); return; }
+  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(sceneAt(T) + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(sceneAt(T) - 1); }
+  else if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); pp.click(); }
+});
+// speed drawer
+const drawer = open => { rates.hidden = !open; rateBtn.setAttribute('aria-expanded', String(open)); if (!open) return;
+  const r = rateBtn.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  rates.style.left = `${r.left - sr.left + r.width / 2}px`; rates.style.bottom = `${sr.bottom - bar.getBoundingClientRect().top + 8}px`;
+  rates.querySelector('[aria-checked=true]').focus(); };
+rateBtn.addEventListener('click', () => drawer(rates.hidden));
+rates.addEventListener('click', e => { const b = e.target.closest('[data-rate]'); if (!b) return;
+  audio.playbackRate = +b.dataset.rate; rateBtn.textContent = b.textContent; rateBtn.setAttribute('aria-label', `Playback speed: ${b.textContent}`);
+  rates.querySelectorAll('[data-rate]').forEach(y => y.setAttribute('aria-checked', String(y === b))); drawer(false); rateBtn.focus(); });
+document.addEventListener('pointerdown', e => { if (!rates.hidden && !rates.contains(e.target) && e.target !== rateBtn) drawer(false); });
+
+// ---------- the microphone: blow or say hi. Only the loudness is used, on this device. ----------
+let mic = null;
+$('.film-mic').addEventListener('click', async () => {
+  ac ??= new AudioContext();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+    const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize); let floor = .01, t0 = performance.now();
+    mic = { stream, raf: 0 }; meter.hidden = false; $('.film-gate-t').innerHTML = 'Now blow, or say <b>hi!</b>';
+    const listen = () => {
+      an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const rms = Math.sqrt(sum / buf.length);
+      if (performance.now() - t0 < 500) floor = Math.max(floor, rms); // a moment to hear the room
+      wind = cl((rms - floor * 1.6) * 14); meter.firstElementChild.style.width = `${wind * 100}%`;
+      mic.raf = requestAnimationFrame(listen);
+    };
+    listen();
+  } catch { $('.film-gate-t').textContent = 'No microphone? No problem.'; $('.film-mic').hidden = true; }
+});
+function stopMic() { if (!mic) return; cancelAnimationFrame(mic.raf); mic.stream.getTracks().forEach(t => t.stop()); mic = null; wind = 0; }
+
+// ---------- load ----------
+new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-theme', 'data-font'] });
+fit(); colors(); requestAnimationFrame(frame);
+fetch('/makersights/narration.json').then(r => r.json()).then(n => {
+  nar = n; audio = new Audio('/makersights/narration.mp3'); audio.preload = 'auto';
+  const sc0 = nar.cues.filter(c => c.do.startsWith('scroll:'));
+  S = sc0.map((c, i) => ({ id: SCENES[c.do.slice(7)], a: i ? c.t : 0, b: sc0[i + 1]?.t ?? 1e9 }));
+  document.querySelector('.film-transcript p').textContent = nar.words.map(w => w.w).join(' ');
+  audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
+  audio.addEventListener('play', () => setPlaying(true));
+  audio.addEventListener('pause', () => setPlaying(false));
+  audio.addEventListener('ended', () => { delete document.documentElement.dataset.tour; });
+  if (waiting) start();
+}).catch(() => { $('.film-gate-t').textContent = 'The film didn’t load. The written version is below.'; });

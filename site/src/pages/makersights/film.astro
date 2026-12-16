@@ -1,0 +1,114 @@
+---
+// Unlisted: the MakerSights introduction as a short coded film. Linked only from the application; not in the nav, the sitemap or search (noindex).
+// Jarell's recorded narration (public/makersights/narration.{mp3,json}) drives seven animated scenes drawn on one canvas (src/scripts/film.js).
+// Autoplay runs it like a video; with autoplay off it stops at the end of each scene. Scroll, swipe or arrow keys move between scenes.
+// The mattress lab (bowling ball and wine glass) is a toy with made-up feels: src/scripts/film-physics.mjs.
+import Page from '../../layouts/Page.astro';
+import { studies } from '../../lib/content.mjs';
+const work = ['copperleaf', 'ui-avenue', 'mavi'].map(s => studies().find(m => m.slug === s)).filter(Boolean);
+const hello = ["Welcome, MakerSights team! I’m Jarell’s intelligent assistant. Blow into your mic, say hi, or press skip to start his short film. Click me anytime you have questions."];
+---
+<Page title="MakerSights, meet Jarell: a short film" description="A short, narrated and interactive introduction for MakerSights." noindex cta={false}>
+  <section class="film" aria-label="A narrated, interactive introduction for MakerSights" data-guide-hello={JSON.stringify(hello)}>
+    <canvas aria-hidden="true"></canvas>
+    <p class="film-sr" aria-live="polite"></p>
+
+    <div class="film-gate">
+      <p class="film-gate-t">Blow into your mic, or say hi,<br />to clear my tabs.</p>
+      <div class="film-gate-b">
+        <button type="button" class="btn film-mic">Use my microphone</button>
+        <button type="button" class="film-skip">Skip, just play</button>
+      </div>
+      <div class="film-meter" hidden><span></span></div>
+      <small>Your sound stays on this device. Nothing is recorded or sent.</small>
+    </div>
+
+    <div class="film-lab" role="group" aria-label="Mattress lab" hidden>
+      <span>Drop the bowling ball on</span>
+      <button type="button" data-drop="0">A</button><button type="button" data-drop="1">B</button><button type="button" data-drop="2">C</button>
+      <button type="button" class="film-reset">Reset glasses</button>
+    </div>
+
+    <div class="film-end" hidden>
+      {work.map(m => <a class="film-link" href={`/work/${m.slug}/`}>{m.meta.title}</a>)}
+      <button type="button" class="film-link film-ask">Ask my AI assistant</button>
+    </div>
+
+    <p class="film-cc" hidden></p>
+
+    <div class="film-bar" hidden>
+      <button type="button" class="film-prev" aria-label="Previous scene">‹</button>
+      <button type="button" class="film-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
+      <button type="button" class="film-next" aria-label="Next scene">›</button>
+      <input type="range" class="film-seek" min="0" max="100" step="0.1" value="0" aria-label="Film position" />
+      <span class="film-time" aria-hidden="true">0:00</span>
+      <button type="button" class="film-auto" aria-pressed="true" title="With autoplay off, the film stops at the end of each scene">Autoplay</button>
+      <button type="button" class="film-rate" aria-label="Playback speed: 1×" aria-expanded="false" aria-controls="film-rates">1×</button>
+      <button type="button" class="film-ccb" aria-pressed="false" aria-label="Captions">CC</button>
+    </div>
+    <div class="film-rates" id="film-rates" role="radiogroup" aria-label="Playback speed" hidden>
+      {[1, 1.25, 1.5, 1.75, 2].map(r => <button type="button" role="radio" aria-checked={r === 1 ? 'true' : 'false'} data-rate={r}>{r}×</button>)}
+    </div>
+  </section>
+
+  <div class="film-after">
+    <p class="film-hint">Scroll, swipe or use the arrow keys to move between scenes. Space plays and pauses.</p>
+    <details class="film-transcript"><summary>Read the transcript</summary><p></p></details>
+    <p class="film-note">The spreadsheet rows are from my real mattress research. The A, B and C mattresses, their physics and the evidence numbers are made up for this demo. They are not real product data or MakerSights data.</p>
+    <p class="film-note"><a href="/makersights/">Prefer a regular page? Read the written version.</a></p>
+  </div>
+</Page>
+
+<script>
+  import '../../scripts/film.js';
+</script>
+
+<style>
+  .film{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:-1rem;height:max(28rem,calc(100svh - 5rem));background:var(--bg);overflow:hidden;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+  .film canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+  .film-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .film-gate{position:absolute;inset:auto 0 8%;display:grid;justify-items:center;gap:.9rem;text-align:center;padding:0 1rem}
+  .film-gate[hidden]{display:none}
+  .film-gate-t{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;margin:0}
+  .film-gate-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+  .film-skip{min-height:44px;padding:0 1.1rem;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 1rem/1 var(--sans);cursor:pointer}
+  .film-skip:hover{border-color:var(--ink)}
+  .film-gate small{color:var(--ink-2);font-size:.8125rem}
+  .film-meter{width:12rem;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .film-meter span{display:block;height:100%;width:0;background:var(--pop);transition:width .08s linear}
+  .film-lab{position:absolute;left:50%;bottom:5.25rem;translate:-50% 0;display:flex;align-items:center;gap:.4rem;padding:.35rem .4rem .35rem .9rem;border-radius:var(--r-pill);background:var(--chrome);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line);font-size:.875rem;font-weight:600;white-space:nowrap}
+  .film-lab[hidden],.film-end[hidden],.film-bar[hidden],.film-rates[hidden],.film-cc[hidden]{display:none}
+  .film-lab button,.film-bar button,.film-link{min-height:40px;min-width:40px;padding:0 .8rem;border:0;border-radius:var(--r-pill);background:none;color:var(--ink);font:600 .875rem/1 var(--sans);cursor:pointer}
+  .film-lab button:hover,.film-bar button:hover{background:var(--line)}
+  .film-end{position:absolute;left:50%;bottom:6.5rem;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;width:min(44rem,calc(100% - 2rem));animation:film-in var(--dur-3) var(--ease-out)}
+  .film-link{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);text-decoration:none}
+  .film-link:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .film-ask{background:var(--ink);color:var(--bg);box-shadow:none}
+  .film-cc{position:absolute;left:50%;bottom:5.25rem;translate:-50% 0;max-width:min(40rem,calc(100% - 2rem));margin:0;padding:.4rem .8rem;border-radius:10px;background:var(--tip-bg);color:#fff;font-size:1rem;line-height:1.35;text-align:center}
+  .film-lab:not([hidden]) ~ .film-cc{bottom:8.75rem}
+  .film-cc :global(b){color:#fff;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px}
+  .film-bar{position:absolute;left:50%;bottom:1rem;translate:-50% 0;width:min(44rem,calc(100% - 1.5rem));display:flex;align-items:center;gap:.25rem;padding:.35rem .5rem;border-radius:20px;background:var(--chrome);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);animation:film-in var(--dur-3) var(--ease-out)}
+  .film-bar .film-pp{width:44px;height:44px;padding:0;background:var(--ink);display:grid;place-items:center}
+  .film-bar .film-pp:hover{background:var(--ink)}
+  .film-pp span{width:12px;height:14px;border-left:4px solid var(--bg);border-right:4px solid var(--bg)}
+  .film-bar.paused .film-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
+  .film-prev,.film-next{font-size:1.4rem!important}
+  .film-seek{flex:1;min-width:3rem;accent-color:var(--pop);height:44px;cursor:pointer}
+  .film-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2);padding:0 .25rem}
+  .film-auto[aria-pressed=true],.film-ccb[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+  .film-rates{position:absolute;z-index:2;translate:-50% 0;display:flex;flex-direction:column;gap:2px;padding:.35rem;border-radius:16px;background:var(--chrome);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);animation:film-in var(--dur-2) var(--ease-out)}
+  .film-rates button{min-width:5rem;min-height:40px;padding:0 .9rem;border:0;border-radius:10px;cursor:pointer;font:600 .875rem/1 var(--sans);text-align:left;color:var(--ink);background:none}
+  .film-rates button:hover{background:var(--line)}
+  .film-rates button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+  .film button:focus-visible,.film a:focus-visible,.film input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .film-after{max-width:44rem;margin:2rem auto 0}
+  .film-hint,.film-note{color:var(--ink-2);font-size:.875rem}
+  .film-transcript summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+  @keyframes film-in{from{opacity:0;transform:translateY(8px)}}
+  @media (max-width:640px){
+    .film-time,.film-prev,.film-next{display:none}
+    .film-bar{gap:0}
+    .film-lab span{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.film-bar,.film-end,.film-rates{animation:none}}
+</style>
