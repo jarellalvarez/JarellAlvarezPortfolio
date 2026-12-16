@@ -537,7 +537,10 @@ function frame(nowMs) {
     DRAW[s.id](s, dt); x.globalAlpha = 1;
     endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
     // stop right after my last sentence in the scene: your turn
-    if (!audio.paused && cur < S.length - 1) {
+    // already played with this scene before I finished talking: no pause, straight on to the next point
+    const ready = TASK[S[cur]?.id]?.done();
+    if (!audio.paused && cur < S.length - 1 && ready) { audio.volume = 1; if (T >= S[cur].end) go(cur + 1); }
+    else if (!audio.paused && cur < S.length - 1) {
       audio.volume = cl((S[cur].end - T) / .3, 0, 1); // the last breath fades out, so the stop never clips a word
       if (T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; waitAt = cur; }
     } else if (!audio.paused) audio.volume = 1;
@@ -551,7 +554,7 @@ const atEnd = (s, i) => waitAt === i && audio.paused; // set when the film holds
 function turn(s, i) {
   const tk = TASK[s.id], done = !tk || tk.done(), end = atEnd(s, i), show = !!tk && (end || T > s.end - 3 || done);
   // a one-step task carries straight on to the next point; a playful one waits for you to say when
-  if (tk && done && end && !tk.many) { if (!autoT) autoT = now + 1.2; else if (now > autoT) { autoT = 0; return go(i + 1); } }
+  if (tk && done && end && !tk.many) { if (!autoT) autoT = now + .5; else if (now > autoT) { autoT = 0; return go(i + 1); } }
   if (show && !done && !reduce) pointAt(tk.at?.());
   const key = [s.id, show, done, end].join();
   if (key === taskKey) return; taskKey = key;
