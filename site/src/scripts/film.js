@@ -5,8 +5,9 @@ import { GX, GY, FEELS, bed, drop, reset as resetBed, step } from './film-physic
 
 const stage = document.querySelector('.film'), cv = stage.querySelector('canvas'), x = cv.getContext('2d');
 const $ = s => stage.querySelector(s);
-const gate = $('.film-gate'), meter = $('.film-meter'), lab = $('.film-lab'), endEl = $('.film-end'), ccEl = $('.film-cc'), srEl = $('.film-sr');
-const bar = $('.film-bar'), pp = $('.film-pp'), seekEl = $('.film-seek'), timeEl = $('.film-time'), autoBtn = $('.film-auto'), ccBtn = $('.film-ccb');
+const gate = $('.film-gate'), meter = $('.film-meter'), endEl = $('.film-end'), ccEl = $('.film-cc'), srEl = $('.film-sr');
+const bar = $('.film-bar'), pp = $('.film-pp'), seekEl = $('.film-seek'), timeEl = $('.film-time'), ccBtn = $('.film-ccb');
+const taskEl = $('.film-task'), taskSay = $('.film-task p'), actBtn = $('.film-act'), goBtn = $('.film-go');
 const rateBtn = $('.film-rate'), rates = $('.film-rates');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = 900, H = 600; // design space; scaled to fit the stage
@@ -60,14 +61,25 @@ let dpr = 1, sc = 1, ox = 0, oy = 0, ptr = { x: W / 2, y: H / 2, in: false };
 function fit() {
   const r = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  sc = Math.min(r.width / W, (r.height - 70) / H); ox = (r.width - W * sc) / 2; oy = Math.max(0, (r.height - 70 - H * sc) / 2);
+  // room for the captions on top and the task and player at the bottom
+  const top = 64, bottom = 150; sc = Math.min(r.width / W, (r.height - top - bottom) / H);
+  ox = (r.width - W * sc) / 2; oy = top + Math.max(0, (r.height - top - bottom - H * sc) / 2);
 }
 addEventListener('resize', fit);
 cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc, in: true }; });
 cv.addEventListener('pointerleave', () => { ptr.in = false; });
+const toDesign = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc }; };
+// each frame, scenes register what can be clicked or dragged (design-space boxes); the last one drawn wins
+let HIT = [], held = null;
+const hit = (X, Y, w, h, o) => HIT.push({ X, Y, w, h, ...o });
+const under = p => HIT.findLast(b => Math.abs(p.x - b.X) <= b.w / 2 && Math.abs(p.y - b.Y) <= b.h / 2);
+cv.addEventListener('pointerdown', e => { const p = toDesign(e), b = under(p); if (!b) return; ac?.resume?.();
+  if (b.drag) { held = b; cv.setPointerCapture(e.pointerId); b.drag(p); } else b.click?.(p); });
+cv.addEventListener('pointermove', e => { const p = toDesign(e); if (held) held.drag(p); else cv.style.cursor = under(p) ? (under(p).drag ? 'grab' : 'pointer') : 'default'; });
+cv.addEventListener('pointerup', e => { if (held) { held.drop?.(toDesign(e)); held = null; } });
 
 // ---------- timeline from the narration ----------
-let nar, audio, S = [], T = 0, prevT = 0, started = false, auto = true, now = 0;
+let nar, audio, S = [], T = 0, prevT = 0, started = false, now = 0, maxT = 0, cur = 0; // cur: the scene you're in; the audio never runs past its end
 const cueT = (k) => nar.cues.find(c => c.do === k)?.t ?? 0;
 const said = (re, from = 0) => nar.words.find(w => w.s >= from && re.test(w.w.replace(/[^\w’'-]/g, '')))?.s ?? from;
 const crossed = t => started && !audio.paused && prevT < t && T >= t;
@@ -105,8 +117,21 @@ function gateScene(dt) {
   if (gone >= heap.length * .75 && !started) start();
 }
 
+// ---------- your turn: each scene waits for one hands-on move before "Next point" unlocks ----------
+const got = { tabs: 0, dial: false, beds: new Set(), flag: false, ship: false, ev: false };
+const TASK = {
+  hello: { say: 'Your turn: click three of my tabs to close them.', act: 'Close a tab', done: () => got.tabs >= 3, run: () => closeTab() },
+  sheet: { say: 'Your turn: drag the dial to my 6.3.', act: 'Set the dial to 6.3', done: () => got.dial, run: () => setDial(6.3) },
+  lab: { say: 'Your turn: drop the bowling ball on all three beds.', act: 'Drop on the next bed', done: () => got.beds.size >= 3, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0) },
+  flip: { say: 'Your turn: flag the signal that needs real customers.', act: 'Flag the synthetic panel', done: () => got.flag, run: () => flagChip(3) },
+  loop: { say: 'Your turn: ship v1.', act: 'Ship v1', done: () => got.ship, run: () => ship() },
+  talk: { say: 'Your turn: drag the evidence up to the claim.', act: 'Attach the evidence', done: () => got.ev, run: () => attach() },
+};
+
 // ---------- scene 1: hello ----------
-const R1 = rnd(7), fall = TABS.slice(0, 10).map((n, i) => ({ n, x: 120 + R1() * 660, r: (R1() - .5) * 1, d: i * .06 + R1() * .05, py: 420 + R1() * 70 - (i % 4) * 12, ox: 0, oy: 0 }));
+const R1 = rnd(7), fall = TABS.slice(0, 10).map((n, i) => ({ n, x: 120 + R1() * 660, r: (R1() - .5) * 1, d: i * .06 + R1() * .05, py: 400 + R1() * 70 - (i % 4) * 12, ox: 0, oy: 0, shut: 0 }));
+// closing a tab flicks it up and away
+function closeTab(b = fall.find(t => !t.shut)) { if (!b || b.shut) return; b.shut = now; got.tabs++; sfx('pop'); }
 function hello(s) {
   const hi = said(/^Hi$/i), jar = said(/Jarell/i), lit = said(/literally/i), ten = said(/^ten$/i, s.a + 3), buy = said(/buy/i, s.a + 3);
   const up = ease(seg(T, lit - .2, lit + .4)) * 90;
@@ -115,10 +140,10 @@ function hello(s) {
   if (crossed(lit + .3)) sfx('stamp', .6);
   pop('My family calls me', W / 2, 250, 30, lit, { out: buy, col: C.ink2, w: 600 });
   pop('“the researcher.”', W / 2, 315, 78, lit + .3, { slam: true, rot: -.05, col: C.ink, out: buy });
-  pop('Someone wants to buy something?', W / 2, 150, 34, buy, { w: 700 });
+  pop('Someone wants to buy something?', W / 2, 130, 34, buy, { w: 700 });
   const come = said(/come/i, buy); // the tabs start piling in on "they come to me" and land before the scene ends
   if (T > come - .2) {
-    pop('Ten tabs. Minimum.', W / 2, 205, 26, ten, { col: C.pop, w: 700 });
+    pop('Ten tabs. Minimum.', W / 2, 180, 26, ten, { col: C.pop, w: 700 });
     if (crossed(come)) sfx('whoosh', .8);
     fall.forEach((b, i) => {
       const f = seg(T, come + b.d, come + b.d + .5); if (f <= 0) return;
@@ -126,7 +151,10 @@ function hello(s) {
       // the pointer nudges the pile around
       if (ptr.in && !reduce) { const dx = b.x + b.ox - ptr.x, dy = y + b.oy - ptr.y, d = Math.hypot(dx, dy); if (d < 110) { b.ox += dx / d * 4; b.oy += dy / d * 4; } }
       b.ox *= .96; b.oy *= .96;
-      drawTab(b.n, i, b.x + b.ox, y + b.oy, b.r + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9);
+      const k = b.shut ? ease((now - b.shut) / .45) : 0; if (k >= 1) return;
+      const X = b.x + b.ox, Y = y + b.oy - k * 260;
+      drawTab(b.n, i, X, Y, b.r + k * 1.5 + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9, 1 - k);
+      if (f >= 1 && !b.shut) hit(X, Y, 140, 44, { click: () => closeTab(b) });
     });
   }
 }
@@ -137,7 +165,9 @@ const ROWS = [['Logan & Cove', '120 nights', '$1,099', '15 years', '5.5 or 7.5']
   ['Puffy Lux', '101 nights', '$2,149', 'Lifetime', ''], ['Silk and Snow Organic', '100 nights', '$1,400', '15 years', '6'],
   ['The Hush', '100 nights', '$1,450', '', '7'], ['DreamCloud Premier Rest', '365 nights', '$1,599', 'Lifetime', '6.5']];
 const COLS = [['Brand', 0], ['Trial', 190], ['Price', 300], ['Warranty', 380], ['Firmness', 480]];
-let dial = 0;
+let dial = 0, dialV = 0;
+// the dial is yours to set: land it on my 6.3 and it locks in
+function setDial(v) { dialV = cl(v, 0, 10); if (!got.dial && Math.abs(dialV - 6.3) < .25) { dialV = 6.3; got.dial = true; sfx('pop'); burst(680, 330); } }
 function sheet(s) {
   const t0 = cueT('sheet'), needs = cueT('needs'), side = needs > 0 ? ease(seg(T, needs - .1, needs + .7)) : 0;
   const tiltX = ptr.in && !reduce ? (ptr.x - W / 2) / W * .25 : 0, tiltY = ptr.in && !reduce ? (ptr.y - H / 2) / H * .12 : 0;
@@ -179,14 +209,16 @@ function sheet(s) {
       if (c > 0) { x.beginPath(); x.moveTo(-116, y); x.lineTo(-110, y + 6); x.lineTo(lerp(-110, -98, c), lerp(y + 6, y - 10, c)); x.stroke(); }
       txt(l, -88, y, 18, '#1c1a17', 600, 'left');
     });
-    // dial: swings to 6.3 when I say it; nudge it with the pointer and it springs back
-    const six = said(/six/i, needs), target = T > six ? 6.3 : 0;
-    let want = target; const lx = ptr.x - 680, ly = ptr.y - (300 + 80);
-    if (ptr.in && Math.hypot(lx, ly) < 90 && ly < 10) want = cl(10 * (Math.atan2(ly, lx) + Math.PI) / Math.PI, 0, 10);
-    dial += (want - dial) * (reduce ? 1 : .12);
+    // dial: when I say 6.3 a marker appears; you drag the needle onto it
+    const six = said(/six/i, needs), mark = T > six;
+    dial += (dialV - dial) * (reduce ? 1 : .25);
+    if (T > needs + .5) hit(680, 350, 220, 140, { drag: p => setDial(10 * (Math.atan2(cl(p.y - 380, -200, -1), p.x - 680) + Math.PI) / Math.PI) });
     x.translate(0, 80); x.lineWidth = 10; x.lineCap = 'round';
     x.strokeStyle = 'rgba(28,26,23,.15)'; x.beginPath(); x.arc(0, 0, 70, Math.PI, 0); x.stroke();
     x.strokeStyle = C.pop; x.beginPath(); x.arc(0, 0, 70, Math.PI, Math.PI + Math.PI * dial / 10); x.stroke();
+    if (mark) { const m = Math.PI + Math.PI * .63, q = back(seg(T, six, six + .4)); x.save(); x.globalAlpha = cl(q); x.lineWidth = 3; x.strokeStyle = '#1c1a17';
+      x.beginPath(); x.moveTo(Math.cos(m) * 80, Math.sin(m) * 80); x.lineTo(Math.cos(m) * 96, Math.sin(m) * 96); x.stroke();
+      txt('my 6.3', Math.cos(m) * 112, Math.sin(m) * 112 - 4, 13, '#1c1a17', 700); x.restore(); }
     const a = Math.PI + Math.PI * dial / 10; x.lineWidth = 3; x.strokeStyle = '#1c1a17'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); x.stroke();
     x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fillStyle = '#1c1a17'; x.fill();
     txt(dial.toFixed(1) + ' / 10', 0, 30, 24, '#1c1a17', 700); txt('feel', 0, 54, 13, '#1c1a17', 500);
@@ -197,7 +229,6 @@ function sheet(s) {
 
 // ---------- scene 3: the mattress lab. Three beds, three wine glasses, one bowling ball ----------
 const BEDS = ['A', 'B', 'C'].map((k, i) => ({ k, b: bed(FEELS[k]), cx: 170 + i * 280, cy: 360, price: ['$1,200', '$1,650', '$850'][i], tipT: 0 }));
-let userDropped = false;
 function proj(X, Y, Z, cx, cy) { const yaw = -.42, pitch = .5, ca = Math.cos(yaw), sa = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const x1 = X * ca - Z * sa, z1 = X * sa + Z * ca, y1 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, f = 800 / (800 + z2); return [cx + x1 * f, cy + y1 * f, f]; }
 const BW = 210, BD = 140, BH = 34, HS = .55;
@@ -249,7 +280,7 @@ function drawBall(B) {
 }
 function dropOn(i, gx = 6 + Math.random() * 3, gy = 3 + Math.random() * 6) {
   const B = BEDS[i]; ac?.resume?.();
-  resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy);
+  resetBed(B.b); B.tipT = 0; drop(B.b, gx, gy); got.beds.add(i);
 }
 function labScene(s, dt) {
   const rise = i => back(seg(T, s.a + .2 + i * .15, s.a + .8 + i * .15)), budget = cueT('pri:budget'), feel = cueT('pri:feel'), trial = cueT('pri:trial');
@@ -273,30 +304,21 @@ function labScene(s, dt) {
     if (i === crown) { const y = B.cy - 140 + (reduce ? 0 : Math.sin(now * 3) * 3); txt('♛', B.cx - 70, y, 30, C.pop, 700); txt(crown === 2 ? 'Budget wins' : 'Comfort wins', B.cx + 6, y + 2, 16, C.pop, 700); }
     if (ball && ball.hit) txt(g.down ? 'Spilled!' : 'Still standing', gx0, gy0 - 82, 14, g.down ? C.pop : C.ink, 700);
     x.restore();
+    // click anywhere on a bed: the ball lands on the nearest spot
+    if (q >= 1) hit(B.cx, B.cy, 250, 130, { click: p => { let best = null;
+      for (let gy = 1; gy < GY - 1; gy++) for (let gx = 1; gx < GX - 1; gx++) { const [qx, qy] = bedPoint(B, gx, gy), d = Math.hypot(qx - p.x, qy - p.y); if (!best || d < best.d) best = { gx, gy, d }; }
+      dropOn(i, best.gx, best.gy); } });
   });
   if (T > budget && T < feel) pop('…but fewer trial nights and a shorter warranty', BEDS[2].cx, 150, 14, said(/give/i, budget), { w: 600, col: C.ink2 });
   // same data, different decision
   const same = said(/Same/i, trial), pri = said(/priorities/i, trial), dec = said(/decision/i, trial);
   pop('Same data.', W / 2, 60, 30, same - .1); pop('Different priorities.', W / 2, 98, 30, pri - .2, { col: C.ink2 }); pop('Different decision.', W / 2, 136, 30, dec - .2, { col: C.pop });
-  // nobody played yet? show what happens
-  if (crossed(dec + .2) && !userDropped) { dropOn(2, 5, 6); setTimeout(() => !userDropped && dropOn(1, 5, 6), 900); }
-  const hintA = seg(T, s.a + 1.2, s.a + 1.6) * (T < same - .3 ? 1 : 0);
-  if (hintA > 0 && !userDropped) { x.save(); x.globalAlpha = hintA * (.7 + .3 * Math.sin(now * 4)); txt('Click a bed to drop a bowling ball. Will the wine survive?', W / 2, 190, 16, C.ink, 600); x.restore(); }
+  if (got.beds.size >= 3) pop('Foam keeps the wine up. Springs spill it.', W / 2, 520, 18, T, { w: 700 });
 }
-cv.addEventListener('click', e => {
-  if (!started || S[sceneAt(T)]?.id !== 'lab') return;
-  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left - ox) / sc, py = (e.clientY - r.top - oy) / sc;
-  let best = null;
-  BEDS.forEach((B, i) => { for (let gy = 1; gy < GY - 1; gy++) for (let gx = 1; gx < GX - 1; gx++) { const [qx, qy] = bedPoint(B, gx, gy), d = Math.hypot(qx - px, qy - py); if (d < 26 && (!best || d < best.d)) best = { i, gx, gy, d }; } });
-  if (best) { userDropped = true; dropOn(best.i, best.gx, best.gy); }
-});
-lab.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.drop) { userDropped = true; dropOn(+b.dataset.drop); } else BEDS.forEach(B => resetBed(B.b));
-});
-
 // ---------- scene 4: flip it around ----------
-let flipMine = null;
+let flipMine = null, flagT = 0;
+const nope = [0, 0, 0, 0];
+function flagChip(i) { if (i === 3) { if (!got.flag) { got.flag = true; flagT = now; sfx('stamp'); } } else { nope[i] = now; sfx('boing', .6); } }
 const EV = [['Reviews', '1,240 written', .82], ['Returns', '3% of orders', .7], ['Survey', '300 shoppers', .62], ['Synthetic panel', 'AI personas', .3]];
 function flip(s) {
   const view = cueT('view:brand'), open = cueT('open'), lim = cueT('hi:ms-limit-t'), mark = cueT('mark');
@@ -309,26 +331,30 @@ function flip(s) {
   if (sx >= 0) { txt('CONSUMER', 0, -76, 13, C.ink2, 700); txt('Which product', 0, -14, 36, C.ink); txt('should I buy?', 0, 30, 36, C.ink); }
   else { txt('BRAND', 0, -76, 13, C.pop, 700); txt('Which product', 0, -14, 36, C.bg); txt('should we make?', 0, 30, 36, C.pop); }
   x.restore();
+  hit(cx, 290, 400, 240, { click: () => { flipMine = (flipMine ?? (T > view + .35 ? 1 : 0)) > .5 ? 0 : 1; sfx('whoosh'); } });
   pop('Click the card to flip it', cx, 440, 13, view + 1.2, { w: 500, col: C.ink2, out: open });
   // the evidence, each with how confident we should be
   if (open > 0 && T > open) EV.forEach(([n, d, c], i) => {
     const q = back(seg(T, open + .3 + i * .25, open + .8 + i * .25)); if (q <= 0) return;
-    const y = 150 + i * 82, syn = i === 3, glow = syn && T > lim;
-    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160, y);
+    const y = 150 + i * 82, syn = i === 3, glow = syn && T > lim && !got.flag && (reduce || Math.sin(now * 5) > -.3);
+    const shake = nope[i] && now - nope[i] < .4 && !reduce ? Math.sin((now - nope[i]) * 60) * 6 : 0;
+    if (q >= 1) hit(640, y, 260, 64, { click: () => flagChip(i) });
+    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160 + shake, y);
     rr(-130, -32, 260, 64, 14); x.fillStyle = C.surf; x.fill(); x.lineWidth = glow ? 3 : 1.5; x.strokeStyle = glow ? C.pop : C.line; if (syn) x.setLineDash([6, 5]); x.stroke(); x.setLineDash([]);
     txt(n, -114, -10, 16, C.ink, 700, 'left'); txt(d, -114, 12, 12, C.ink2, 500, 'left');
     rr(40, -4, 76, 8, 4); x.fillStyle = C.line; x.fill(); rr(40, -4, 76 * c * ease(seg(T, open + .6 + i * .25, open + 1.4 + i * .25)), 8, 4); x.fillStyle = syn ? C.pop : C.ink; x.fill();
-    txt('confidence', 78, -16, 10, C.ink2, 500); x.restore();
+    txt('confidence', 78, -16, 10, C.ink2, 500);
+    if (nope[i] && now - nope[i] < 1.6) txt('Real shoppers behind this one', 0, 44, 12, C.ink2, 600);
+    x.restore();
   });
   if (open > 0) pop('Illustrative numbers', 640, 512, 11, open + 1, { w: 500, col: C.ink2 });
   if (lim > 0 && T > lim) { pop('A great starting point.', 270, 470, 22, lim, { w: 700 }); pop('Not customer demand.', 270, 504, 22, said(/demand/i, lim) - .2, { col: C.pop }); }
-  if (mark > 0 && T > mark) {
-    const q = seg(T, mark, mark + .35); if (crossed(mark + .25)) sfx('stamp');
+  if (got.flag) {
+    const q = reduce ? 1 : seg(now, flagT, flagT + .35);
     x.save(); x.translate(640, 462); x.rotate(-.06); x.scale(lerp(2.4, 1, ease(q)), lerp(2.4, 1, ease(q))); x.globalAlpha = cl(q * 2);
     x.strokeStyle = C.pop; x.lineWidth = 3; rr(-150, -24, 300, 48, 8); x.stroke(); txt('VALIDATE WITH REAL CUSTOMERS', 0, 1, 15, C.pop, 800); x.restore();
   }
 }
-cv.addEventListener('click', e => { if (S[sceneAt(T)]?.id === 'flip') { const cur = flipMine ?? (T > cueT('view:brand') + .35 ? 1 : 0); flipMine = cur > .5 ? 0 : 1; sfx('whoosh'); } });
 
 // ---------- scene 5: the loop I use at work (Copperleaf) ----------
 const R5 = rnd(5), STUCK = new Set([2, 7, 11, 15, 19, 21]);
@@ -355,7 +381,7 @@ function loop(s) {
     pop('interviews + test sessions', X[0], Y + 96, 14, st(1) + .3, { w: 600, col: C.ink2 });
   }
   if (T > st(2)) { pop('where people got stuck', X[1], Y + 96, 14, st(2), { w: 600, col: C.pop });
-    pop('6 stuck points', X[1], Y, 22, st(2) + .2); }
+    pop('Friction', X[1], Y, 26, st(2) + .2); }
   // 3. 23 rough sketches, narrowed to 3
   if (T > st(3)) {
     const narrow = ease(seg(T, three - .2, three + .6));
@@ -372,18 +398,22 @@ function loop(s) {
   }
   // 4. ship the smallest helpful thing
   if (T > st(4)) {
-    const q = back(seg(T, st(4), st(4) + .5)); if (crossed(st(4) + .2)) { sfx('pop'); burst(X[3], Y); }
-    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q), cl(q)); rr(-34, -30, 68, 60, 10); x.fillStyle = C.pop; x.fill(); txt('v1', 0, 0, 22, '#fff', 800); x.restore();
-    pop('shipped the smallest helpful thing', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
+    const q = back(seg(T, st(4), st(4) + .5)), beat = got.ship || reduce ? 1 : 1 + Math.max(0, Math.sin(now * 5)) * .06;
+    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q) * beat, cl(q) * beat); rr(-40, -34, 80, 68, 12); x.fillStyle = C.pop; x.fill(); txt(got.ship ? 'Live' : 'v1', 0, 0, 22, '#fff', 800); x.restore();
+    if (q >= 1) hit(X[3], Y, 90, 80, { click: () => ship() });
+    pop('the smallest helpful thing, first', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
   }
   drawConfetti();
 }
 function burst(X, Y) { if (reduce) return; for (let i = 0; i < 60; i++) confetti.push({ x: X, y: Y, vx: (Math.random() - .5) * 420, vy: -200 - Math.random() * 300, r: Math.random() * 6, c: i % 3, life: 1.6 }); }
 function drawConfetti() { confetti = confetti.filter(p => (p.life -= 1 / 60) > 0); confetti.forEach(p => { p.vy += 600 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.r += .2;
   x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = cl(p.life); x.fillStyle = [C.pop, C.ink, '#fde68a'][p.c]; x.fillRect(-4, -2, 8, 4); x.restore(); }); }
-cv.addEventListener('click', () => { if (S[sceneAt(T)]?.id === 'loop' && T > cueT('step:4')) { burst(ptr.x, ptr.y); sfx('pop'); } });
+function ship() { got.ship = true; burst(790, 320); sfx('pop'); }
 
 // ---------- scene 6: how I share it ----------
+const EV0 = { x: 450, y: 368 }, EVT = { x: 450, y: 282 };
+let evPos = { ...EV0 };
+function attach() { got.ev = true; evPos = { ...EVT }; sfx('pop'); }
 function talk(s) {
   const k = n => cueT('talk:' + n);
   pop('How I share it matters just as much.', W / 2, 70, 30, s.a + .1);
@@ -393,21 +423,31 @@ function talk(s) {
     if (crossed(t0)) sfx('pop');
     const lift = ptr.in && !reduce && Math.abs(ptr.x - cx) < 120 && Math.abs(ptr.y - 300) < 140 ? -8 : 0;
     x.save(); x.translate(cx, 300 + (1 - cl(q)) * 80 + lift); x.globalAlpha = cl(q);
-    x.shadowColor = 'rgba(0,0,0,.14)'; x.shadowBlur = 24; x.shadowOffsetY = 10; rr(-120, -130, 240, 230, 18); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent';
+    x.shadowColor = 'rgba(0,0,0,.14)'; x.shadowBlur = 24; x.shadowOffsetY = 10; rr(-120, -130, 240, 250, 18); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent';
     x.strokeStyle = C.ink; x.lineWidth = 2; x.lineCap = 'round';
     const d = ease(seg(T, t0 + .2, t0 + 1.6));
     if (i === 0) { // a wobbly sketch drawing itself
       x.beginPath(); for (let u = 0; u <= d; u += .01) { const a = u * Math.PI * 2, px = Math.cos(a) * 70 + Math.sin(u * 40) * 2, py = Math.sin(a) * 45 - 30 + Math.cos(u * 33) * 2; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
       if (d > .6) { x.beginPath(); x.moveTo(-40, -40); x.lineTo(lerp(-40, 30, (d - .6) / .4), -40); x.moveTo(-40, -20); x.lineTo(lerp(-40, 10, (d - .6) / .4), -20); x.stroke(); }
     } else if (i === 1) { // claim bubble, and the evidence snapping on next to it
-      rr(-90, -95, 180, 50, 12); x.stroke(); txt('People skip step 3', 0, -70, 14, C.ink, 700);
-      const e = back(seg(T, t0 + .5, t0 + 1)); x.save(); x.translate(lerp(160, 0, cl(e)), 0); rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); txt('6 of 23 sessions', 0, 0, 13, '#fff', 700); x.restore();
-      if (e > .9) { x.setLineDash([3, 4]); x.beginPath(); x.moveTo(0, -45); x.lineTo(0, -18); x.stroke(); x.setLineDash([]); }
+      rr(-90, -95, 180, 50, 12); x.stroke(); txt('People get stuck here', 0, -70, 14, C.ink, 700);
+      if (got.ev) { x.setLineDash([3, 4]); x.beginPath(); x.moveTo(0, -45); x.lineTo(0, -36); x.stroke(); x.setLineDash([]); }
+      else { x.setLineDash([4, 4]); x.strokeStyle = C.line; rr(-70, -36, 140, 36, 18); x.stroke(); x.setLineDash([]); } // the empty spot it belongs in
     } else { // question marks, bouncing
       for (let m = 0; m < 3; m++) txt('?', -50 + m * 50, -30 - Math.abs(Math.sin((reduce ? 0 : now) * 3 + m)) * 18 * d, 54, m === 1 ? C.pop : C.ink, 800);
     }
-    txt(label, 0, 66, 15, C.ink, 700); x.restore();
+    txt(label, 0, 82, 15, C.ink, 700); x.restore();
   });
+  // the evidence chip: drag it up under the claim
+  const t2 = k(2);
+  if (t2 && T > t2 + .3) {
+    const q = back(seg(T, t2 + .3, t2 + .8)), wig = got.ev || held || reduce ? 0 : Math.sin(now * 6) * .04;
+    x.save(); x.globalAlpha = cl(q); x.translate(evPos.x, evPos.y); x.rotate(wig); x.scale(cl(q), cl(q));
+    x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = held ? 18 : 6; x.shadowOffsetY = 4; rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); x.shadowColor = 'transparent';
+    txt(got.ev ? 'Evidence ✓' : 'Evidence', 0, 0, 14, '#fff', 700); x.restore();
+    if (!got.ev && q >= 1) hit(evPos.x, evPos.y, 150, 44, { drag: p => { evPos = { x: p.x, y: p.y }; },
+      drop: () => { if (Math.hypot(evPos.x - EVT.x, evPos.y - EVT.y) < 60) attach(); else evPos = { ...EV0 }; } });
+  }
 }
 
 // ---------- scene 7: why MakerSights ----------
@@ -428,15 +468,15 @@ function close(s) {
     rr(D[0] - 80, D[1] - 22, 160, 44, 22); x.fillStyle = C.ink; x.fill(); txt('Decision', D[0], D[1], 16, C.bg, 700);
     pop('…without losing where it came from', W / 2, 500, 16, src, { w: 600, col: C.ink2 }); x.restore();
   }
-  if (cards) { pop('Have a look around.', W / 2, 200, 40, cards, { out: thx }); }
-  if (thx) { pop('Thanks for getting to know me.', W / 2, 230, 44, thx - .1); if (crossed(thx)) { burst(W / 2, 230); sfx('pop'); } }
+  if (cards) pop('Where I’d start, MakerSights team:', W / 2, 40, 30, cards, { out: thx });
+  if (thx) { pop('Thanks for getting to know me.', W / 2, 40, 34, thx - .1); if (crossed(thx)) { burst(W / 2, 60); sfx('pop'); } }
   drawConfetti();
 }
 $('.film-ask').addEventListener('click', () => document.dispatchEvent(new CustomEvent('guide:ask', { detail: {} })));
 
 // ---------- the loop ----------
 const DRAW = { hello, sheet, lab: labScene, flip, loop, talk, close };
-let last = performance.now(), shown = -1, shake = 0;
+let last = performance.now(), shown = -1, taskKey = '';
 function frame(nowMs) {
   const dt = Math.min(.05, (nowMs - last) / 1000); last = nowMs; now = nowMs / 1000;
   if (started) { prevT = T; T = audio.currentTime; }
@@ -445,7 +485,7 @@ function frame(nowMs) {
   // faint dot grid that drifts with the pointer
   x.fillStyle = C.line; const px = ptr.in && !reduce ? (ptr.x - W / 2) * .01 : 0;
   for (let gx = 0; gx < cv.width / dpr; gx += 28) for (let gy = 0; gy < cv.height / dpr; gy += 28) x.fillRect(gx + px, gy, 1.5, 1.5);
-  x.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+  x.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy); HIT = [];
   if (!started) gateScene(dt);
   else {
     const i = sceneAt(T), s = S[i];
@@ -453,14 +493,24 @@ function frame(nowMs) {
     // a short cross-fade at the start of each scene
     x.globalAlpha = reduce ? 1 : cl((T - s.a) / .35 + .2);
     DRAW[s.id](s, dt); x.globalAlpha = 1;
-    lab.hidden = s.id !== 'lab'; endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
-    // with autoplay off, stop right where I finish the scene
-    if (!auto && !audio.paused && i < S.length - 1 && T >= s.b - .06) { audio.pause(); audio.currentTime = s.b - .06; }
-    if (audio.paused && i < S.length - 1 && T >= s.b - .1) { x.save(); x.globalAlpha = .6 + .4 * Math.sin(now * 4); txt('Scroll or press → for the next part', W / 2, H - 30, 15, C.ink2, 600); x.restore(); }
-    cc();
+    endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
+    // stop right after my last sentence in the scene: your turn
+    if (!audio.paused && cur < S.length - 1 && T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; }
+    maxT = Math.max(maxT, T); turn(s, i); cc();
     seekEl.value = String(T); timeEl.textContent = `${mmss(T)} / ${mmss(audio.duration || 0)}`;
   }
   requestAnimationFrame(frame);
+}
+// the "your turn" bar: the task while it's open, then "Next point" once you've done it and I've finished talking
+const atEnd = (s, i) => i < S.length - 1 && audio.paused && T >= s.end - .05;
+function turn(s, i) {
+  const tk = TASK[s.id], done = !tk || tk.done(), end = atEnd(s, i), show = !!tk && (end || T > s.end - 3 || done);
+  const key = [s.id, show, done, end].join();
+  if (key === taskKey) return; taskKey = key;
+  taskEl.hidden = !show; if (!show) { goBtn.hidden = true; return; }
+  taskSay.textContent = done ? (end ? 'Nice. On to the next point.' : 'Nice one.') : tk.say;
+  actBtn.hidden = done; actBtn.textContent = tk.act; goBtn.hidden = !(done && end);
+  if (done && end && stage.contains(document.activeElement)) goBtn.focus();
 }
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function cc() {
@@ -481,33 +531,26 @@ function start() {
 }
 function go(i) {
   if (!started) return start();
-  i = cl(i, 0, S.length - 1); BEDS.forEach(B => resetBed(B.b)); userDropped = false; flipMine = null; confetti = [];
-  audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; audio.play();
+  i = cl(i, 0, S.length - 1); BEDS.forEach(B => resetBed(B.b)); flipMine = null; confetti = [];
+  cur = i; audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; audio.play();
 }
 const setPlaying = on => { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); };
 $('.film-skip').addEventListener('click', () => { ac ??= new AudioContext(); gust = 1.4; setTimeout(start, 900); });
 $('.film-prev').addEventListener('click', () => go(sceneAt(T) - (T - S[sceneAt(T)].a > 2 ? 0 : 1)));
-$('.film-next').addEventListener('click', () => go(sceneAt(T) + 1));
-pp.addEventListener('click', () => { if (audio.paused) { const i = sceneAt(T); if (!auto && i < S.length - 1 && T >= S[i].b - .1) go(i + 1); else audio.play(); } else audio.pause(); });
-autoBtn.addEventListener('click', () => { auto = !auto; autoBtn.setAttribute('aria-pressed', String(auto)); });
+const unlocked = () => { const s = S[sceneAt(T)]; return !TASK[s.id] || TASK[s.id].done(); };
+// play never skips your turn: at the end of a scene it moves on only once the task is done
+pp.addEventListener('click', () => { if (!audio.paused) return audio.pause(); const i = sceneAt(T);
+  if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else audio.play(); });
+goBtn.addEventListener('click', () => go(sceneAt(T) + 1));
+actBtn.addEventListener('click', () => { ac?.resume?.(); TASK[S[sceneAt(T)].id]?.run(); });
 ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });
-seekEl.addEventListener('input', () => { audio.currentTime = +seekEl.value; T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
-// scroll, swipe and keys move one scene at a time
-let wheelAcc = 0, lock = 0;
-stage.addEventListener('wheel', e => {
-  if (!started) return;
-  const i = sceneAt(T), dir = Math.sign(e.deltaY);
-  if ((dir > 0 && i === S.length - 1) || (dir < 0 && i === 0)) return; // let the page scroll past the film
-  e.preventDefault(); if (performance.now() < lock) return;
-  wheelAcc += e.deltaY; if (Math.abs(wheelAcc) > 60) { go(i + Math.sign(wheelAcc)); wheelAcc = 0; lock = performance.now() + 900; }
-}, { passive: false });
-let ty0 = null;
-stage.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
-stage.addEventListener('touchend', e => { if (ty0 === null || !started) return; const d = ty0 - e.changedTouches[0].clientY; if (Math.abs(d) > 60) go(sceneAt(T) + Math.sign(d)); ty0 = null; });
+// the seek bar goes back, never past where you've been
+seekEl.addEventListener('input', () => { if (+seekEl.value > maxT) seekEl.value = String(maxT); audio.currentTime = +seekEl.value; cur = sceneAt(+seekEl.value); T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
+// keys: arrows move between scenes (forward only once your turn is done), space plays and pauses
 document.addEventListener('keydown', e => {
   if (!started || e.target.closest?.('input, textarea, [contenteditable], dialog')) return;
   if (e.key === 'Escape' && !rates.hidden) { drawer(false); rateBtn.focus(); return; }
-  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(sceneAt(T) + 1); }
+  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); if (unlocked() && atEnd(S[sceneAt(T)], sceneAt(T))) go(sceneAt(T) + 1); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(sceneAt(T) - 1); }
   else if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); pp.click(); }
 });
@@ -529,12 +572,15 @@ $('.film-mic').addEventListener('click', async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
     const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
-    const buf = new Float32Array(an.fftSize); let floor = .01, t0 = performance.now();
+    const buf = new Float32Array(an.fftSize); let floor = 0, n = 0, blown = 0, t0 = performance.now(), tp = t0;
     mic = { stream, raf: 0 }; meter.hidden = false; $('.film-gate-t').innerHTML = 'Now blow, or say <b>hi!</b>';
     const listen = () => {
       an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const rms = Math.sqrt(sum / buf.length);
-      if (performance.now() - t0 < 500) floor = Math.max(floor, rms); // a moment to hear the room
-      wind = cl((rms - floor * 1.6) * 14); meter.firstElementChild.style.width = `${wind * 100}%`;
+      const t = performance.now(), dt = (t - tp) / 1000; tp = t;
+      if (t - t0 < 400) { floor = (floor * n + rms) / ++n; return (mic.raf = requestAnimationFrame(listen)); } // a moment to hear the room
+      const lvl = cl((rms - floor * 1.2 - .003) * 60); wind = Math.max(lvl, wind * .9);
+      if (lvl > .12) blown += dt; if (blown > 1) gust = 1.4; // a second of blowing or talking clears the lot
+      meter.firstElementChild.style.width = `${Math.max(wind, cl(blown)) * 100}%`;
       mic.raf = requestAnimationFrame(listen);
     };
     listen();
@@ -548,11 +594,14 @@ fit(); colors(); requestAnimationFrame(frame);
 fetch('/makersights/narration.json').then(r => r.json()).then(n => {
   nar = n; audio = new Audio('/makersights/narration.mp3'); audio.preload = 'auto';
   const sc0 = nar.cues.filter(c => c.do.startsWith('scroll:'));
-  S = sc0.map((c, i) => ({ id: SCENES[c.do.slice(7)], a: i ? c.t : 0, b: sc0[i + 1]?.t ?? 1e9 }));
+  // each scene ends a breath after its last word (never into the next scene's first word); the next one starts right after
+  S = sc0.map((c, i) => ({ id: SCENES[c.do.slice(7)], a: i ? c.t : 0, b: 1e9, end: 1e9 }));
+  S.forEach((sc, i) => { if (!i) return; const f = nar.words.findIndex(w => w.s >= sc.a), prev = S[i - 1];
+    prev.end = Math.min(nar.words[f - 1].e + .25, nar.words[f].s - .02); sc.a = Math.max(sc.a, prev.end + .01); prev.b = sc.a; });
   document.querySelector('.film-transcript p').textContent = nar.words.map(w => w.w).join(' ');
   audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
   audio.addEventListener('play', () => setPlaying(true));
   audio.addEventListener('pause', () => setPlaying(false));
   audio.addEventListener('ended', () => { delete document.documentElement.dataset.tour; });
   if (waiting) start();
-}).catch(() => { $('.film-gate-t').textContent = 'The film didn’t load. The written version is below.'; });
+}).catch(() => { $('.film-gate-t').textContent = 'The film didn’t load. Try the written version instead.'; });
