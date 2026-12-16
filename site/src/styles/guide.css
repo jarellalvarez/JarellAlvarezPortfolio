@@ -47,3 +47,9 @@ html.lb-open .buddy.guide{display:none}
 
 /* phones: above the floating dock, at the right edge (the full-width bar after the first scroll has its own Ask button) */
 @media (max-width:720px){.buddy.guide{right:.75rem!important;bottom:calc(5.4rem + env(safe-area-inset-bottom))}}
+/* dark mode: a warm cream face with dark lines, a thin black outline and an orange smile (all 4.4:1 or more) */
+html[data-theme=dark] .guide .bbtn svg,html[data-theme=dark] .ask-mini{stroke:#2a1d14;color:#2a1d14}
+html[data-theme=dark] .guide .note,html[data-theme=dark] .ask-mini .pad{fill:#fbe3cf;stroke:#111;stroke-width:1.4px}
+html[data-theme=dark] .guide .eyes ellipse,html[data-theme=dark] .ask-mini .eyes ellipse{fill:#fff}
+html[data-theme=dark] .guide .pupil,html[data-theme=dark] .ask-mini .pupil{fill:#111}
+html[data-theme=dark] .guide .mouth,html[data-theme=dark] .guide .tongue{stroke:#b3471f}
