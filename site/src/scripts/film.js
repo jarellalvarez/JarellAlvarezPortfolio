@@ -79,6 +79,13 @@ const toDesign = e => { const r = cv.getBoundingClientRect(); return { x: (e.cli
 // each frame, scenes register what can be clicked or dragged (design-space boxes); the last one drawn wins
 let HIT = [], held = null;
 const hit = (X, Y, w, h, o) => HIT.push({ X, Y, w, h, ...o });
+// hover play: how far the pointer is into a target, eased in and out, so the thing itself can wiggle and say "this one"
+const HOV = {};
+function hov(key, X, Y, w, h) {
+  const on = ptr.in && !held && Math.abs(ptr.x - X) <= w / 2 && Math.abs(ptr.y - Y) <= h / 2, v = HOV[key] ?? 0;
+  return reduce ? 0 : (HOV[key] = v + ((on ? 1 : 0) - v) * .2);
+}
+const wob = (v, i = 0, k = .06) => Math.sin(now * 12 + i) * k * v; // a small back-and-forth tilt while hovered
 const under = p => HIT.findLast(b => Math.abs(p.x - b.X) <= b.w / 2 && Math.abs(p.y - b.Y) <= b.h / 2);
 cv.addEventListener('pointerdown', e => { const p = toDesign(e), b = under(p); if (!b) return; ac?.resume?.();
   if (b.drag) { held = b; cv.setPointerCapture(e.pointerId); b.drag(p); } else b.click?.(p); });
@@ -178,11 +185,12 @@ function hello(s) {
       if (ptr.in && !reduce && (f < 1 || now - b.land < 1)) { const dx = b.x + b.ox - ptr.x, dy = y + b.oy - ptr.y, d = Math.hypot(dx, dy); if (d < 110) { b.ox += dx / d * 4; b.oy += dy / d * 4; } }
       b.ox *= .96; b.oy *= .96;
       const k = b.shut ? ease((now - b.shut) / .45) : 0; if (k >= 1) return;
-      const X = b.x + b.ox, Y = y + b.oy - k * 260;
-      drawTab(b.n, i, X, Y, b.r + k * 1.5 + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9, 1 - k, f >= 1 && !b.shut);
+      const v = f >= 1 && !b.shut ? hov('tab' + i, b.x + b.ox, y + b.oy, 140, 44) : 0;
+      const X = b.x + b.ox, Y = y + b.oy - k * 260 - v * 5;
+      drawTab(b.n, i, X, Y, b.r + k * 1.5 + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01) + wob(v, i, .04), .9 * (1 + v * .06), 1 - k, f >= 1 && !b.shut);
       if (f >= 1 && !b.shut) { live = true; hit(X, Y, 140, 44, { click: () => closeTab(b) });
         // where the X button really is on the tilted tab (drawn at 60, -17.5, scaled .9)
-        const rt = b.r + Math.sin(now * 1.5 + i) * (reduce ? 0 : .01), c = Math.cos(rt) * .9, sn = Math.sin(rt) * .9;
+        const rt = b.r + Math.sin(now * 1.5 + i) * (reduce ? 0 : .01) + wob(v, i, .04), c = Math.cos(rt) * .9 * (1 + v * .06), sn = Math.sin(rt) * .9 * (1 + v * .06);
         b.bx = X + 60 * c + 17.5 * sn; b.by = Y + 60 * sn - 17.5 * c; } else b.bx = 0;
     });
     // every X gets its own 44px target on top of all the tabs, so clicking an X always closes that tab
@@ -250,7 +258,8 @@ function sheet(s) {
     if (mark) { const m = Math.PI + Math.PI * .63, q = back(seg(T, six, six + .4)); x.save(); x.globalAlpha = cl(q); x.lineWidth = 3; x.strokeStyle = '#1c1a17';
       x.beginPath(); x.moveTo(Math.cos(m) * 80, Math.sin(m) * 80); x.lineTo(Math.cos(m) * 96, Math.sin(m) * 96); x.stroke();
       txt('my 6.3', Math.cos(m) * 112, Math.sin(m) * 112 - 4, 13, '#1c1a17', 700); x.restore(); }
-    const a = Math.PI + Math.PI * dial / 10; x.lineWidth = 3; x.strokeStyle = '#1c1a17'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); x.stroke();
+    const dv = T > needs + .5 ? hov('dial', 680, 350, 220, 140) : 0;
+    const a = Math.PI + Math.PI * (dial + Math.sin(now * 9) * .35 * dv) / 10; x.lineWidth = 3; x.strokeStyle = '#1c1a17'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); x.stroke();
     x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fillStyle = '#1c1a17'; x.fill();
     txt(dial.toFixed(1) + ' / 10', 0, 30, 24, '#1c1a17', 700); txt('feel', 0, 54, 13, '#1c1a17', 500);
     x.restore();
@@ -344,7 +353,8 @@ function labScene(s, dt) {
       if (e === 'thud') { sfx('thud', .9); if (B.k === 'C') sfx('boing'); }
       if (e === 'tip') { B.tipT = now; sfx('clink'); setTimeout(() => sfx('spill'), 250); }
     }
-    x.save(); x.translate(0, (1 - cl(q)) * 120); x.globalAlpha = cl(q);
+    const bv = q >= 1 ? hov('bed' + i, B.cx, B.cy, 250, 130) : 0;
+    x.save(); x.translate(0, (1 - cl(q)) * 120 - Math.abs(Math.sin(now * 8)) * 6 * bv); x.globalAlpha = cl(q);
     drawBed(B, 1);
     const g = B.b.glass, [gx0, gy0] = bedPoint(B, g.x, g.y);
     const ball = B.b.ball, before = ball && bedPoint(B, ball.x, ball.y)[1] < gy0;
@@ -374,7 +384,8 @@ function labScene(s, dt) {
     if (a) { x.save(); x.strokeStyle = C.ink2; x.lineWidth = 1.5; x.setLineDash([4, 5]); x.beginPath(); x.moveTo(BALL.x, BALL.y + 22); x.lineTo(a.sx, a.sy); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(a.sx, a.sy, 16, 5, 0, 0, 7); x.fill();
       txt(`${Math.round(a.z / 2)} cm`, BALL.x + 34, BALL.y, 14, C.ink, 700, 'left'); x.restore(); }
-    x.save(); x.globalAlpha = cl(rb); ballAt(BALL.x, BALL.y + bob, 22 * cl(rb)); x.restore();
+    const lv = rb >= 1 ? hov('ball', BALL.x, BALL.y, 64, 64) : 0;
+    x.save(); x.globalAlpha = cl(rb); ballAt(BALL.x, BALL.y + bob, 22 * cl(rb) * (1 + lv * (.1 + Math.sin(now * 10) * .04))); x.restore();
     if (rb >= 1) live = true;
     if (rb >= 1) hit(BALL.x, BALL.y, 64, 64, { drag: p => Object.assign(BALL, { x: p.x, y: p.y, home: false }), drop: letGo });
   }
@@ -390,7 +401,8 @@ function flip(s) {
   pop('Now flip it around.', W / 2, 64, 32, s.a + .1);
   let p = io(seg(T, view, view + .7)); if (flipMine !== null) p = flipMine; if (crossed(view)) sfx('whoosh');
   const cx = open > 0 && T > open ? lerp(450, 270, ease(seg(T, open, open + .6))) : 450, sx = Math.cos(p * Math.PI);
-  x.save(); x.translate(cx, 290); x.scale(Math.abs(sx) * (1 + Math.sin(p * Math.PI) * .08), 1);
+  const fv = hov('card', cx, 290, 400, 240);
+  x.save(); x.translate(cx, 290); x.rotate(wob(fv, 0, .025)); x.scale(Math.abs(sx) * (1 + Math.sin(p * Math.PI) * .08), 1);
   x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 30; x.shadowOffsetY = 14;
   rr(-200, -120, 400, 240, 20); x.fillStyle = sx >= 0 ? C.surf : C.ink; x.fill(); x.shadowColor = 'transparent';
   if (sx >= 0) { txt('CONSUMER', 0, -76, 13, C.ink2, 700); txt('Which product', 0, -14, 36, C.ink); txt('should I buy?', 0, 30, 36, C.ink); }
@@ -403,7 +415,8 @@ function flip(s) {
     const q = back(seg(T, open + .3 + i * .25, open + .8 + i * .25)); if (q <= 0) return;
     const y = 150 + i * 82, on = pick === i;
     if (q >= 1) { live = true; hit(640, y, 260, 64, { click: () => flagChip(i) }); }
-    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160, y);
+    const cv2 = q >= 1 ? hov('chip' + i, 640, y, 260, 64) : 0;
+    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160 - cv2 * 10, y); x.rotate(wob(cv2, i, .03));
     rr(-130, -32, 260, 64, 14); x.fillStyle = C.surf; x.fill(); x.lineWidth = on ? 3 : 1.5; x.strokeStyle = on ? C.pop : C.line; x.stroke();
     txt(n, -114, on ? -14 : -10, 16, C.ink, 700, 'left'); txt(on ? from : d, -114, on ? 10 : 12, 12, on ? C.pop : C.ink2, on ? 600 : 500, 'left');
     x.restore();
@@ -445,7 +458,8 @@ function loop(s) {
       const q = back(seg(T, st(2) + i * .03, st(2) + .4 + i * .03)); if (q <= 0) return;
       const away = k.keep ? 0 : narrow, kept = KEEP.indexOf(i);
       let px = X[1] + Math.cos(k.a) * k.d * cl(q), py = Y + Math.sin(k.a) * k.d * .7 * cl(q), r = k.r;
-      if (k.keep) { px = lerp(px, X[2] - 46 + kept * 46, narrow); py = lerp(py, Y, narrow); r = lerp(r, 0, narrow); }
+      if (k.keep) { px = lerp(px, X[2] - 46 + kept * 46, narrow); py = lerp(py, Y, narrow); r = lerp(r, 0, narrow);
+        if (narrow >= 1) py -= Math.abs(Math.sin(now * 8 + kept)) * 8 * hov('test', X[2], Y, 170, 80); }
       x.save(); x.globalAlpha = 1 - away * .85; x.translate(px, py); x.rotate(r);
       x.fillStyle = C.surf; x.strokeStyle = k.keep && narrow > .5 ? C.pop : C.ink; x.lineWidth = 1.5; x.fillRect(-18, -24, 36, 48); x.strokeRect(-18, -24, 36, 48);
       x.beginPath(); x.moveTo(-11, -12); x.lineTo(9, -12); x.moveTo(-11, -2); x.lineTo(4, -2); x.moveTo(-11, 8); x.lineTo(10, 8); x.lineWidth = 1; x.stroke();
@@ -500,8 +514,9 @@ function talk(s) {
   // the evidence chip: drag it up under the claim
   const t2 = k(2);
   if (t2 && T > t2 + .3) {
-    const q = back(seg(T, t2 + .3, t2 + .8)), wig = got.ev || held || reduce ? 0 : Math.sin(now * 6) * .04;
-    x.save(); x.globalAlpha = cl(q); x.translate(evPos.x, evPos.y); x.rotate(wig); x.scale(cl(q), cl(q));
+    const q = back(seg(T, t2 + .3, t2 + .8)), ev = !got.ev && q >= 1 ? hov('ev', evPos.x, evPos.y, 150, 44) : 0;
+    const wig = got.ev || held || reduce ? 0 : Math.sin(now * (6 + ev * 8)) * (.04 + ev * .04), big = cl(q) * (1 + ev * .1);
+    x.save(); x.globalAlpha = cl(q); x.translate(evPos.x, evPos.y); x.rotate(wig); x.scale(big, big);
     x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = held ? 18 : 6; x.shadowOffsetY = 4; rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); x.shadowColor = 'transparent';
     txt(got.ev ? 'Evidence ✓' : 'Evidence', 0, 0, 14, C.bg, 700); x.restore();
     if (!got.ev && q >= 1) live = true;
