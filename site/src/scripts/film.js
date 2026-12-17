@@ -5,10 +5,11 @@ import { GX, GY, FEELS, bed, drop, reset as resetBed, step } from './film-physic
 
 const stage = document.querySelector('.film'), cv = stage.querySelector('canvas'), x = cv.getContext('2d');
 const $ = s => stage.querySelector(s);
-const gate = $('.film-gate'), meter = $('.film-meter'), endEl = $('.film-end'), ccEl = $('.film-cc'), srEl = $('.film-sr');
+const gate = $('.film-gate'), meter = $('.film-meter'), endEl = $('.film-end'), ccEl = $('.film-cc'), ccIn = $('.film-cc span'), srEl = $('.film-sr');
 const bar = $('.film-bar'), pp = $('.film-pp'), seekEl = $('.film-seek'), timeEl = $('.film-time'), ccBtn = $('.film-ccb');
-const taskEl = $('.film-task'), taskSay = $('.film-task p'), kickEl = $('.film-kick'), actBtn = $('.film-act'), goBtn = $('.film-go');
-const rateBtn = $('.film-rate'), rates = $('.film-rates');
+const taskEl = $('.film-task'), taskSay = $('.film-task p'), sceneEl = $('.film-scene'), actBtn = $('.film-act'), goBtn = $('.film-go'), skipBtn = $('.film-skipg');
+const rateBtn = $('.film-rate'), rates = $('.film-rates'), topEl = $('.film-top'), workTop = $('.film-work-top'), muteBtn = $('.film-mute');
+const txEl = $('.film-tx'), txBtn = $('.film-txb'), endH = $('.film-end-h');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = 900, H = 600; // design space; scaled to fit the stage
 
@@ -41,7 +42,7 @@ function pop(s, X, Y, size, at, o = {}) {
 // ---------- sound effects (made here, nothing to download); quiet under the voice ----------
 let ac = null;
 function sfx(kind, vol = 1) {
-  if (!ac) return;
+  if (!ac || muted) return;
   const t0 = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
   const env = (peak, dur) => { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak * vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); };
   const osc = (type, f0, f1, dur, at = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur); o.connect(g); o.start(t0 + at); o.stop(t0 + at + dur + .05); };
@@ -61,11 +62,17 @@ let dpr = 1, sc = 1, ox = 0, oy = 0, ptr = { x: W / 2, y: H / 2, in: false };
 function fit() {
   const r = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  // room for the captions on top and the task and player at the bottom
-  const top = 64, bottom = 150; sc = Math.min(r.width / W, (r.height - top - bottom) / H);
+  // during the film: the drawing sits between the captions and scene card on top and the player below; the gate keeps its own room
+  const on = started && !exited;
+  // captions ride just above the player; the drawing stops above them
+  const barTop = bar.getBoundingClientRect().top; ccEl.style.bottom = `${r.bottom - barTop + 8}px`;
+  const low = on ? (ccEl.hidden ? barTop : ccEl.getBoundingClientRect().top) : 0;
+  const top = on ? topEl.getBoundingClientRect().bottom - r.top + 12 : 64, bottom = on ? r.bottom - low + 8 : 150;
+  sc = Math.max(.2, Math.min(r.width / W, (r.height - top - bottom) / H));
   ox = (r.width - W * sc) / 2; oy = top + Math.max(0, (r.height - top - bottom - H * sc) / 2);
 }
 addEventListener('resize', fit);
+{ const ro = new ResizeObserver(() => fit()); [topEl, ccEl, bar].forEach(el => ro.observe(el)); }
 cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc, in: true }; });
 cv.addEventListener('pointerleave', () => { ptr.in = false; });
 const toDesign = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc }; };
@@ -77,9 +84,12 @@ cv.addEventListener('pointerdown', e => { const p = toDesign(e), b = under(p); i
   if (b.drag) { held = b; cv.setPointerCapture(e.pointerId); b.drag(p); } else b.click?.(p); });
 cv.addEventListener('pointermove', e => { const p = toDesign(e); if (held) held.drag(p); else cv.style.cursor = under(p) ? (under(p).drag ? 'grab' : 'pointer') : 'default'; });
 cv.addEventListener('pointerup', e => { if (held) { held.drop?.(toDesign(e)); held = null; } });
+// an interrupted drag (a phone call, a system gesture) puts things back instead of dropping them somewhere
+cv.addEventListener('pointercancel', () => { if (!held) return; held = null; Object.assign(BALL, { x: 450, y: 170, home: true }); if (!got.ev) evPos = { ...EV0 }; });
 
 // ---------- timeline from the narration ----------
 let nar, audio, S = [], T = 0, prevT = 0, started = false, now = 0, maxT = 0, cur = 0, waitAt = -1, autoT = 0; // cur: the scene you're in; the audio never runs past its end
+let exited = false, live = false, goAt = -1; // exited: "Skip to my work" was pressed; live: this scene's task target is on screen and can be used
 const cueT = (k) => nar.cues.find(c => c.do === k)?.t ?? 0;
 const said = (re, from = 0) => nar.words.find(w => w.s >= from && re.test(w.w.replace(/[^\w’'-]/g, '')))?.s ?? from;
 const crossed = t => started && !audio.paused && prevT < t && T >= t;
@@ -93,13 +103,16 @@ const R0 = rnd(11), TABS = ['Casper review', 'r/Mattress: help', 'Firmness 6.3?'
 const heap = TABS.map((n, i) => ({ n, x: 290 + R0() * 320, y: 175 + R0() * 140, r: (R0() - .5) * .9, vx: 0, vy: 0, vr: 0, i }));
 heap.forEach(t => { t.home = [t.x, t.y, t.r]; }); // where each tab sits, for starting over
 let wind = 0, gust = 0, gone = 0;
-function drawTab(n, i, X, Y, r, s = 1, a = 1) {
+function drawTab(n, i, X, Y, r, s = 1, a = 1, shut = false) {
   x.save(); x.globalAlpha = a; x.translate(X, Y); x.rotate(r); x.scale(s, s);
   x.shadowColor = 'rgba(0,0,0,.16)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
   rr(-74, -24, 148, 48, 10); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke();
   rr(-74, -24, 148, 13, [10, 10, 0, 0]); x.fillStyle = i % 4 === 0 ? C.pop : C.line; x.fill();
   for (let d = 0; d < 3; d++) { x.beginPath(); x.arc(-64 + d * 7, -17.5, 2, 0, 7); x.fillStyle = i % 4 === 0 ? C.surf : C.ink2; x.fill(); }
   txt(n, -64, 5, 13, C.ink, 600, 'left'); x.fillStyle = C.line; x.fillRect(-64, 14, 60 + (i * 17) % 50, 3);
+  // a real close button, so it's obvious the tab can be closed
+  if (shut) { x.beginPath(); x.arc(60, -17.5, 8, 0, 7); x.fillStyle = C.ink; x.fill(); x.strokeStyle = C.bg; x.lineWidth = 1.8; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(57, -20.5); x.lineTo(63, -14.5); x.moveTo(63, -20.5); x.lineTo(57, -14.5); x.stroke(); }
   x.restore();
 }
 function gateScene(dt) {
@@ -121,31 +134,33 @@ function gateScene(dt) {
 }
 
 // ---------- your turn: each scene waits for one hands-on move before "Next point" unlocks ----------
-const got = { tabs: 0, dial: false, beds: new Set(), flag: false, ship: false, ev: false };
+const got = { tabs: 0, dial: false, beds: new Set(), flag: false, ship: false, ev: false }; // flag: picked an evidence source; ship: tested the idea
 const TASK = {
-  hello: { say: 'Ten tabs is too many. Close three of mine.', act: 'Close a tab', nice: 'Better. Three fewer tabs.', many: true,
-    done: () => got.tabs >= 3, run: () => closeTab(), at: () => { const b = fall.find(t => !t.shut); return b && [b.x + b.ox, b.py + b.oy]; } },
-  sheet: { say: 'My note says 6.3. Drag the dial there so you know what I was shopping for.', act: 'Set the dial to 6.3', nice: 'Locked in at 6.3.',
+  hello: { say: 'Ten tabs is too many. Close one with its X.', act: 'Close a tab', nice: 'Better already. One less tab.',
+    done: () => got.tabs >= 1, run: () => closeTab(), at: () => { const b = fall.findLast(t => !t.shut && t.bx); return b && [b.bx, b.by]; } },
+  sheet: { say: 'My note says 6.3. Set the firmness dial there.', act: 'Set the dial to 6.3', nice: 'Locked in at 6.3.',
     done: () => got.dial, run: () => setDial(6.3), at: () => [680 + Math.cos(Math.PI * (1 + dial / 10)) * 58, 380 + Math.sin(Math.PI * (1 + dial / 10)) * 58] },
-  lab: { say: 'Test it like the ads do: hold the bowling ball over each bed, as high as you dare, and let go. Which one keeps the wine standing?', act: 'Drop on the next bed',
-    nice: 'Same ball, different beds, different result.', many: true,
-    done: () => got.beds.size >= 3, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0), at: () => [BALL.x, BALL.y, 1] },
-  flip: { say: 'One of these signals is a guess. Flag the one that still needs real shoppers.', act: 'Flag the synthetic panel', nice: 'Right. That one needs real customers.',
-    done: () => got.flag, run: () => flagChip(3), at: () => [640, 396] },
-  loop: { say: 'Small and helpful beats big and late. Ship v1.', act: 'Ship v1', nice: 'Shipped. Now we learn from it.',
-    done: () => got.ship, run: () => ship(), at: () => [790, 320] },
-  talk: { say: 'A claim lands better with proof beside it. Drag the evidence under the claim.', act: 'Attach the evidence', nice: 'Claim and proof, side by side.',
+  lab: { say: 'Drop the bowling ball on a mattress and watch whether the wine glass stays up. Drag it as high as you like.', act: 'Drop it on a bed',
+    nice: 'Same ball, different beds, different result. Try another, or move on.', many: true,
+    done: () => got.beds.size >= 1, run: () => dropOn([0, 1, 2].find(i => !got.beds.has(i)) ?? 0), at: () => [BALL.x, BALL.y, 1] },
+  flip: { say: 'Pick an evidence source to see where the insight comes from.', act: 'Open the reviews', nice: 'Every insight can show where it came from. Try another, or move on.', many: true,
+    done: () => got.flag, run: () => flagChip(0), at: () => [640, 150] },
+  loop: { say: 'Try the idea before building it. Test it.', act: 'Test the idea', nice: 'Tested. Now engineering helps refine it.',
+    done: () => got.ship, run: () => ship(), at: () => [590, 320] },
+  talk: { say: 'A claim lands better with proof beside it. Drag the evidence into the empty spot under the claim.', act: 'Attach the evidence', nice: 'Claim and proof, side by side.',
     done: () => got.ev, run: () => attach(), at: () => [evPos.x, evPos.y] },
 };
+// scenes with nothing to do still say what's on offer
+const NOTE = { close: 'Explore my work, or ask my AI assistant a question.' };
 
 // ---------- scene 1: hello ----------
 const R1 = rnd(7), fall = TABS.slice(0, 10).map((n, i) => ({ n, x: 120 + R1() * 660, r: (R1() - .5) * 1, d: i * .06 + R1() * .05, py: 400 + R1() * 70 - (i % 4) * 12, ox: 0, oy: 0, shut: 0 }));
 // closing a tab flicks it up and away
-function closeTab(b = fall.find(t => !t.shut)) { if (!b || b.shut) return; b.shut = now; got.tabs++; sfx('pop'); }
+function closeTab(b = fall.findLast(t => !t.shut)) { if (!b || b.shut) return; b.shut = now; got.tabs++; sfx('pop'); }
 function hello(s) {
-  const hi = said(/^Hi$/i), jar = said(/Jarell/i), lit = said(/literally/i), ten = said(/^ten$/i, s.a + 3), buy = said(/buy/i, s.a + 3);
+  const hi = said(/^(Hi|Hey)$/i), jar = said(/Jarell/i), lit = said(/literally/i), ten = said(/^ten$/i, s.a + 3), buy = said(/buy/i, s.a + 3);
   const up = ease(seg(T, lit - .2, lit + .4)) * 90;
-  pop('Hi MakerSights,', W / 2, 200 - up, 64, hi - .1, { out: buy });
+  pop('Hey MakerSights,', W / 2, 200 - up, 64, hi - .1, { out: buy });
   pop('I’m Jarell.', W / 2, 272 - up, 64, jar - .1, { col: C.pop, out: buy });
   if (crossed(lit + .3)) sfx('stamp', .6);
   pop('My family calls me', W / 2, 250, 30, lit, { out: buy, col: C.ink2, w: 600 });
@@ -158,14 +173,20 @@ function hello(s) {
     fall.forEach((b, i) => {
       const f = seg(T, come + b.d, come + b.d + .5); if (f <= 0) return;
       const y = lerp(-60, b.py, f * f) - Math.sin(seg(T, come + b.d + .5, come + b.d + .8) * Math.PI) * 16;
-      // the pointer nudges the pile around
-      if (ptr.in && !reduce) { const dx = b.x + b.ox - ptr.x, dy = y + b.oy - ptr.y, d = Math.hypot(dx, dy); if (d < 110) { b.ox += dx / d * 4; b.oy += dy / d * 4; } }
+      // the pointer chases the pile around as it lands, for about a second, then the tabs settle so the X is easy to hit
+      if (f >= 1 && !b.land) b.land = now;
+      if (ptr.in && !reduce && (f < 1 || now - b.land < 1)) { const dx = b.x + b.ox - ptr.x, dy = y + b.oy - ptr.y, d = Math.hypot(dx, dy); if (d < 110) { b.ox += dx / d * 4; b.oy += dy / d * 4; } }
       b.ox *= .96; b.oy *= .96;
       const k = b.shut ? ease((now - b.shut) / .45) : 0; if (k >= 1) return;
       const X = b.x + b.ox, Y = y + b.oy - k * 260;
-      drawTab(b.n, i, X, Y, b.r + k * 1.5 + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9, 1 - k);
-      if (f >= 1 && !b.shut) hit(X, Y, 140, 44, { click: () => closeTab(b) });
+      drawTab(b.n, i, X, Y, b.r + k * 1.5 + (reduce ? 0 : Math.sin(now * 1.5 + i) * .01), .9, 1 - k, f >= 1 && !b.shut);
+      if (f >= 1 && !b.shut) { live = true; hit(X, Y, 140, 44, { click: () => closeTab(b) });
+        // where the X button really is on the tilted tab (drawn at 60, -17.5, scaled .9)
+        const rt = b.r + Math.sin(now * 1.5 + i) * (reduce ? 0 : .01), c = Math.cos(rt) * .9, sn = Math.sin(rt) * .9;
+        b.bx = X + 60 * c + 17.5 * sn; b.by = Y + 60 * sn - 17.5 * c; } else b.bx = 0;
     });
+    // every X gets its own 44px target on top of all the tabs, so clicking an X always closes that tab
+    fall.forEach(b => { if (b.bx) hit(b.bx, b.by, 44, 44, { click: () => closeTab(b) }); });
   }
 }
 
@@ -186,7 +207,7 @@ function sheet(s) {
   x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 18;
   rr(-310, -200, 620, 400, 16); x.fillStyle = C.surf; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke();
   ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { x.beginPath(); x.arc(-288 + i * 16, -178, 5, 0, 7); x.fillStyle = c; x.fill(); });
-  txt('Mattress research.xlsx', 0, -178, 13, C.ink2, 600);
+  txt('Mattress research.xlsx · my real notes, prices as I found them then', 0, -178, 13, C.ink2, 600);
   COLS.forEach(([h, cx]) => txt(h, -290 + cx, -140, 13, C.ink, 700, 'left'));
   ROWS.forEach((r, i) => {
     const q = back(seg(T, t0 + .3 + i * .22, t0 + .75 + i * .22)); if (q <= 0) return;
@@ -221,6 +242,7 @@ function sheet(s) {
     // dial: when I say 6.3 a marker appears; you drag the needle onto it
     const six = said(/six/i, needs), mark = T > six;
     dial += (dialV - dial) * (reduce ? 1 : .25);
+    if (T > needs + .5) live = true;
     if (T > needs + .5) hit(680, 350, 220, 140, { drag: p => setDial(10 * (Math.atan2(cl(p.y - 380, -200, -1), p.x - 680) + Math.PI) / Math.PI) });
     x.translate(0, 80); x.lineWidth = 10; x.lineCap = 'round';
     x.strokeStyle = 'rgba(28,26,23,.15)'; x.beginPath(); x.arc(0, 0, 70, Math.PI, 0); x.stroke();
@@ -341,7 +363,7 @@ function labScene(s, dt) {
   // same data, different decision
   const same = said(/Same/i, trial), pri = said(/priorities/i, trial), dec = said(/decision/i, trial);
   pop('Same data.', W / 2, 40, 28, same - .1); pop('Different priorities.', W / 2, 74, 28, pri - .2, { col: C.ink2 }); pop('Different decision.', W / 2, 108, 28, dec - .2, { col: C.pop });
-  if (got.beds.size >= 3) pop('Foam keeps the wine up. Springs spill it.', W / 2, 520, 18, T, { w: 700 });
+  pop('Made-up beds, prices and physics, just for illustration', W / 2, 572, 12, s.a + 1, { w: 500, col: C.ink2 });
   // the ball you throw: it hovers in the middle once the beds are in
   const rb = back(seg(T, s.a + 1, s.a + 1.5)) * (BALL.home ? back(seg(now, BALL.t, BALL.t + .4)) : 1);
   if (rb > 0) {
@@ -353,14 +375,16 @@ function labScene(s, dt) {
       x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(a.sx, a.sy, 16, 5, 0, 0, 7); x.fill();
       txt(`${Math.round(a.z / 2)} cm`, BALL.x + 34, BALL.y, 14, C.ink, 700, 'left'); x.restore(); }
     x.save(); x.globalAlpha = cl(rb); ballAt(BALL.x, BALL.y + bob, 22 * cl(rb)); x.restore();
+    if (rb >= 1) live = true;
     if (rb >= 1) hit(BALL.x, BALL.y, 64, 64, { drag: p => Object.assign(BALL, { x: p.x, y: p.y, home: false }), drop: letGo });
   }
 }
 // ---------- scene 4: flip it around ----------
-let flipMine = null, flagT = 0;
-const nope = [0, 0, 0, 0];
-function flagChip(i) { if (i === 3) { if (!got.flag) { got.flag = true; flagT = now; sfx('stamp'); } } else { nope[i] = now; sfx('boing', .6); } }
-const EV = [['Reviews', '1,240 written', .82], ['Returns', '3% of orders', .7], ['Survey', '300 shoppers', .62], ['Synthetic panel', 'AI personas', .3]];
+let flipMine = null, pick = -1;
+// any source can be opened: no right answer, just where each one comes from (all made up for the demo)
+function flagChip(i) { pick = i; got.flag = true; sfx('pop'); }
+const EV = [['Reviews', '1,240 written', 'What buyers said after living with it'], ['Returns', '3% of orders', 'What came back, and the reasons given'],
+  ['Survey', '300 shoppers', 'What people told us before buying'], ['Synthetic panel', 'AI personas', 'Fast early reactions, modelled by AI']];
 function flip(s) {
   const view = cueT('view:brand'), open = cueT('open'), lim = cueT('hi:ms-limit-t'), mark = cueT('mark');
   pop('Now flip it around.', W / 2, 64, 32, s.a + .1);
@@ -374,35 +398,28 @@ function flip(s) {
   x.restore();
   hit(cx, 290, 400, 240, { click: () => { flipMine = (flipMine ?? (T > view + .35 ? 1 : 0)) > .5 ? 0 : 1; sfx('whoosh'); } });
   pop('Click the card to flip it', cx, 440, 13, view + 1.2, { w: 500, col: C.ink2, out: open });
-  // the evidence, each with how confident we should be
-  if (open > 0 && T > open) EV.forEach(([n, d, c], i) => {
+  // the evidence: open any source to see where it comes from
+  if (open > 0 && T > open) EV.forEach(([n, d, from], i) => {
     const q = back(seg(T, open + .3 + i * .25, open + .8 + i * .25)); if (q <= 0) return;
-    const y = 150 + i * 82, syn = i === 3, glow = syn && T > lim && !got.flag && (reduce || Math.sin(now * 5) > -.3);
-    const shake = nope[i] && now - nope[i] < .4 && !reduce ? Math.sin((now - nope[i]) * 60) * 6 : 0;
-    if (q >= 1) hit(640, y, 260, 64, { click: () => flagChip(i) });
-    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160 + shake, y);
-    rr(-130, -32, 260, 64, 14); x.fillStyle = C.surf; x.fill(); x.lineWidth = glow ? 3 : 1.5; x.strokeStyle = glow ? C.pop : C.line; if (syn) x.setLineDash([6, 5]); x.stroke(); x.setLineDash([]);
-    txt(n, -114, -10, 16, C.ink, 700, 'left'); txt(d, -114, 12, 12, C.ink2, 500, 'left');
-    rr(40, -4, 76, 8, 4); x.fillStyle = C.line; x.fill(); rr(40, -4, 76 * c * ease(seg(T, open + .6 + i * .25, open + 1.4 + i * .25)), 8, 4); x.fillStyle = syn ? C.pop : C.ink; x.fill();
-    txt('confidence', 78, -16, 10, C.ink2, 500);
-    if (nope[i] && now - nope[i] < 1.6) txt('Real shoppers behind this one', 0, 44, 12, C.ink2, 600);
+    const y = 150 + i * 82, on = pick === i;
+    if (q >= 1) { live = true; hit(640, y, 260, 64, { click: () => flagChip(i) }); }
+    x.save(); x.globalAlpha = cl(q); x.translate(640 + (1 - q) * 160, y);
+    rr(-130, -32, 260, 64, 14); x.fillStyle = C.surf; x.fill(); x.lineWidth = on ? 3 : 1.5; x.strokeStyle = on ? C.pop : C.line; x.stroke();
+    txt(n, -114, on ? -14 : -10, 16, C.ink, 700, 'left'); txt(on ? from : d, -114, on ? 10 : 12, 12, on ? C.pop : C.ink2, on ? 600 : 500, 'left');
     x.restore();
   });
-  if (open > 0) pop('Illustrative numbers', 640, 512, 11, open + 1, { w: 500, col: C.ink2 });
-  if (lim > 0 && T > lim) { pop('A great starting point.', 270, 470, 22, lim, { w: 700 }); pop('Not customer demand.', 270, 504, 22, said(/demand/i, lim) - .2, { col: C.pop }); }
-  if (got.flag) {
-    const q = reduce ? 1 : seg(now, flagT, flagT + .35);
-    x.save(); x.translate(640, 462); x.rotate(-.06); x.scale(lerp(2.4, 1, ease(q)), lerp(2.4, 1, ease(q))); x.globalAlpha = cl(q * 2);
-    x.strokeStyle = C.pop; x.lineWidth = 3; rr(-150, -24, 300, 48, 8); x.stroke(); txt('VALIDATE WITH REAL CUSTOMERS', 0, 1, 15, C.pop, 800); x.restore();
-  }
+  if (open > 0) pop('Made-up evidence, for illustration', 640, 512, 11, open + 1, { w: 500, col: C.ink2 });
+  // what a good insight makes clear, as I say it
+  if (lim > 0 && T > lim) { pop('Where it comes from.', 270, 460, 22, lim, { w: 700 }); pop('How sure we can be.', 270, 494, 22, lim + .8, { w: 700, col: C.ink2 });
+    pop('What to explore next.', 270, 528, 22, mark > 0 ? mark : lim + 1.6, { col: C.pop }); }
 }
 
-// ---------- scene 5: the loop I use at work (Copperleaf) ----------
-const R5 = rnd(5), STUCK = new Set([2, 7, 11, 15, 19, 21]);
-const sketches = Array.from({ length: 23 }, (_, i) => ({ a: R5() * 6.28, d: 40 + R5() * 60, r: (R5() - .5) * .8, keep: i === 4 || i === 11 || i === 17 }));
+// ---------- scene 5: the loop I use at work (Copperleaf): research, ideas, test, refine. No counts: just the shape of it ----------
+const R5 = rnd(5), STUCK = new Set([2, 5, 9]), KEEP = [4, 9, 13];
+const sketches = Array.from({ length: 16 }, (_, i) => ({ a: R5() * 6.28, d: 40 + R5() * 50, r: (R5() - .5) * .8, keep: KEEP.includes(i) }));
 let confetti = [];
 function loop(s) {
-  const st = k => cueT('step:' + k), cl0 = said(/Copperleaf/i, s.a), three = said(/three/i, st(3));
+  const st = k => cueT('step:' + k), cl0 = said(/Copperleaf/i, s.a);
   pop('The same loop I use at work.', W / 2, 64, 32, s.a + .1);
   pop('At Copperleaf', W / 2, 104, 18, cl0, { col: C.pop, w: 700 });
   const X = [150, 370, 590, 790], Y = 320;
@@ -410,46 +427,47 @@ function loop(s) {
   const prog = cl((T - st(1)) / (st(4) + 1.5 - st(1)));
   if (prog > 0) { x.save(); x.strokeStyle = C.line; x.lineWidth = 4; x.setLineDash([2, 10]); x.lineCap = 'round'; x.lineDashOffset = reduce ? 0 : -now * 30;
     x.beginPath(); x.moveTo(X[0], Y); x.lineTo(lerp(X[0], X[3], cl(prog * 1.3)), Y); x.stroke();
-    if (prog > .75) { const q = (prog - .75) / .25; x.beginPath(); x.moveTo(X[3], Y + 70); x.quadraticCurveTo(470, Y + 230, lerp(X[3], X[0], q), Y + 70 + Math.sin(q * Math.PI) * 0); x.stroke(); }
+    if (prog > .75) { const q = (prog - .75) / .25; x.beginPath(); x.moveTo(X[3], Y + 70); x.quadraticCurveTo(470, Y + 230, lerp(X[3], X[0], q), Y + 70); x.stroke(); }
     x.restore(); }
-  // 1. people: 23 sessions
+  // 1. research: people, and where they got stuck
   if (T > st(1)) {
-    for (let i = 0; i < 23; i++) { const q = back(seg(T, st(1) + i * .04, st(1) + .3 + i * .04)); if (q <= 0) continue;
-      const a = (i / 23) * Math.PI * 2, px = X[0] + Math.cos(a) * 58, py = Y + Math.sin(a) * 58, stuck = STUCK.has(i) && T > st(2) + .2 + i * .02;
-      x.beginPath(); x.arc(px, py, 7 * cl(q), 0, 7); x.fillStyle = stuck ? C.pop : C.ink; x.fill();
-      if (stuck) { x.strokeStyle = C.pop; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 12 + (reduce ? 0 : Math.sin(now * 5 + i) * 2), 0, 7); x.stroke(); } }
-    pop(String(Math.round(23 * ease(seg(T, st(1), st(1) + 1)))), X[0], Y, 30, st(1));
-    pop('interviews + test sessions', X[0], Y + 96, 14, st(1) + .3, { w: 600, col: C.ink2 });
+    for (let i = 0; i < 12; i++) { const q = back(seg(T, st(1) + i * .05, st(1) + .3 + i * .05)); if (q <= 0) continue;
+      const a = (i / 12) * Math.PI * 2, px = X[0] + Math.cos(a) * 58, py = Y + Math.sin(a) * 58, stuck = STUCK.has(i) && T > st(1) + .9 + i * .03;
+      x.beginPath(); x.arc(px, py, 8 * cl(q), 0, 7); x.fillStyle = stuck ? C.pop : C.ink; x.fill();
+      if (stuck) { x.strokeStyle = C.pop; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 13 + (reduce ? 0 : Math.sin(now * 5 + i) * 2), 0, 7); x.stroke(); } }
+    pop('Research', X[0], Y, 18, st(1) + .2);
+    pop('where people got stuck', X[0], Y + 96, 14, st(1) + .3, { w: 600, col: C.pop });
   }
-  if (T > st(2)) { pop('where people got stuck', X[1], Y + 96, 14, st(2), { w: 600, col: C.pop });
-    pop('Friction', X[1], Y, 26, st(2) + .2); }
-  // 3. 23 rough sketches, narrowed to 3
-  if (T > st(3)) {
-    const narrow = ease(seg(T, three - .2, three + .6));
+  // 2. different ideas, then 3. the promising ones move on to be tested
+  if (T > st(2)) {
+    const narrow = st(3) > 0 ? ease(seg(T, st(3) - .1, st(3) + .7)) : 0;
     sketches.forEach((k, i) => {
-      const q = back(seg(T, st(3) + i * .03, st(3) + .4 + i * .03)); if (q <= 0) return;
-      const away = k.keep ? 0 : narrow, kept = [4, 11, 17].indexOf(i);
-      let px = X[2] + Math.cos(k.a) * k.d * cl(q), py = Y + Math.sin(k.a) * k.d * .7 * cl(q), r = k.r;
+      const q = back(seg(T, st(2) + i * .03, st(2) + .4 + i * .03)); if (q <= 0) return;
+      const away = k.keep ? 0 : narrow, kept = KEEP.indexOf(i);
+      let px = X[1] + Math.cos(k.a) * k.d * cl(q), py = Y + Math.sin(k.a) * k.d * .7 * cl(q), r = k.r;
       if (k.keep) { px = lerp(px, X[2] - 46 + kept * 46, narrow); py = lerp(py, Y, narrow); r = lerp(r, 0, narrow); }
-      x.save(); x.globalAlpha = 1 - away; x.translate(px, py - away * 200); x.rotate(r + away * 2);
+      x.save(); x.globalAlpha = 1 - away * .85; x.translate(px, py); x.rotate(r);
       x.fillStyle = C.surf; x.strokeStyle = k.keep && narrow > .5 ? C.pop : C.ink; x.lineWidth = 1.5; x.fillRect(-18, -24, 36, 48); x.strokeRect(-18, -24, 36, 48);
-      x.beginPath(); x.moveTo(-11, -12); x.lineTo(9, -12); x.moveTo(-11, -2); x.lineTo(4, -2); x.moveTo(-11, 8); x.lineTo(10, 8); x.lineWidth = 1; x.stroke(); x.restore();
+      x.beginPath(); x.moveTo(-11, -12); x.lineTo(9, -12); x.moveTo(-11, -2); x.lineTo(4, -2); x.moveTo(-11, 8); x.lineTo(10, 8); x.lineWidth = 1; x.stroke();
+      if (k.keep && got.ship) txt('✓', 0, -34, 18, C.pop, 800);
+      x.restore();
     });
-    pop(narrow > .5 ? '23 ideas → 3' : '23 rough ideas', X[2], Y + 96, 14, st(3), { w: 600, col: C.ink2 });
+    pop('different ideas', X[1], Y + 96, 14, st(2) + .2, { w: 600, col: C.ink2 });
+    if (narrow >= 1) { live = true; hit(X[2], Y, 170, 80, { click: () => ship() }); }
+    if (narrow > 0) pop(got.ship ? 'Tested ✓' : 'tested with tools we had', X[2], Y + 96, 14, st(3) + .2, { w: 700, col: got.ship ? C.pop : C.ink2 });
   }
-  // 4. ship the smallest helpful thing
+  // 4. refined with engineering
   if (T > st(4)) {
-    const q = back(seg(T, st(4), st(4) + .5)), beat = got.ship || reduce ? 1 : 1 + Math.max(0, Math.sin(now * 5)) * .06;
-    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q) * beat, cl(q) * beat); rr(-40, -34, 80, 68, 12); x.fillStyle = C.pop; x.fill(); txt(got.ship ? 'Live' : 'v1', 0, 0, 22, C.bg, 800); x.restore();
-    if (q >= 1) hit(X[3], Y, 90, 80, { click: () => ship() });
-    pop('the smallest helpful thing, first', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
+    const q = back(seg(T, st(4), st(4) + .5));
+    x.save(); x.translate(X[3], Y - (1 - cl(q)) * 60); x.scale(cl(q), cl(q)); rr(-46, -34, 92, 68, 12); x.fillStyle = C.pop; x.fill(); txt('Refine', 0, 0, 20, C.bg, 800); x.restore();
+    pop('with engineering', X[3], Y + 96, 14, st(4) + .2, { w: 600, col: C.ink2 });
   }
   drawConfetti();
 }
 function burst(X, Y) { if (reduce) return; for (let i = 0; i < 60; i++) confetti.push({ x: X, y: Y, vx: (Math.random() - .5) * 420, vy: -200 - Math.random() * 300, r: Math.random() * 6, c: i % 3, life: 1.6 }); }
 function drawConfetti() { confetti = confetti.filter(p => (p.life -= 1 / 60) > 0); confetti.forEach(p => { p.vy += 600 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.r += .2;
   x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = cl(p.life); x.fillStyle = [C.pop, C.ink, '#fde68a'][p.c]; x.fillRect(-4, -2, 8, 4); x.restore(); }); }
-function ship() { got.ship = true; burst(790, 320); sfx('pop'); }
+function ship() { if (got.ship) return; got.ship = true; burst(590, 300); sfx('pop'); }
 
 // ---------- scene 6: how I share it ----------
 const EV0 = { x: 450, y: 368 }, EVT = { x: 450, y: 282 };
@@ -473,7 +491,7 @@ function talk(s) {
     } else if (i === 1) { // claim bubble, and the evidence snapping on next to it
       rr(-90, -95, 180, 50, 12); x.stroke(); txt('People get stuck here', 0, -70, 14, C.ink, 700);
       if (got.ev) { x.setLineDash([3, 4]); x.beginPath(); x.moveTo(0, -45); x.lineTo(0, -36); x.stroke(); x.setLineDash([]); }
-      else { x.setLineDash([4, 4]); x.strokeStyle = C.line; rr(-70, -36, 140, 36, 18); x.stroke(); x.setLineDash([]); } // the empty spot it belongs in
+      else { x.setLineDash([4, 4]); x.strokeStyle = C.pop; rr(-70, -36, 140, 36, 18); x.stroke(); x.setLineDash([]); } // the empty spot it belongs in
     } else { // question marks, bouncing
       for (let m = 0; m < 3; m++) txt('?', -50 + m * 50, -30 - Math.abs(Math.sin((reduce ? 0 : now) * 3 + m)) * 18 * d, 54, m === 1 ? C.pop : C.ink, 800);
     }
@@ -486,6 +504,7 @@ function talk(s) {
     x.save(); x.globalAlpha = cl(q); x.translate(evPos.x, evPos.y); x.rotate(wig); x.scale(cl(q), cl(q));
     x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = held ? 18 : 6; x.shadowOffsetY = 4; rr(-70, -18, 140, 36, 18); x.fillStyle = C.pop; x.fill(); x.shadowColor = 'transparent';
     txt(got.ev ? 'Evidence ✓' : 'Evidence', 0, 0, 14, C.bg, 700); x.restore();
+    if (!got.ev && q >= 1) live = true;
     if (!got.ev && q >= 1) hit(evPos.x, evPos.y, 150, 44, { drag: p => { evPos = { x: p.x, y: p.y }; },
       drop: () => { if (Math.hypot(evPos.x - EVT.x, evPos.y - EVT.y) < 60) attach(); else evPos = { ...EV0 }; } });
   }
@@ -509,8 +528,7 @@ function close(s) {
     rr(D[0] - 80, D[1] - 22, 160, 44, 22); x.fillStyle = C.ink; x.fill(); txt('Decision', D[0], D[1], 16, C.bg, 700);
     pop('…without losing where it came from', W / 2, 500, 16, src, { w: 600, col: C.ink2 }); x.restore();
   }
-  if (cards) pop('Where I’d start, MakerSights team:', W / 2, 40, 30, cards, { out: thx });
-  if (thx) { pop('Thanks for getting to know me.', W / 2, 40, 34, thx - .1); if (crossed(thx)) { burst(W / 2, 60); sfx('pop'); } }
+  if (thx && crossed(thx)) sfx('pop'); // the thank-you itself sits on the end screen, right above the work
   drawConfetti();
 }
 // leaving the film for the rest of the site: carry the dark look along, unless they already picked a mode
@@ -528,21 +546,24 @@ function frame(nowMs) {
   // faint dot grid that drifts with the pointer
   x.fillStyle = C.line; const px = ptr.in && !reduce ? (ptr.x - W / 2) * .01 : 0;
   for (let gx = 0; gx < cv.width / dpr; gx += 28) for (let gy = 0; gy < cv.height / dpr; gy += 28) x.fillRect(gx + px, gy, 1.5, 1.5);
-  x.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy); HIT = [];
-  if (!started) gateScene(dt);
+  x.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy); HIT = []; live = false;
+  if (exited) { /* the work cards are up; nothing left to draw */ }
+  else if (!started) gateScene(dt);
   else {
     const i = sceneAt(T), s = S[i];
     if (i !== shown) { shown = i; srEl.textContent = `Scene ${i + 1} of ${S.length}: ${TITLES[s.id]}`; confetti = []; if (s.id !== 'flip') flipMine = null; }
     // a short cross-fade at the start of each scene
     x.globalAlpha = reduce ? 1 : cl((T - s.a) / .35 + .2);
     DRAW[s.id](s, dt); x.globalAlpha = 1;
-    endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards'));
+    endEl.hidden = !(s.id === 'close' && T >= cueT('hi:ms-cards')); taskEl.hidden = !endEl.hidden;
+    $('.film-thanks').hidden = !(T >= cueT('hi:ms-closet') - .1);
     // stop right after my last sentence in the scene: your turn
     // already played with this scene before I finished talking: no pause, straight on to the next point
     const ready = TASK[S[cur]?.id]?.done();
     if (!audio.paused && cur < S.length - 1 && ready) { audio.volume = 1; if (T >= S[cur].end) go(cur + 1); }
     else if (!audio.paused && cur < S.length - 1) {
-      audio.volume = cl((S[cur].end - T) / .3, 0, 1); // the last breath fades out, so the stop never clips a word
+      // my last word plays in full, then the music under it fades over the pause, so the stop never cuts anything off
+      const f = cl((S[cur].end - T) / (S[cur].end - S[cur].fade), 0, 1); audio.volume = f * f;
       if (T >= S[cur].end) { audio.pause(); audio.currentTime = T = S[cur].end; waitAt = cur; }
     } else if (!audio.paused) audio.volume = 1;
     maxT = Math.max(maxT, T); turn(s, i); cc();
@@ -552,18 +573,28 @@ function frame(nowMs) {
 }
 // the "your turn" bar: the task while it's open, then "Next point" once you've done it and I've finished talking
 const atEnd = (s, i) => waitAt === i && audio.paused; // set when the film holds for your turn
+// the scene card: what to do from the moment the scene starts; its button wakes up once the thing to touch is on screen
 function turn(s, i) {
-  const tk = TASK[s.id], done = !tk || tk.done(), end = atEnd(s, i), show = !!tk && (end || T > s.end - 3 || done);
+  const tk = TASK[s.id], done = !tk || tk.done(), end = atEnd(s, i);
   // a one-step task carries straight on to the next point; a playful one waits for you to say when
   if (tk && done && end && !tk.many) { if (!autoT) autoT = now + .5; else if (now > autoT) { autoT = 0; return go(i + 1); } }
-  if (show && !done && !reduce) pointAt(tk.at?.());
-  const key = [s.id, show, done, end].join();
-  if (key === taskKey) return; taskKey = key;
-  taskEl.hidden = !show; if (!show) { goBtn.hidden = true; return; }
-  taskEl.classList.toggle('wait', end && !done);
-  kickEl.hidden = done; taskSay.textContent = done ? tk.nice : tk.say;
-  actBtn.hidden = done; actBtn.textContent = tk.act; goBtn.hidden = !(done && end && tk.many);
-  if (!goBtn.hidden && stage.contains(document.activeElement)) goBtn.focus();
+  if (tk && live && !done && !reduce) pointAt(tk.at?.());
+  const key = [s.id, done, end, live].join();
+  if (key === taskKey) return;
+  const scene = taskKey.split(',')[0] !== s.id; taskKey = key;
+  if (scene) { sceneEl.textContent = `${i + 1} of ${S.length} · ${TITLES[s.id]}`; transcriptNow(i); }
+  taskEl.classList.toggle('wait', !!tk && end && !done);
+  taskSay.textContent = !tk ? NOTE[s.id] || '' : done ? tk.nice : tk.say;
+  actBtn.hidden = skipBtn.hidden = !tk || done; actBtn.textContent = tk?.act || ''; actBtn.disabled = !live;
+  goBtn.hidden = !(tk && done && end && tk.many);
+  // a button you were on just went away: land on the next point, or the scene's name, never nowhere
+  const f = document.activeElement; if (taskEl.contains(f) && f.hidden) (goBtn.hidden ? sceneEl : goBtn).focus();
+}
+// the readable story for the scene you're in (whole sentences), plus its task
+function transcriptNow(i) {
+  const s = S[i]; if (!s) return;
+  $('.film-tx-now').textContent = nar.words.filter(w => w.s >= s.a - .05 && w.s < s.b).map(w => w.w).join(' ');
+  $('.film-tx-do').textContent = TASK[s.id] ? `Your turn: ${TASK[s.id].say}` : NOTE[s.id] || '';
 }
 // a pulsing ring and a bouncing arrow over the thing to touch
 function pointAt(p) {
@@ -578,55 +609,87 @@ function pointAt(p) {
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function cc() {
   if (ccEl.hidden) return;
-  const ws = nar.words, i = ws.findLastIndex(w => w.s <= T); if (i < 0) { ccEl.textContent = ''; return; }
+  const ws = nar.words, i = ws.findLastIndex(w => w.s <= T); if (i < 0) { ccIn.textContent = ''; return; }
   let a = i, b = i; while (a > 0 && !/[.!?]$/.test(ws[a - 1].w)) a--; while (b < ws.length - 1 && !/[.!?]$/.test(ws[b].w)) b++;
   // long sentences show in chunks of 12 words so the caption stays one or two lines
   if (b - a > 13) { a += Math.floor((i - a) / 12) * 12; b = Math.min(b, a + 11); }
-  ccEl.replaceChildren(...ws.slice(a, b + 1).flatMap((w, k) => { const n = a + k === i ? Object.assign(document.createElement('b'), { textContent: w.w }) : w.w; return k ? [' ', n] : [n]; }));
+  ccIn.replaceChildren(...ws.slice(a, b + 1).flatMap((w, k) => { const n = a + k === i ? Object.assign(document.createElement('b'), { textContent: w.w }) : w.w; return k ? [' ', n] : [n]; }));
 }
 
 // ---------- controls ----------
-let waiting = false;
+let waiting = false, startT = 0, gateGen = 0; // gateGen: bumped whenever the gate is left, so a late mic permission can't come back to life
+const play = () => audio.play().catch(() => setPlaying(false));
 function start() {
+  startT = 0;
   if (!audio) { waiting = true; return; } // pressed before the recording loaded: start as soon as it does
-  if (started) return; started = true; gate.hidden = true; bar.hidden = false; stopMic();
+  if (started || exited) return; started = true; gateGen++; gate.hidden = true; bar.hidden = taskEl.hidden = workTop.hidden = false; stopMic(); fit();
   ac ??= new AudioContext(); sfx('whoosh');
   document.dispatchEvent(new CustomEvent('guide:hush')); document.documentElement.dataset.tour = 'on';
-  audio.currentTime = 0; audio.play();
+  audio.currentTime = 0; play();
 }
 function go(i) {
   if (!started) return start();
+  if (now - goAt < .4) return; goAt = now; // one press, one scene: a double click or an auto-advance at the same moment can't skip two
   waitAt = -1; autoT = 0; Object.assign(BALL, { x: 450, y: 170, home: true });
   i = cl(i, 0, S.length - 1); BEDS.forEach(B => resetBed(B.b)); flipMine = null; confetti = [];
-  cur = i; audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; audio.play();
+  cur = i; audio.currentTime = S[i].a + .02; T = prevT = audio.currentTime; play();
 }
 const setPlaying = on => { pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); bar.classList.toggle('paused', !on); };
-$('.film-skip').addEventListener('click', () => { ac ??= new AudioContext(); gust = 1.4; setTimeout(start, 900); });
+// Start film: the tabs blow away, then it plays
+$('.film-start').addEventListener('click', () => { if (startT || started) return; ac ??= new AudioContext(); gust = 1.4; startT = setTimeout(start, reduce ? 0 : 900); });
 const unlocked = () => { const s = S[sceneAt(T)]; return !TASK[s.id] || TASK[s.id].done(); };
 // play never skips your turn: at the end of a scene it moves on only once the task is done
 pp.addEventListener('click', () => { if (!audio.paused) return audio.pause(); const i = sceneAt(T);
-  if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else { waitAt = -1; audio.play(); } });
+  if (atEnd(S[i], i)) { if (unlocked()) go(i + 1); else actBtn.focus(); } else { waitAt = -1; play(); } });
 goBtn.addEventListener('click', () => go(sceneAt(T) + 1));
-// start over: every task back to new, from the first scene
-// start over: back to the mic screen with the tabs piled up again and every task new
-$('.film-again').addEventListener('click', () => {
-  audio.pause(); audio.currentTime = 0; T = prevT = 0; started = false; cur = 0; waitAt = -1; autoT = 0; shown = -1;
+// skipping a game moves on without marking it done, so going back lets you play it
+skipBtn.addEventListener('click', () => { go(sceneAt(T) + 1); sceneEl.focus(); });
+$('.film-replay').addEventListener('click', () => { goAt = -1; go(sceneAt(T)); });
+// Skip to my work: everything stops and the case studies come up, whether or not the recording ever loaded
+function exitFilm() {
+  exited = true; gateGen++; clearTimeout(startT); startT = 0; waiting = false; stopMic(); audio?.pause();
+  drawer(false); transcript(false); ccIn.textContent = ''; gate.hidden = taskEl.hidden = bar.hidden = workTop.hidden = true;
+  endEl.hidden = false; endEl.classList.add('exit'); $('.film-rewatch').hidden = $('.film-why').hidden = $('.film-thanks').hidden = false;
+  delete document.documentElement.dataset.tour; endH.focus();
+}
+stage.querySelectorAll('.film-work').forEach(b => b.addEventListener('click', exitFilm));
+// start over: back to the opening screen with the tabs piled up again and every task new
+function restart() {
+  if (audio) { audio.pause(); audio.currentTime = 0; } clearTimeout(startT); startT = 0; gateGen++; exited = false;
+  T = prevT = 0; started = false; cur = 0; waitAt = -1; autoT = 0; shown = -1; goAt = -1;
   Object.assign(got, { tabs: 0, dial: false, flag: false, ship: false, ev: false }); got.beds.clear();
-  fall.forEach(t => { t.shut = 0; t.ox = t.oy = 0; }); dial = dialV = 0; evPos = { ...EV0 }; nope.fill(0); maxT = 0; taskKey = '';
+  fall.forEach(t => { t.shut = t.land = t.bx = 0; t.ox = t.oy = 0; }); dial = dialV = 0; evPos = { ...EV0 }; pick = -1; maxT = 0; taskKey = '';
   heap.forEach(t => { [t.x, t.y, t.r] = t.home; t.vx = t.vy = t.vr = 0; }); wind = gust = 0; flipMine = null; confetti = [];
   BEDS.forEach(B => resetBed(B.b)); Object.assign(BALL, { x: 450, y: 170, home: true });
-  taskEl.hidden = endEl.hidden = bar.hidden = true; gate.hidden = false; delete document.documentElement.dataset.tour;
-  $('.film-gate-t').innerHTML = 'Blow into your mic, or say hi,<br />to clear my tabs.'; $('.film-mic').hidden = false; meter.hidden = true;
-  $('.film-skip').focus();
-});
+  taskEl.hidden = endEl.hidden = bar.hidden = workTop.hidden = true; gate.hidden = false; delete document.documentElement.dataset.tour;
+  endEl.classList.remove('exit'); $('.film-rewatch').hidden = $('.film-why').hidden = $('.film-thanks').hidden = true; drawer(false); transcript(false); ccIn.textContent = '';
+  $('.film-gate-t').innerHTML = GATE; $('.film-mic').hidden = false; meter.hidden = true; fit();
+  $('.film-start').focus();
+}
+const GATE = $('.film-gate-t').innerHTML;
+$('.film-again').addEventListener('click', restart);
+$('.film-rewatch').addEventListener('click', restart);
 actBtn.addEventListener('click', () => { ac?.resume?.(); TASK[S[sceneAt(T)].id]?.run(); });
-ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); });
+ccBtn.addEventListener('click', () => { ccEl.hidden = !ccEl.hidden; ccBtn.setAttribute('aria-pressed', String(!ccEl.hidden)); fit(); });
+// sound on or off for this visit: the narration keeps time either way, so the captions and scene card carry the story
+let muted = false;
+function setMuted(m) { muted = m; if (audio) audio.muted = m;
+  muteBtn.setAttribute('aria-pressed', String(m)); muteBtn.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); try { sessionStorage.setItem('film-muted', m ? '1' : ''); } catch {} }
+try { setMuted(!!sessionStorage.getItem('film-muted')); } catch {}
+muteBtn.addEventListener('click', () => setMuted(!muted));
+// the transcript panel: this scene's words and task, and the whole thing underneath
+const above = el => { el.style.bottom = `${stage.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 8}px`; };
+function transcript(open) { txEl.hidden = !open; txBtn.setAttribute('aria-expanded', String(open)); if (open) above(txEl); }
+txBtn.addEventListener('click', () => transcript(txEl.hidden));
 // the seek bar goes back, never past where you've been
 seekEl.addEventListener('input', () => { if (+seekEl.value > maxT) seekEl.value = String(maxT); audio.currentTime = +seekEl.value; cur = sceneAt(+seekEl.value); waitAt = -1; T = prevT = audio.currentTime; if (sceneAt(T) < 2) BEDS.forEach(B => resetBed(B.b)); });
 // keys: arrows move between scenes (forward only once your turn is done), space plays and pauses
 document.addEventListener('keydown', e => {
-  if (!started || e.target.closest?.('input, textarea, [contenteditable], dialog')) return;
+  if (!started || exited) return;
   if (e.key === 'Escape' && !rates.hidden) { drawer(false); rateBtn.focus(); return; }
+  if (e.key === 'Escape' && !txEl.hidden) { transcript(false); txBtn.focus(); return; }
+  // never take keys from fields, open panels or the assistant
+  if (e.target.closest?.('input, textarea, select, [contenteditable], dialog, details, .film-tx, .film-end, .film-rates') || !e.target.closest?.('.film') && e.target !== document.body) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); if (unlocked() && atEnd(S[sceneAt(T)], sceneAt(T))) go(sceneAt(T) + 1); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(sceneAt(T) - 1); }
   else if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); pp.click(); }
@@ -634,7 +697,7 @@ document.addEventListener('keydown', e => {
 // speed drawer
 const drawer = open => { rates.hidden = !open; rateBtn.setAttribute('aria-expanded', String(open)); if (!open) return;
   const r = rateBtn.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  rates.style.left = `${r.left - sr.left + r.width / 2}px`; rates.style.bottom = `${sr.bottom - bar.getBoundingClientRect().top + 8}px`;
+  rates.style.left = `${r.left - sr.left + r.width / 2}px`; above(rates);
   rates.querySelector('[aria-checked=true]').focus(); };
 rateBtn.addEventListener('click', () => drawer(rates.hidden));
 rates.addEventListener('click', e => { const b = e.target.closest('[data-rate]'); if (!b) return;
@@ -644,10 +707,15 @@ document.addEventListener('pointerdown', e => { if (!rates.hidden && !rates.cont
 
 // ---------- the microphone: blow or say hi. Only the loudness is used, on this device. ----------
 let mic = null;
+let micAsk = false;
 $('.film-mic').addEventListener('click', async () => {
-  ac ??= new AudioContext();
+  if (mic || micAsk) return; // already listening, or still waiting on the permission prompt
+  ac ??= new AudioContext(); const g = gateGen; micAsk = true;
   try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('no mic API');
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+    // they started, skipped or left while the prompt was up: let the mic go straight away
+    if (g !== gateGen) { stream.getTracks().forEach(t => t.stop()); return; }
     const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
     const buf = new Float32Array(an.fftSize); let floor = 0, n = 0, blown = 0, t0 = performance.now(), tp = t0;
     mic = { stream, raf: 0 }; meter.hidden = false; $('.film-gate-t').innerHTML = 'Now blow, or say <b>hi!</b>';
@@ -662,25 +730,29 @@ $('.film-mic').addEventListener('click', async () => {
       mic.raf = requestAnimationFrame(listen);
     };
     listen();
-  } catch { $('.film-gate-t').textContent = 'No microphone? No problem.'; $('.film-mic').hidden = true; }
+  } catch { if (g === gateGen) { $('.film-gate-t').textContent = 'No microphone? No problem. Press Start film.'; $('.film-mic').hidden = true; } }
+  finally { micAsk = false; }
 });
 function stopMic() { if (!mic) return; cancelAnimationFrame(mic.raf); mic.stream.getTracks().forEach(t => t.stop()); mic = null; wind = 0; }
+addEventListener('pagehide', stopMic);
 
 // ---------- load ----------
 new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-theme', 'data-font'] });
 fit(); colors(); requestAnimationFrame(frame);
 fetch('/makersights/narration.json').then(r => r.json()).then(n => {
-  nar = n; audio = new Audio('/makersights/narration.mp3'); audio.preload = 'auto';
+  nar = n; audio = new Audio('/makersights/narration.mp3'); audio.preload = 'auto'; audio.muted = muted;
   const sc0 = nar.cues.filter(c => c.do.startsWith('scroll:'));
   // each scene ends a breath after its last word (never into the next scene's first word); the next one starts right after
   S = sc0.map((c, i) => ({ id: SCENES[c.do.slice(7)], a: i ? c.t : 0, b: 1e9, end: 1e9 }));
   S.forEach((sc, i) => { if (!i) return; const ws = nar.words, prev = S[i - 1];
-    let k = -1; ws.forEach((w, j) => { if (/[.!?]$/.test(w.w) && j < ws.length - 1 && (k < 0 || Math.abs(w.e - sc.a) < Math.abs(ws[k].e - sc.a))) k = j; });
-    prev.end = Math.min(ws[k].e + .3, ws[k + 1].s - .02); sc.a = prev.end + .01; prev.b = sc.a; });
-  document.querySelector('.film-transcript p').textContent = nar.words.map(w => w.w).join(' ');
+    // the last full sentence before the next scene's first word (narration.mjs puts each scroll cue 0.5 s before its word)
+    let k = ws.findIndex(w => w.s >= sc.a + .45) - 1; while (k > 0 && !/[.!?]["”’)]*$/.test(ws[k].w)) k--;
+    // fade from the end of the last word across the pause, stopping just before the next scene's first word
+    prev.fade = ws[k].e; prev.end = Math.max(prev.fade + .1, Math.min(prev.fade + .45, ws[k + 1].s - .05)); sc.a = prev.end + .01; prev.b = sc.a; });
   audio.addEventListener('loadedmetadata', () => { seekEl.max = String(audio.duration); });
   audio.addEventListener('play', () => setPlaying(true));
   audio.addEventListener('pause', () => setPlaying(false));
   audio.addEventListener('ended', () => { delete document.documentElement.dataset.tour; });
+  audio.addEventListener('error', () => { if (!exited) $('.film-gate-t').textContent = 'The film didn’t load. Skip to my work, or try the written version.'; });
   if (waiting) start();
-}).catch(() => { $('.film-gate-t').textContent = 'The film didn’t load. Try the written version instead.'; });
+}).catch(() => { $('.film-gate-t').textContent = 'The film didn’t load. Skip to my work, or try the written version.'; $('.film-start').hidden = true; });

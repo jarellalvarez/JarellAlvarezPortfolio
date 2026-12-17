@@ -32,8 +32,8 @@ const nudges = [
 const steps = ['Collect', 'Make sense of it', 'Show options', 'Decide and share'];
 const lanes = [
   ['My mattress', null, ['Ten-plus tabs, reviews, Reddit and a trip to Sleep Country', 'My own headings and a list of what I actually needed', '14 mattresses, side by side', 'One mattress. No regrets (so far).']],
-  ['Copperleaf', '/work/copperleaf/', ['23 interviews and test sessions with internal users', 'Found where people got stuck, and set a usability baseline (SUS 64.7)', '23 rough ideas, narrowed to 3 tested directions', 'Shipped a guide in the product first, and tried the assistant with no developer time']],
-  ['At MakerSights, I’d', null, ['Gather consumer signal, human and synthetic', 'Group it into themes, with the source attached', 'Turn it into concepts a team can react to', 'Recommend one, and name what still needs validating']],
+  ['Copperleaf', '/work/copperleaf/', ['Researched where people got stuck building value models', 'Explored different ideas', 'Tested them using tools we already had', 'Worked with engineering to refine the most promising direction']],
+  ['At MakerSights, I’d', null, ['Gather consumer signal, human and synthetic', 'Group it into themes, with the source attached', 'Turn it into concepts a team can react to', 'Recommend one, and name what we might explore further']],
 ];
 ---
 <Page title="Hi MakerSights, I'm Jarell" description="A short, interactive introduction for MakerSights." noindex cta={false}>
@@ -139,8 +139,8 @@ const lanes = [
               <li><span class="ms-src syn">Synthetic</span>Illustrative synthetic feedback: Concept B appears promising.</li>
             </ul>
           </details>
-          <p class="ms-limit"><span class="ms-hl" id="ms-limit-t"><strong>Limitation:</strong> A synthetic prediction is not observed customer demand. Validate with actual customers before committing.</span></p>
-          <button type="button" class="btn ms-mark" id="ms-markbtn" aria-pressed="false">Mark for validation</button>
+          <p class="ms-limit"><span class="ms-hl" id="ms-limit-t"><strong>Where it comes from:</strong> each insight shows its source, how much confidence to place in it, and what we might want to explore further.</span></p>
+          <button type="button" class="btn ms-mark" id="ms-markbtn" aria-pressed="false">Mark to explore further</button>
           <p class="ms-status" aria-live="polite"></p>
         </div>
       </div>
@@ -166,7 +166,7 @@ const lanes = [
             {cells.map((c, j) => <p class="ms-cellbox" data-step={j + 1} style={`--c:${j};--l:${l}`}><span class="ms-steplabel">{steps[j]}</span>{c}</p>)}
           </div>)}
       </div>
-      <p class="ms-fine">Copperleaf numbers are from my case study. The MakerSights row is how I'd expect to work, not how your team works today.</p>
+      <p class="ms-fine">Copperleaf details are from my case study. The MakerSights row is how I'd expect to work, not how your team works today.</p>
     </section>
 
     <section class="ms-sec" id="ms-talk" aria-labelledby="ms-h6">
@@ -176,17 +176,17 @@ const lanes = [
         <li style="--c:0" data-talk="1">
           <div class="ms-viz ms-viz-rough" aria-hidden="true"><i></i><i></i><i></i></div>
           <h3>Show rough work early</h3>
-          <p>People react more honestly to a sketch than a polished screen. At Copperleaf I put 23 quick ideas in front of the team so we could cut and combine before building anything.</p>
+          <p>People react more honestly to a sketch than a polished screen. At Copperleaf I put quick, rough ideas in front of the team so we could cut and combine before building anything.</p>
         </li>
         <li style="--c:1" data-talk="2">
-          <div class="ms-viz ms-viz-ev" aria-hidden="true"><span class="ms-claim">Concept B</span><span class="ms-chip">23 sessions</span><span class="ms-chip">SUS 64.7</span></div>
+          <div class="ms-viz ms-viz-ev" aria-hidden="true"><span class="ms-claim">Concept B</span><span class="ms-chip">Reviews</span><span class="ms-chip">Survey</span></div>
           <h3>Put the evidence next to the claim</h3>
           <p>A recommendation travels further when its source travels with it: who said it, how many people, and what we measured.</p>
         </li>
         <li style="--c:2" data-talk="3">
           <div class="ms-viz ms-viz-conf" aria-hidden="true"><span><i></i></span><small>Confidence</small></div>
           <h3>Say what we don't know yet</h3>
-          <p>Naming the limit early builds trust. It's how I'd treat synthetic feedback too: a useful signal, then a real customer check.</p>
+          <p>Naming the limit early builds trust. It's how I'd treat any insight, synthetic or not: say where it came from and what we'd still want to explore.</p>
         </li>
       </ol>
     </section>
@@ -259,8 +259,8 @@ const lanes = [
   // local, reversible state only: nothing is saved or sent
   const mark = document.querySelector<HTMLButtonElement>('.ms-mark')!, status = document.querySelector('.ms-status')!;
   function setMark(on: boolean) {
-    mark.setAttribute('aria-pressed', String(on)); mark.textContent = on ? 'Marked for validation ✓' : 'Mark for validation';
-    status.textContent = on ? 'Flagged for a real customer study before anyone commits. (Just on this page, nothing is sent.)' : '';
+    mark.setAttribute('aria-pressed', String(on)); mark.textContent = on ? 'Marked to explore further ✓' : 'Mark to explore further';
+    status.textContent = on ? 'Marked as something to explore further. (Just on this page, nothing is sent.)' : '';
   }
   mark.addEventListener('click', () => setMark(mark.getAttribute('aria-pressed') !== 'true'));
 

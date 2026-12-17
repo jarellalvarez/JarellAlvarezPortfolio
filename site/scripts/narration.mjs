@@ -6,7 +6,7 @@
 //
 // Reads narration/<page>.md (the script, with [[cue]] tags before the word they fire on).
 // Writes public/<page>/narration.mp3 and public/<page>/narration.json. Work files go to narration/build/.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -81,19 +81,30 @@ if (process.argv[1] === import.meta.filename) {
     ff(['-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=7', '-ar', '44100', voice]);
     timed = parts;
   } else {
-    // clean: rumble, hiss, harsh s, even level; then cut every pause longer than 0.35s down to 0.25s
+    // light touch, so a good mic still sounds like itself: rumble cut, long pauses shortened (over 0.7s down to 0.5s), gentle evening-out, level.
+    // shortcut: no noise reduction or de-essing; a noisy room recording would need afftdn=nf=-25 and deesser back
     ff(['-i', input, '-af', [
-      'highpass=f=80', 'afftdn=nf=-25', 'deesser',
-      'silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB:stop_silence=0.25',
-      'acompressor=threshold=-20dB:ratio=3:attack=5:release=80', 'loudnorm=I=-16:TP=-1.5:LRA=7',
+      'highpass=f=70',
+      'silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.7:stop_threshold=-45dB:stop_silence=0.5',
+      'acompressor=threshold=-18dB:ratio=1.8:attack=15:release=150', 'loudnorm=I=-16:TP=-1.5:LRA=9',
     ].join(','), '-ar', '44100', '-ac', '1', voice]);
     const model = process.env.WHISPER_MODEL || join(homedir(), '.cache/whisper/ggml-base.en.bin');
     if (!existsSync(model)) { console.error(`No whisper model at ${model}. Set WHISPER_MODEL.`); process.exit(1); }
-    const w16 = join(work, 'voice16k.wav'); ff(['-i', voice, '-ar', '16000', '-ac', '1', w16]);
+    // whisper keeps its place better on a denoised copy; the denoising is only for timing and never reaches the mp3
+    const w16 = join(work, 'voice16k.wav'); ff(['-i', voice, '-af', 'afftdn=nf=-25', '-ar', '16000', '-ac', '1', w16]);
     run('whisper-cli', ['-m', model, '-f', w16, '-ml', '1', '-sow', '-oj', '-of', join(work, 'heard'), '-np']);
     const heard = JSON.parse(readFileSync(join(work, 'heard.json'), 'utf8')).transcription
       .map(x => ({ w: x.text.trim(), s: x.offsets.from / 1000, e: x.offsets.to / 1000 })).filter(x => norm(x.w));
     timed = align(words, heard);
+    // whisper's word times drift (up to ~0.5s) around pauses, so a scene stopped in the gap or clipped the next word.
+    // At each sentence end, snap to the real pause in the voice: the sentence ends where the silence starts, the next one begins where it ends.
+    const log = spawnSync('ffmpeg', ['-hide_banner', '-i', voice, '-af', 'silencedetect=n=-38dB:d=0.12', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+    const gaps = [...log.matchAll(/silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)/g)].map(m => [+m[1], +m[2]]);
+    timed.forEach((w, i) => {
+      const nx = timed[i + 1]; if (!nx || !/[.?!]["”’)]*$/.test(w.w)) return;
+      const g = gaps.filter(([a]) => a > w.s - .6 && a < nx.s + .2).sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
+      if (g) { w.e = g[0]; nx.s = Math.max(nx.s, g[1]); }
+    });
     const hit = timed.filter((w, i) => heard.some(h => norm(h.w) === norm(w.w))).length;
     console.log(`aligned: ${hit} of ${words.length} script words heard`);
   }
@@ -120,7 +131,7 @@ if (process.argv[1] === import.meta.filename) {
   const mp3 = join(out, 'narration.mp3');
   ff(['-i', voice, '-i', music, '-filter_complex',
     `[0:a]adelay=${LEAD * 1000}:all=1,apad,asplit=2[v][key];[1:a][key]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=700[m];[v][m]amix=inputs=2:normalize=0:duration=shortest,aformat=channel_layouts=stereo`,
-    '-c:a', 'libmp3lame', '-b:a', '128k', mp3]);
+    '-c:a', 'libmp3lame', '-b:a', '192k', mp3]);
 
   if (input === '--remix') { console.log(`remixed ${mp3} (${dur(mp3).toFixed(1)}s)`); process.exit(0); }
   const r = x => Math.round(x * 1000) / 1000;
