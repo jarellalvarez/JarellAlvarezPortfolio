@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.290 --> 00:00:01.500
+Hey, I’m Jarell.
+
+00:00:01.500 --> 00:00:04.450
+Recently, I’ve developed a bit of an
+obsession with building things.
+
+00:00:04.450 --> 00:00:06.520
+If I have an idea for an app, a tool,
+
+00:00:06.520 --> 00:00:09.000
+or even something that could save me a
+few minutes every day,
+
+00:00:09.000 --> 00:00:11.180
+chances are I’m already opening up Claude
+Code or Codex
+
+00:00:11.180 --> 00:00:12.630
+to see if I can build it.
+
+00:00:12.630 --> 00:00:14.750
+I built my own interview prep app,
+
+00:00:14.750 --> 00:00:16.520
+experimented with Chrome extensions,
+
+00:00:16.520 --> 00:00:20.030
+and even created interactive experiences
+for my students at BCIT.
+
+00:00:20.030 --> 00:00:22.030
+And the more I experiment with
+AI agents,
+
+00:00:22.030 --> 00:00:25.280
+the more I find myself asking a really
+interesting question.
+
+00:00:25.280 --> 00:00:28.200
+How much access am I actually comfortable
+giving them?
+
+00:00:28.200 --> 00:00:31.240
+Let’s say I want an agent to help me
+update my portfolio.
+
+00:00:31.240 --> 00:00:33.490
+It probably needs access to my
+project files,
+
+00:00:33.490 --> 00:00:35.225
+maybe my GitHub repository.
+
+00:00:35.225 --> 00:00:38.430
+Does it need access to everything else on
+my computer?
+
+00:00:38.430 --> 00:00:40.520
+And what happens when I have
+multiple agents
+
+00:00:40.520 --> 00:00:42.810
+working on different things at the
+same time?
+
+00:00:42.810 --> 00:00:45.250
+Now, imagine that across an entire
+organization.
+
+00:00:45.250 --> 00:00:47.350
+That’s what caught my attention about
+Tailscale,
+
+00:00:47.350 --> 00:00:49.370
+and specifically Aperture.
+
+00:00:49.370 --> 00:00:52.520
+At Copperleaf, I spent years designing
+tools that help people
+
+00:00:52.520 --> 00:00:56.700
+understand and configure complex decision
+models without writing code.
+
+00:00:56.700 --> 00:01:00.090
+And today at MAVI, I’m exploring how AI
+can change
+
+00:01:00.090 --> 00:01:03.120
+both the products we design and the way
+we design them.
+
+00:01:03.120 --> 00:01:05.700
+I’m genuinely curious about how we can
+give people
+
+00:01:05.700 --> 00:01:08.070
+the confidence to embrace these
+technologies
+
+00:01:08.070 --> 00:01:10.530
+while keeping them in control of what
+they’re allowing.
+
+00:01:10.530 --> 00:01:13.030
+So I thought, why just tell
+them about it
+
+00:01:13.030 --> 00:01:14.510
+when I could build something for you
+to explore?
+
+00:01:14.510 --> 00:01:15.700
+Thanks for stopping by.
+
+00:01:15.700 --> 00:01:16.640
+I’d love to hear what you think.
+

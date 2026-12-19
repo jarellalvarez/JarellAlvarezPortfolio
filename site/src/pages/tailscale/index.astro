@@ -1,0 +1,209 @@
+---
+import Page from '../../layouts/Page.astro';
+import InterviewPhone from '../../components/InterviewPhone.astro';
+import script from '../../../narration/tailscale.md?raw';
+const transcript=script.replace(/\[\[[^\]]*\]\]/g,'').replace(/\s+/g,' ').trim();
+const projects=[
+  {name:'Copperleaf',slug:'copperleaf',title:'Building a model without writing code',copy:'At Copperleaf, I helped design Framework Designer. People had to understand how the pieces of a decision model fit together before they could configure one. We explored a guide that showed people where to go next.',views:[['Navigation guide','copperleaf/navigation-guide','Framework Designer navigation guide with links to configuration steps'],['Value model','copperleaf/value-model','Decision tree in the Copperleaf value model editor']]},
+  {name:'MAVI',slug:'mavi',title:'Keeping the reviewer in charge',copy:'At MAVI, I design tools for people on both sides of the hiring process. A summary can help someone get up to speed on a candidate. If it gets a detail wrong, the person reviewing it needs a way to fix it. That’s why I designed summaries customers can edit.',views:[['Dashboard','mavi/hifi-dashboard','Hiring dashboard with open opportunities and team activity'],['Candidates','mavi/hifi-candidates','Candidate pipeline grouped by stage'],['Profile','mavi/hifi-profile','A candidate profile in the customer portal']]}
+];
+const resources=['Project page','Whole repository','Entire computer'];
+---
+<Page title="How much access is too much? | Jarell Alvarez" description="A personal introduction for Tailscale. Try my interview prep app and decide what a portfolio agent can reach." noindex cta={false}>
+  <article data-guide-hello={JSON.stringify(['Welcome, Tailscale team! Try Jarell’s practice app or ask me about his work.'])}>
+    <section class="hero ts-intro">
+      <div>
+        <p class="eyebrow">A little introduction for Tailscale</p>
+        <h1 class="page-title">How much access is too much?</h1>
+        <p class="lead">Hey, I’m Jarell. Lately, if I have an idea for a tool that could save me a few minutes a day, I’m already opening Claude Code or Codex to see if I can build it.</p>
+        <p>One of those ideas was Interview Prep. I remember my projects better when I explain them out loud, so I built a little app to help me practise. Try a card from the sample deck.</p>
+        <div class="actions"><button class="btn primary try-prep">Try Interview Prep</button><a class="btn" href="/tailscale/film/"><span aria-hidden="true">▶</span> Watch the film</a></div>
+        <details><summary>Read the recording transcript</summary><p>{transcript}</p></details>
+      </div>
+      <div class="preview">
+        <div class="mini" aria-hidden="true" inert>
+          <iframe src="/tailscale/interview-prep.html" title="Interview Prep home screen" tabindex="-1" allow="camera 'none'; microphone 'none'"></iframe>
+        </div>
+        <button class="cover try-prep" aria-label="Open Interview Prep in a phone preview"></button>
+      </div>
+    </section>
+    <section id="access">
+      <p class="eyebrow">A small experiment</p>
+      <h2>What would you let an agent change?</h2>
+      <p>I’ve also experimented with Chrome extensions and built interactive experiences for my students at BCIT. Each time I hand off a task, I have to decide how much of my work to share.</p>
+      <p>Say I want an agent to update a single page in my portfolio. Turn access on or off below and see what else comes along with it.</p>
+      <div class="panel">
+        <div class="window"><i></i><i></i><i></i><b>Portfolio update</b><button class="reset">Reset</button></div>
+        <div class="map">
+          <div class="agent">
+            <svg viewBox="0 0 132 118" aria-hidden="true"><path d="M66 9v27" stroke="currentColor" stroke-width="6"/><circle cx="66" cy="10" r="8"/><rect x="4" y="30" width="124" height="84" rx="28"/><rect x="16" y="42" width="100" height="60" rx="20" fill="var(--bg)"/><g class="eyes"><rect x="40" y="59" width="10" height="25" rx="5"/><rect x="82" y="59" width="10" height="25" rx="5"/></g></svg>
+            <b>My agent</b>
+          </div>
+          <svg class="wires" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true">{[40,120,200].map(y=><path d={`M0 120 C100 120 100 ${y} 200 ${y}`}/>)}</svg>
+          <fieldset aria-label="Files the agent can edit">
+            {resources.map((name,i)=><label><input type="checkbox" checked={i===0}/><span>{name}</span><i></i></label>)}
+          </fieldset>
+        </div>
+        <div class="result"><p role="status"></p><button class="btn revoke">Revoke access</button></div>
+      </div>
+      <small>This is a simulation. It can’t access your files.</small>
+    </section>
+    <section id="team">
+      <h2>Now imagine a whole team.</h2>
+      <p>What happens when one agent edits my site and another updates my practice deck? Try switching from shared access to separate workspaces. Follow the lines to see where each agent can go.</p>
+      <div class="network">
+        <div class="choices" role="group" aria-label="Agent access">
+          <button aria-pressed="true">Shared access</button><button aria-pressed="false">Separate workspaces</button>
+        </div>
+        <div class="graph">
+          <b>Site agent</b><b>Study agent</b>
+          <svg aria-hidden="true" viewBox="0 0 240 160" preserveAspectRatio="none"><path d="M0 40H240M0 120H240"/><path class="cross" d="M0 40C120 40 120 120 240 120M0 120C120 120 120 40 240 40"/></svg>
+          <b>Portfolio</b><b>Practice deck</b>
+        </div>
+        <p role="status">Both agents can edit both projects.</p>
+      </div>
+      <p>That’s what caught my attention about Tailscale and Aperture. I’m curious how we can help someone understand what they’ve allowed, especially when one decision affects a whole organization.</p>
+    </section>
+    <section id="work">
+      <p class="eyebrow">From my portfolio</p>
+      <h2>Two places I’ve worked through that question.</h2>
+      <div class="choices projects" role="group" aria-label="Choose a case study">
+        {projects.map((p,i)=><button aria-pressed={i===0?'true':'false'}>{p.name}</button>)}
+      </div>
+      {projects.map((p,i)=><div class="study" hidden={i!==0}>
+        <h3>{p.title}</h3><p>{p.copy}</p>
+        <div class="laptop">
+          <div class="screen">
+            <div class="window"><i></i><i></i><i></i><b>{p.name}</b></div>
+            {p.views.map(([label,file,alt],j)=><a href={'/work/'+p.slug+'/'} hidden={j!==0} aria-label={'Open '+p.name+' case study from '+label}><img decoding="async" src={'/work/'+file+'.webp'} alt={alt}/></a>)}
+          </div>
+        </div>
+        <div class="choices views" role="group" aria-label={'Explore '+p.name+' screens'}>{p.views.map(([label],j)=><button aria-pressed={j===0?'true':'false'}>{label}</button>)}</div>
+        <a class="more" href={'/work/'+p.slug+'/'}>Read the {p.name} case study →</a>
+      </div>)}
+    </section>
+    <section class="finish">
+      <h2>What would you build?</h2>
+      <p>I’d love to hear where you’d draw the line between letting an agent get on with a task and asking it to check in first.</p>
+      <div class="actions"><button class="btn primary try-prep">Try Interview Prep</button><button class="btn ask-jarell">Ask my AI assistant</button><a class="btn" href="/work/">See all my work</a></div>
+    </section>
+    <InterviewPhone />
+  </article>
+</Page>
+<script>
+  const article=document.querySelector('article')!;
+  const dialog=article.querySelector('dialog')!;
+  article.querySelectorAll('.try-prep').forEach(b=>b.addEventListener('click',()=>dialog.dispatchEvent(new Event('prep:open'))));
+  article.querySelector('.ask-jarell')!.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('guide:ask',{detail:{}})));
+  const boxes=[...article.querySelectorAll<HTMLInputElement>('.map input')];
+  const wires=article.querySelectorAll('.wires path');
+  const revoke=article.querySelector<HTMLButtonElement>('.revoke')!;
+  function render(){
+    const scope=boxes.map(b=>b.checked).lastIndexOf(true);
+    wires.forEach((p,i)=>p.classList.toggle('on',i<=scope));
+    article.querySelector('.result p')!.textContent=['Access removed. The agent can’t edit the page.','The agent can edit just the project page.','The agent can also change other projects in the repository.','The agent can reach unrelated files on the computer, too.'][scope+1];
+    revoke.disabled=scope<0;
+  }
+  boxes.forEach((box,i)=>box.onchange=()=>{
+    boxes.forEach((b,j)=>{if(box.checked?j<i:j>i)b.checked=box.checked});
+    render();
+  });
+  revoke.onclick=()=>{boxes.forEach(b=>b.checked=false);render();boxes[0].focus()};
+  article.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{boxes.forEach((b,i)=>b.checked=i===0);render()};
+  render();
+  function choices(group:Element,update:(i:number)=>void){
+    const buttons=group.querySelectorAll('button');
+    buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));update(i)});
+  }
+  const network=article.querySelector('.network')!;
+  choices(network.querySelector('.choices')!,i=>{
+    network.classList.toggle('split',i===1);
+    network.querySelector('p')!.textContent=i?'Each agent can edit only its own project.':'Both agents can edit both projects.';
+  });
+  const studies=article.querySelectorAll<HTMLElement>('.study');
+  choices(article.querySelector('.projects')!,i=>studies.forEach((s,j)=>s.hidden=i!==j));
+  studies.forEach(s=>choices(s.querySelector('.views')!,i=>s.querySelectorAll('a:not(.more)').forEach((a,j)=>a.hidden=i!==j)));
+</script>
+<style>
+  section+section{margin-top:clamp(4rem,9vw,7rem)}
+  .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:center}
+  .eyebrow,small{color:var(--ink-2);font-size:.9rem;font-weight:550}
+  h1{margin-bottom:1.5rem}
+  h2,h3{font:var(--hw) clamp(2rem,4vw,3.4rem)/1.1 var(--display);letter-spacing:-.035em;max-width:24ch;text-wrap:balance;margin-bottom:1.3rem}
+  h3{font-size:clamp(1.45rem,3vw,2rem);max-width:36ch;margin-top:2rem}
+  p{max-width:63ch;margin-bottom:1rem;text-wrap:pretty}
+  .lead{font-size:var(--t-1);line-height:1.5}
+  .actions,.choices{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:1.5rem 0}
+  button,summary{cursor:pointer}
+  .actions .primary,.choices [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  summary,.more{font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:.65rem 0}
+  details p{font-size:1rem}
+  .preview{position:relative;isolation:isolate;display:grid;place-items:center;min-height:535px}
+  .preview::before{content:"";position:absolute;inset:1% -4%;background:radial-gradient(var(--line) 1.4px,transparent 1.5px) 50%/17px 17px;mask-image:radial-gradient(ellipse,black 53%,transparent 75%);z-index:-1}
+  .mini{width:260px;height:515px;background:#f8f7f4;border:7px solid #131314;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #8a8b90,0 25px 52px -12px #0005;transform:rotate(5deg);transition:transform .4s var(--ease-out)}
+  .mini::before,.mini::after{content:"";display:block;width:65px;height:14px;background:#111;margin:6px auto;border-radius:99px}
+  .mini::after{width:82px;height:3px;margin-top:-2px}
+  .mini iframe{border:0;width:375px;height:710px;display:block;transform:scale(.656);transform-origin:top left;margin-bottom:-244px}
+  .cover{position:absolute;inset:0;background:transparent;border:none;border-radius:35px}
+  .preview:is(:hover,:focus-within) .mini{transform:rotate(0) translateY(-6px)}
+  .panel,.network{margin:2rem 0 .6rem;border-radius:var(--r-card);border:1px solid var(--line);overflow:hidden;background:var(--surface)}
+  .window{display:flex;align-items:center;gap:6px;padding:.6rem 1.2rem;background:color-mix(in srgb,var(--ink) 5%,var(--surface));font-size:.875rem}
+  .window i{width:10px;height:10px;background:var(--line);border-radius:50%}
+  .window i:first-child{background:var(--pop)}
+  .window b{margin-left:.65rem}
+  .reset{border:none;background:none;margin-left:auto;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+  .map{display:grid;grid-template-columns:24% 31% 45%;align-items:center;padding:2rem 7%;background:radial-gradient(var(--line) 1px,transparent 1.2px) 0 0 / 19px 19px}
+  .agent{display:grid;justify-items:center;gap:.6rem}
+  .agent svg{width:min(100%,124px);color:var(--pop);fill:currentColor;filter:drop-shadow(0 6px 12px #0001)}
+  .agent svg rect:first-of-type{stroke:var(--ink);stroke-width:2}
+  .map:has(input:checked) .eyes{transform:translateX(5px)}
+  .eyes{transition:transform .3s}
+  fieldset{min-width:0;display:grid;grid-template-rows:repeat(3,80px);align-items:center;border:0;padding:0;margin:0}
+  label,.graph b{display:flex;align-items:center;justify-content:space-between;background:var(--surface);min-height:60px;padding:.6rem 1rem;border:1.5px solid var(--line);border-radius:16px;font-weight:600;cursor:pointer;position:relative}
+  label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+  label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+  label i{flex:none;width:42px;height:25px;background:var(--line);border-radius:20px;padding:4px}
+  label i::after{content:"";background:var(--ink);display:block;width:17px;height:17px;border-radius:50%;transition:transform .2s}
+  label:has(:checked){border-color:var(--pop)}
+  input:checked~i{background:var(--pop)}
+  input:checked~i::after{transform:translateX(17px);background:var(--bg)}
+  .wires,.graph svg{width:100%;height:240px;overflow:visible}
+  .wires path,.graph path{stroke:var(--line);stroke-width:2.5px;fill:none;vector-effect:non-scaling-stroke}
+  .wires path.on,.graph path{stroke:var(--pop);stroke-dasharray:8 6;animation:flow 1.2s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-28}}
+  .result{display:flex;align-items:center;gap:1rem;justify-content:space-between;border-top:1px solid var(--line);padding:1.2rem}
+  .result p,.network p{margin:0;font-weight:550}
+  .result button{flex:none}.result button:disabled{opacity:.5;cursor:default}
+  .network{padding:1.5rem 4%;margin-bottom:1.5rem;text-align:center}
+  .network p{margin:auto}.network .choices,.views{justify-content:center;margin:0}
+  .choices button{min-height:44px;padding:0 1rem;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;font-weight:600}
+  .choices button:hover{border-color:var(--ink)}
+  .graph{display:grid;grid-template-columns:27% 46% 27%;grid-template-rows:80px 80px;align-items:center;margin:1.5rem auto;max-width:44rem;grid-auto-flow:column}
+  .graph svg{height:160px;grid-column:2;grid-row:1/3}
+  .graph b{justify-content:center;cursor:default}
+  .cross{transition:opacity .25s}.split .cross{opacity:0}
+  .laptop{max-width:52rem;margin:2.2rem auto 1.5rem}
+  .screen{margin:auto;width:90%;border:clamp(5px,1vw,12px) solid #1c1c1f;border-radius:18px 18px 4px 4px;overflow:hidden;background:white;box-shadow:0 0 0 2px #919195}
+  .screen .window{background:#e6e6e7;color:#363636;padding:.5rem .8rem}
+  .screen .window i{background:#aaa}
+  .screen a,.screen img{display:block;width:100%;aspect-ratio:1.6;object-fit:contain}
+  .laptop::after{content:"";display:block;position:relative;width:100%;height:clamp(10px,2vw,20px);background:linear-gradient(90deg,transparent 42%,#5556 42% 58%,transparent 58%) center top / 100% 40% no-repeat,linear-gradient(#d3d3d6,#a9a9ae 55%,#68686e);border-radius:2px 2px 45px 45px;box-shadow:0 12px 16px #0002}
+  .more{display:table;margin:1rem auto}
+  .finish{padding-bottom:3rem}
+  @media(max-width:760px){
+    .hero{grid-template-columns:1fr;gap:1.2rem}.preview{min-height:500px}.mini{transform:rotate(3deg) scale(.92)}
+    .map{grid-template-columns:23% 15% 62%;padding:1rem 4%}
+    .agent b,.graph b,label,.choices button{font-size:.85rem}
+    .graph{grid-template-columns:36% 28% 36%}
+    .graph b,label{padding:.4rem .5rem;line-height:1.25}
+    .result{flex-wrap:wrap;padding:1rem}.choices button{padding:0 .75rem}
+    .screen{width:96%;border-radius:10px 10px 2px 2px}.screen .window{font-size:.7rem;padding:.25rem .55rem}
+    .screen .window i{width:6px;height:6px}
+    .actions{gap:.5rem}.actions .btn{padding-inline:.85rem;font-size:.875rem}
+  }
+  @media(prefers-reduced-motion:reduce){.wires path.on,.graph path{animation:none}.mini,.eyes,.cross,label i::after{transition:none}.preview:is(:hover,:focus-within) .mini{transform:none}}
+</style>
+
+<style is:global>
+  @media(max-width:760px){html:has(.ts-intro) .gsay{display:none}}
+</style>

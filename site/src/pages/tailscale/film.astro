@@ -1,0 +1,247 @@
+---
+// Unlisted Tailscale film. The narration and all local practice data live separately from MakerSights.
+import InterviewPhone from '../../components/InterviewPhone.astro';
+import Page from '../../layouts/Page.astro';
+import { studies } from '../../lib/content.mjs';
+import { mid } from '../../lib/previews.mjs';
+const work = ['copperleaf', 'ui-avenue', 'mavi'].map(s => studies().find(m => m.slug === s)).filter(Boolean);
+import script from '../../../narration/tailscale.md?raw';
+const hello = ["Welcome, Tailscale team! Watch Jarell’s film, try his interview prep app or ask me about his work."];
+// the full transcript, readable without the recording or any script: the narration text minus its cue tags
+const transcript = script.replace(/\[\[[^\]]*\]\]/g, '').split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+// why each case study is worth a Tailscale reader's time
+const why = { copperleaf: 'Configuring decision models', 'ui-avenue': 'Building an analytics product', mavi: 'Reviewing AI summaries' };
+---
+<Page title="Tailscale, meet Jarell" description="A short, narrated and interactive introduction for Tailscale." noindex cta={false}>
+  <script is:inline>document.documentElement.dataset.theme="dark";document.documentElement.dataset.lockTheme="1"</script>
+  <section class="film" aria-label="A narrated, interactive introduction for Tailscale" data-guide-hello={JSON.stringify(hello)}>
+    <canvas aria-hidden="true"></canvas>
+    <p class="film-sr" aria-live="polite"></p>
+
+    <div class="film-gate">
+      <span class="film-kick">Step 1</span>
+      <p class="film-gate-t">Press Start film to clear my tabs,<br />or blow into your mic.</p>
+      <div class="film-gate-b">
+        <button type="button" class="btn film-start">Start film</button>
+        <button type="button" class="film-sec film-mic">Use my microphone</button>
+        <button type="button" class="film-sec film-work">Skip to my work</button>
+      </div>
+      <div class="film-meter" hidden><span></span></div>
+      <small>The film is narrated, so turn your sound on (you can mute it anytime). The mic is optional: only its loudness is used, on this device, and nothing is recorded or sent.</small>
+    </div>
+
+    <a class="film-home" href="/" aria-label="Jarell Alvarez, home"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11 12 4l9 7M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Jarell Alvarez</span></a>
+    <div class="film-tr">
+      <button type="button" class="film-work film-work-top" hidden>Skip to my work</button>
+      <a class="film-written" href="/tailscale/"><span class="lg">View written version</span><span class="sm">Written</span></a>
+    </div>
+
+    <!-- the scene's name and what to do in it: always at the top, above the drawing -->
+    <InterviewPhone />
+    <button type="button" class="demo-launch try-prep" hidden>Try Interview Prep</button>
+    <div class="film-top">
+      <div class="film-task" role="group" aria-label="This scene" hidden>
+        <h2 class="film-scene" tabindex="-1"></h2>
+        <p aria-live="polite"></p>
+        <div class="film-task-b">
+          <button type="button" class="film-act"></button>
+          <button type="button" class="film-go" hidden>Next point →</button>
+          <button type="button" class="film-sec film-skipg">Skip this game</button>
+          <button type="button" class="film-sec film-replay">Replay scene</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- captions sit low, just above the player, so they're easy to follow without covering the scene -->
+    <p class="film-cc" aria-hidden="true"><span></span></p>
+
+    <div class="film-end" hidden>
+      <p class="film-thanks" hidden>Thanks for getting to know me.</p>
+      <h2 class="film-end-h" tabindex="-1">Where I’d start, Tailscale team</h2>
+      <p class="film-why" hidden>I use AI agents to build my own tools. Deciding what each agent should be able to do is what drew me to Aperture. Here’s how I’ve approached similar decisions in enterprise software.</p>
+      <div class="film-cards">
+        {work.map(m => (
+          <a class="film-card" href={`/work/${m.slug}/`}>
+            {m.preview ? <img src={mid(m.preview)} alt="" loading="lazy" /> : <span class="film-pv" aria-hidden="true"></span>}
+            <small>{why[m.slug] ?? m.meta.company}</small>
+            <b>{m.meta.title}</b>
+          </a>
+        ))}
+      </div>
+      <div class="film-end-b">
+        <button type="button" class="btn try-prep">Try Interview Prep</button>
+        <a class="btn film-folio" href="/">View my portfolio</a>
+        <button type="button" class="btn film-ask">Ask my AI assistant</button>
+        <button type="button" class="btn film-rewatch" hidden>Watch the film instead</button>
+        <details class="film-transcript"><summary>Read the transcript</summary>{transcript.map(p => <p>{p}</p>)}</details>
+      </div>
+      <p class="film-note">The access exercise is an illustration. It uses fictional files and makes no changes to your device.</p>
+    </div>
+
+    <div class="film-bar" hidden>
+      <button type="button" class="film-again" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="film-pp" aria-label="Pause"><span aria-hidden="true"></span></button>
+      <input type="range" class="film-seek" min="0" max="100" step="0.1" value="0" aria-label="Film position" />
+      <span class="film-time" aria-hidden="true">0:00</span>
+      <button type="button" class="film-rate" aria-label="Playback speed: 1×" aria-expanded="false" aria-controls="film-rates">1×</button>
+      <button type="button" class="film-ccb" aria-pressed="true" aria-label="Captions">CC</button>
+      <button type="button" class="film-mute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" class="film-txb" aria-expanded="false" aria-controls="film-tx" aria-label="Transcript and music" title="Transcript and music"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="film-tx" id="film-tx" role="region" aria-label="Transcript and music" hidden>
+      <label class="soundtrack"><input type="checkbox" checked /> Background music</label>
+      <b>This scene</b>
+      <p class="film-tx-now"></p>
+      <p class="film-tx-do"></p>
+      <details><summary>Full transcript</summary>{transcript.map(p => <p>{p}</p>)}</details>
+    </div>
+    <div class="film-rates" id="film-rates" role="radiogroup" aria-label="Playback speed" hidden>
+      {[.75, 1, 1.25, 1.5, 1.75, 2].map(r => <button type="button" role="radio" aria-checked={r === 1 ? 'true' : 'false'} data-rate={r}>{r}×</button>)}
+    </div>
+  </section>
+
+</Page>
+
+<script>
+  import '../../scripts/tailscale-film.js';
+</script>
+
+<style is:global>
+  @media(max-width:760px){
+    html:has(.film) .buddy.guide .gsay{display:none}
+    html:has(.film-gate:not([hidden])) .buddy.guide{bottom:.5rem;right:.5rem}
+    html:has(.film-end:not([hidden])) .buddy.guide{display:none}
+  }
+  /* the film is the whole page: no page scroll behind it */
+  html:has(.film){overflow:hidden}
+  html:has(.film) header.top,html:has(.film) .dock{display:none}
+  /* on a narrow phone the player wraps to two rows: keep the assistant above it, off the buttons */
+  @media (max-width:440px){html:has(.film-bar:not([hidden])) .buddy.guide{bottom:calc(11rem + env(safe-area-inset-bottom))}}
+</style>
+
+<style>
+  .soundtrack{display:flex;align-items:center;gap:.6rem;min-height:44px}
+  .soundtrack input{width:20px;height:20px;accent-color:var(--pop)}
+  @media(max-width:760px){
+    .film .film-end:not(.exit){top:4.4rem;translate:-50% 0;max-height:calc(100% - 16rem);gap:.8rem}
+    .film .film-end.exit{top:4.5rem;translate:-50% 0;max-height:calc(100% - 5.5rem)}
+    .film .film-end-b{gap:.5rem}
+    .film .film-gate small{padding-inline:1rem}
+  }
+  .demo-launch{position:absolute;left:50%;translate:-50% -50%;border:0;background:var(--pop);color:var(--bg);min-height:44px;padding:.75rem 1.25rem;font:700 1rem var(--sans);border-radius:99px;white-space:nowrap;cursor:pointer}
+  .demo-launch:hover{filter:brightness(1.1)}
+  @media(max-width:640px){.film .film-gate{bottom:9%;gap:.65rem}.film .film-gate-b{gap:.35rem}.film .film-gate small{max-width:24rem;font-size:.75rem}.film .film-task-b{gap:.2rem}.film .film-task-b button{padding:0 .55rem;font-size:.8rem}.film .film-top{top:4.4rem}.film .film-cc{min-height:4.9em}}
+  @media(max-height:590px){.film .film-gate{bottom:3%;gap:.35rem}.film .film-gate small,.film .film-kick{display:none}.film .film-gate-t{font-size:1rem}.film .film-top{top:3.8rem}.film .film-task{gap:.15rem;padding:.25rem}.film .film-task p{font-size:.86rem}}
+  .film{position:fixed;inset:0;z-index:59;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+  .film canvas{position:absolute;inset:0;width:100%;height:100%}
+  .film-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .film-home,.film-written,.film-work-top{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1rem;border-radius:var(--r-pill);font-size:.875rem;font-weight:600;color:var(--ink);text-decoration:none}
+  .film-home{position:absolute;top:1rem;left:1rem}
+  .film-tr{position:absolute;top:1rem;right:1rem;display:flex;gap:.25rem}
+  .film-work-top{border:0;background:none;cursor:pointer;font-family:var(--sans)}
+  .film-work-top[hidden]{display:none}
+  .film-home:hover,.film-work-top:hover{background:var(--line)}
+  /* the written version: a quiet secondary button */
+  .film-written{box-shadow:inset 0 0 0 1.5px var(--line)}
+  .film-written:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .film .sm{display:none}
+  /* the scene card; the canvas is fitted between it and the captions (film.js measures both) */
+  .film-top{position:absolute;left:50%;top:1.75rem;translate:-50% 0;width:min(40rem,calc(100% - 44rem));display:grid;justify-items:center;gap:.5rem;pointer-events:none}
+  .film-top>*{pointer-events:auto}
+  /* always two lines tall, so a caption changing length never resizes the film; film.js sets its bottom just above the player */
+  .film-cc{position:absolute;left:50%;bottom:6rem;translate:-50% 0;width:min(40rem,calc(100% - 1.5rem));display:flex;align-items:flex-end;justify-content:center;min-height:calc(2.7em + .8rem);margin:0;font-size:1rem;line-height:1.35;text-align:center;pointer-events:none}
+  .film-cc span{padding:.4rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink)}
+  .film-cc span:empty{display:none}
+  .film-cc[hidden]{display:none}
+  .film-cc :global(b){color:inherit;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:3px}
+  .film-gate{position:absolute;inset:auto 0 18%;display:grid;justify-items:center;gap:1rem;text-align:center;padding:0 1.5rem}
+  .film-gate[hidden],.film-task[hidden],.film-end[hidden],.film-bar[hidden],.film-rates[hidden]{display:none}
+  .film-gate-t{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;margin:0}
+  .film-gate-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+  .film-sec,.film-act{min-height:44px;padding:0 1.1rem;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 1rem/1 var(--sans);cursor:pointer}
+  .film-sec:hover,.film-act:hover{border-color:var(--ink)}
+  .film-act:disabled{opacity:.55;cursor:default;border-color:var(--line)}
+  .film-start{background:var(--pop);color:var(--bg);border-color:var(--pop);font-size:1rem}
+  .film-start:hover{filter:brightness(1.08)}
+  .film-gate small{max-width:34rem}
+  .film-gate small{color:var(--ink-2);font-size:.8125rem}
+  .film-meter{width:12rem;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .film-meter span{display:block;height:100%;width:0;background:var(--pop);transition:width .08s linear}
+  .film-task{display:grid;justify-items:center;gap:.4rem;width:100%;padding:.6rem .75rem .65rem;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--pop),var(--shadow);text-align:center;animation:film-in var(--dur-3) var(--ease-out)}
+  .film-scene{margin:0;font:800 .75rem/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+  .film-task p{margin:0;font-weight:700;font-size:1rem;line-height:1.35}
+  .film-task-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+  .film-task-b [hidden]{display:none}
+  .film-act,.film-task .film-sec{font-size:.875rem}
+  .film-task .film-sec{border-color:transparent;background:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+  .film-task .film-sec:hover{color:var(--ink);border-color:transparent}
+  .film-kick{flex:none;padding:.25rem .6rem;border-radius:var(--r-pill);background:var(--pop);color:var(--bg);font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .film-kick[hidden]{display:none}
+  .film-task.wait .film-scene::before{content:"Your turn · ";color:var(--pop)}
+  .film-task.wait{animation:film-in var(--dur-3) var(--ease-out),film-glow 1.6s ease-in-out infinite}
+  .film-go{min-height:44px;padding:0 1.25rem;border:0;border-radius:var(--r-pill);background:var(--pop);color:var(--bg);font:700 1rem/1 var(--sans);cursor:pointer;animation:film-hello 4s ease-in-out .6s infinite}
+  .film-go:hover{filter:brightness(1.08)}
+  /* a small hello every few seconds: obvious, never frantic */
+  @keyframes film-hello{0%,84%,100%{transform:none}87%{transform:translateX(-4px) rotate(-2deg)}90%{transform:translateX(4px) rotate(2deg)}93%{transform:translateX(-3px)}96%{transform:translateX(2px)}}
+  @keyframes film-glow{50%{box-shadow:inset 0 0 0 2px var(--pop),0 0 0 8px color-mix(in srgb,var(--pop) 25%,transparent),var(--shadow)}}
+  .film-end{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(52rem,calc(100% - 2rem));max-height:calc(100% - 11rem);overflow:auto;padding:.25rem;display:grid;gap:1.25rem;user-select:text;-webkit-user-select:text;animation:film-in var(--dur-3) var(--ease-out)}
+  .film-thanks{margin:0 0 -.75rem;text-align:center;color:var(--pop);font:700 1rem/1.2 var(--sans)}
+  .film-why{margin:0 auto;max-width:40rem;text-align:center;color:var(--ink-2);font-size:.9375rem;line-height:1.55}
+  .film-why b{color:var(--ink)}
+  .film-thanks[hidden],.film-why[hidden]{display:none}
+  .film-end-h{margin:0;text-align:center;font:700 clamp(1.25rem,3vw,1.75rem)/1.2 var(--display)}
+  .film-end.exit{max-height:calc(100% - 6rem)}
+  .film-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .film-card{display:grid;gap:.35rem;padding:.6rem .6rem .9rem;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);text-decoration:none;transition:translate var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
+  .film-card:hover{translate:0 -2px;box-shadow:inset 0 0 0 1.5px var(--ink),var(--shadow)}
+  .film-card img,.film-pv{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:calc(var(--r-md) - 4px);background:var(--line)}
+  .film-card small{color:var(--pop);font-weight:700;font-size:.8125rem;padding:0 .3rem}
+  .film-card b{font-size:1rem;line-height:1.25;padding:0 .3rem}
+  .film-folio{background:var(--pop);color:var(--bg);border-color:var(--pop)}
+  .film-end-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem}
+  .film-transcript{max-width:40rem;font-size:.875rem}
+  .film-transcript summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+  .film-transcript p{margin:.5rem 0 0}
+  .film-tx{position:absolute;z-index:2;left:50%;translate:-50% 0;width:min(36rem,calc(100% - 1.5rem));max-height:40vh;overflow:auto;padding:1rem 1.1rem;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line),var(--shadow);font-size:.9375rem;line-height:1.5;user-select:text;-webkit-user-select:text}
+  .film-tx[hidden]{display:none}
+  .film-tx p{margin:.35rem 0 0}
+  .film-tx-do{font-weight:700}
+  .film-tx-do:empty{display:none}
+  .film-tx summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+  .film-mute .off,.film-mute[aria-pressed=true] .on{display:none}
+  .film-mute[aria-pressed=true] .off{display:inline}
+  .film-mute,.film-txb{display:grid;place-items:center;padding:0!important}
+  .film-txb[aria-expanded=true]{background:var(--ink)!important;color:var(--bg)!important}
+  .film-note{margin:0;text-align:center;color:var(--ink-2);font-size:.8125rem}
+  .film-bar{position:absolute;left:50%;bottom:1rem;translate:-50% 0;width:min(36rem,calc(100% - 1.5rem));display:flex;align-items:center;gap:.25rem;padding:.35rem .5rem;border-radius:22px;background:var(--chrome);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 0 0 1px var(--line),var(--shadow)}
+  .film-bar button{min-height:44px;min-width:44px;padding:0 .75rem;border:0;border-radius:var(--r-pill);background:none;color:var(--ink);font:600 .875rem/1 var(--sans);cursor:pointer}
+  .film-bar button:hover{background:var(--line)}
+  .film-bar .film-pp{width:44px;padding:0;background:var(--ink);display:grid;place-items:center}
+  .film-bar .film-pp:hover{background:var(--ink)}
+  .film-pp span{width:12px;height:14px;border-left:4px solid var(--bg);border-right:4px solid var(--bg)}
+  .film-bar.paused .film-pp span{width:0;height:0;margin-left:4px;border-right:0;border-left:12px solid var(--bg);border-top:8px solid transparent;border-bottom:8px solid transparent}
+  .film-again{display:grid;place-items:center;padding:0!important}
+  .film-seek{flex:1;min-width:3rem;accent-color:var(--pop);height:44px;cursor:pointer}
+  .film-time{flex:none;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2);padding:0 .25rem}
+  .film-ccb[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+  .film-rates{position:absolute;z-index:2;translate:-50% 0;display:flex;flex-direction:column;gap:2px;padding:.35rem;border-radius:16px;background:var(--chrome);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);animation:film-in var(--dur-2) var(--ease-out)}
+  .film-rates button{min-width:5rem;min-height:44px;padding:0 .9rem;border:0;border-radius:10px;cursor:pointer;font:600 .875rem/1 var(--sans);text-align:left;color:var(--ink);background:none}
+  .film-rates button:hover{background:var(--line)}
+  .film-rates button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+  .film button:focus-visible,.film a:focus-visible,.film input:focus-visible,.film summary:focus-visible,.film h2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  @keyframes film-in{from{opacity:0;transform:translateY(8px)}}
+  @media (max-width:1240px){.film-top{top:5.25rem;width:min(42rem,calc(100% - 1.5rem))}}
+  @media (max-width:440px){.film-written{box-shadow:none}}
+  @media (max-width:720px){
+    .film .lg{display:none} .film .sm{display:inline}
+    .film-home{padding:0;width:44px;justify-content:center}
+    .film-time{display:none}
+    .film-cards{grid-template-columns:1fr;gap:.5rem}
+    .film-card{grid-template-columns:5rem 1fr;align-items:center}
+    .film-card img,.film-pv{grid-row:span 2;aspect-ratio:1}
+    .film-cc{font-size:.9375rem}
+  }
+  /* a narrow phone: the seek bar gets its own row so every button keeps a full-size target */
+  @media (max-width:440px){.film-bar{flex-wrap:wrap;justify-content:space-between}.film-seek{order:-1;flex-basis:100%}}
+  @media (prefers-reduced-motion:reduce){.film-task,.film-task.wait,.film-go,.film-end,.film-rates{animation:none}.film-card{transition:none}}
+</style>
