@@ -1,0 +1,64 @@
+---
+import {steps, nodes} from '../scripts/braze.mjs';
+const {project:p}=Astro.props;
+const shop=p.id==='avenue';
+---
+<section id={p.id} class="project" aria-label={p.title} hidden>
+  <div class="case-copy">
+    <a class="project-link" href={'/work/'+p.slug+'/'}>{p.title} ↗</a>
+    <h2>{p.headline}</h2>
+    <div class="beats" role="group" aria-label={'Explore '+p.title}>
+      {steps.map((label,i)=><button data-beat={i} aria-label={label+' · '+p.beats[i]} aria-pressed="false">
+        <b>{label}</b><span>{p.beats[i]}</span>
+      </button>)}
+    </div>
+    <p class="case-tie"><strong>For Braze</strong> {p.tie}</p>
+  </div>
+  <div class="case-device">
+    <div class="window">
+      <div class="window-bar">
+        <span class="project-name"><i aria-hidden="true"></i>{p.title}</span>
+        <a class="bar-link" href={'/work/'+p.slug+'/'}>{p.title} ↗</a>
+        <button data-open={'view-'+p.id} aria-haspopup="dialog">View screens ↗</button>
+      </div>
+      <div class="window-body">
+        <img class="real" src={p.image} alt={p.alt}/>
+        {shop ? <div class="shop sample" hidden>
+          <div class="report">
+            <strong>Sales this week</strong>
+            <div class="report-status"><span class="spark"></span><span class="report-label">Importing reports</span></div>
+          </div>
+          <div class="blank-chart" aria-hidden="true">
+            {[34,51,43,67,61,84,76].map(h=><i style={'height:'+h+'%'}></i>)}
+            <span>Waiting for sales data</span>
+          </div>
+          <div class="goal-setting" hidden>
+            <span class="goal-label">Weekly sales goal</span>
+            <div class="adjust">
+              <button data-adjust="-5" aria-label="Decrease goal by five orders">−</button>
+              <output aria-live="polite">25 orders</output>
+              <button data-adjust="5" aria-label="Increase goal by five orders">+</button>
+            </div>
+            <button class="save primary">Save goal</button>
+          </div>
+          <div class="goal-saved" hidden>
+            <strong role="status"></strong><button class="edit rim">Edit goal</button>
+          </div>
+        </div> : <div class="graph sample" hidden>
+          <div class="path-map" role="group" aria-label="Explore the example risk model">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M24 23H76V77H24"/>
+            </svg>
+            {nodes.map(([name],i)=><button data-node={i} aria-pressed="false"><span>{i+1}</span>{name}</button>)}
+          </div>
+          <div class="explanation" role="status"><strong></strong><span></span></div>
+        </div>}
+      </div>
+    </div>
+    <div class="case-tools">
+      <span class="case-hint"></span>
+      <button class="try primary">{p.action}</button>
+      <button class="resume rim" hidden>Continue film</button>
+    </div>
+  </div>
+</section>

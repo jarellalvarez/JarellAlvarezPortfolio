@@ -224,3 +224,12 @@ main h2.rv,main .h-sec.rv{transform:translateX(-14px)}
 .hmore-menu a:hover,.hmore-menu a:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 @keyframes hm-in{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.hmore-menu:not([hidden]){animation:none}.hmore-btn svg{transition:none}}
+
+/* Keep link hit areas stable across portfolio subpages, including written films. */
+header.top > a:not(.btn):is(:hover,:focus-visible){
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em
+}
+main>.back:is(:hover,:focus-visible),.btn:not(.solid):is(:hover,:focus-visible){
+  background-color:color-mix(in srgb,var(--ink) 8%,var(--bg))
+}
+.btn.solid:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--ink) 87%,var(--bg))}

@@ -1,0 +1,35 @@
+---
+import { projects, steps } from '../scripts/braze.mjs';
+const {linksOnly=false} = Astro.props;
+---
+<div class="braze-work">
+{projects.map(p=><div class="workcard">
+  <a class="worklink" href={'/work/'+p.slug+'/'}>
+    <span class="monitor"><img src={p.image} alt={p.alt}/></span>
+    <span><strong>{p.title} ↗</strong><span>{linksOnly?p.headline:p.summary}</span></span>
+  </a>
+  {linksOnly ? <button data-revisit={p.id} aria-label={'Try '+p.title+' demo'}>Try demo ↺</button> :
+    <details>
+      <summary>Explore the design</summary>
+      <dl>{steps.map((label,i)=><><dt>{label}</dt><dd>{p.beats[i]}</dd></>)}
+        <dt>For Braze</dt><dd>{p.tie}</dd>
+      </dl>
+      <a class="demo-link" href={'/braze/film/#try-'+p.id}>{p.action} in the film →</a>
+    </details>}
+</div>)}
+</div>
+<style>
+.braze-work{display:grid;gap:14px;grid-template-columns:1fr 1fr;width:min(100%,840px);margin-inline:auto;align-items:start}
+.workcard{background:var(--surface);border-radius:18px;border:1px solid var(--line);overflow:hidden}
+.braze-work .worklink{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:14px;gap:16px;color:var(--ink);text-decoration:none;line-height:1.32;font-size:1rem}
+.workcard:hover{border-color:var(--pop)}
+.worklink strong{display:block;color:var(--pop);margin-bottom:.35rem;font-size:1.12rem}
+.monitor{flex:0 0 31%;background:#ddd;border:4px solid #141415;box-shadow:0 0 0 1px #777;border-radius:7px;overflow:hidden}
+.monitor img{width:100%;height:auto;display:block;margin:0}
+details{border-top:1px solid var(--line);padding:0 16px}
+summary,.demo-link{cursor:pointer;font-weight:650;min-height:44px;line-height:1.3;padding:.7rem 0}
+.demo-link{display:inline-block;color:var(--pop)}
+dt{font-weight:700;margin-top:.6em}
+dd{margin:0}
+@media(max-width:800px){.braze-work{grid-template-columns:1fr;max-width:510px;gap:10px}.braze-work .worklink{padding:10px;font-size:.91rem}.monitor{flex-basis:23%}.worklink strong{margin-bottom:.15em}}
+</style>

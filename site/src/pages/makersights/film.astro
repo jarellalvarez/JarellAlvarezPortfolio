@@ -1,4 +1,5 @@
 ---
+import '../../styles/film-navigation.css';
 // Unlisted: the MakerSights introduction as a short coded film. Linked only from the application; not in the nav, the sitemap or search (noindex).
 // Jarell's recorded narration (public/makersights/narration.{mp3,json}) drives seven animated scenes drawn on one canvas (src/scripts/film.js).
 // Each scene stops after its last sentence for a small hands-on task; every task can be skipped, and "Skip to my work" leaves the film for the case studies at any point.
@@ -121,7 +122,6 @@ const why = { copperleaf: 'Research to a tested fix', 'ui-avenue': 'Making data 
   .film-tr{position:absolute;top:1rem;right:1rem;display:flex;gap:.25rem}
   .film-work-top{border:0;background:none;cursor:pointer;font-family:var(--sans)}
   .film-work-top[hidden]{display:none}
-  .film-home:hover,.film-work-top:hover{background:var(--line)}
   /* the written version: a quiet secondary button */
   .film-written{box-shadow:inset 0 0 0 1.5px var(--line)}
   .film-written:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}

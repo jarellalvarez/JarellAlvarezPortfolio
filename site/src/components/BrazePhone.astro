@@ -1,0 +1,53 @@
+---
+const {quiet=false} = Astro.props;
+---
+<div class="phone" data-quiet={quiet?'yes':'no'}>
+  <svg viewBox="0 0 300 586" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dusk" x2="0" y2="1">
+        <stop stop-color="#1c202f"/><stop offset=".51" stop-color="#545167"/>
+        <stop offset=".73" stop-color="#d08766"/><stop offset="1" stop-color="#242233"/>
+      </linearGradient>
+      <radialGradient id="haze"><stop stop-color="#ffddb4" stop-opacity=".42"/><stop offset="1" stop-color="#ffe0b3" stop-opacity="0"/></radialGradient>
+      <path id="fir" d="M0 0l-3 -3 -13 0 10 -19 -7 3 8 -16 -5 1 8 -17 -4 2 6 -23 6 23 -4 -2 8 17 -5 -1 8 16 -7 -3 10 19 -13 0 -3 3"/>
+    </defs>
+    <path fill="url(#dusk)" d="M0 0h300v586H0z"/>
+    {Array.from({length:55},(_,i)=><circle cx={8+(i*79)%289} cy={26+(i*i*37)%341} r={i%4===0?1.3:.7} fill="#fff4e1" opacity=".68"/>)}
+    <circle cx="213" cy="293" r="104" fill="url(#haze)"/>
+    <path d="M220 263a30 30 0 1 0 21 43 28 28 0 0 1-21-43" fill="#ffebcd"/>
+    <path d="M0 341l52 26 38-17 53 28 63-29 26 11 68-36v262H0" fill="#695362"/>
+    <path d="M0 356l86 39 54-18 72 25 88-42v226H0" fill="#3d384b"/>
+    <path d="M0 381l164 52 136-27v180H0" fill="#262834"/>
+    {Array.from({length:36},(_,i)=><use href="#fir" transform={'translate('+i*9+' '+(395+Math.sin(i/12)*48)+') scale('+(.35+(i*43%19)/32)+')'} fill="#262834"/>)}
+    <g fill="#131722">
+      <path d="M0 400q61 20 124 59t176-47v174H0"/>
+      {Array.from({length:25},(_,i)=><use href="#fir" transform={'translate('+i*13+' '+(442+Math.sin(i/7)*53)+') scale('+(.36+(i*17%16)/11)+')'}/>)}
+      <path d="M93 471v-40l51-25 37 14 22 29v24M104 427v-29h8v29"/>
+      <path d="M81 435l63-32 41 14 25 31-66-28z" fill="#a37b6c"/>
+      <path d="M91 432l53-27 38 13 19 24-56-25z" fill="#383342"/>
+    </g>
+    <path d="M111 437h12v14h-12zm16 0h12v14h-12zm33 4h10v12h-10z" fill="#ffbe83"/>
+    <path d="M118 458q55 18 20 33t10 41" fill="none" stroke="#37313b" stroke-width="5"/>
+  </svg>
+  <span class="notch"></span>
+  <div class="lock"><span class="locktime">10:07</span></div>
+  <div class="notice" hidden={quiet}><span class="bubble" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18C-2 12 3 4 12 4s14 9 6 14q-4 2-8 1l-5 2z" fill="currentColor"/></svg></span>
+    <div><small>Mattress shop <span>now</span></small><strong>Still thinking it over?</strong><span>Your mattress is waiting.</span></div>
+  </div>
+  <span class="homebar"></span>
+</div>
+<style>
+.phone{aspect-ratio:300/586;position:relative;width:min(29vh,302px);border-radius:16% / 8.2%;border:5px solid #100f10;box-shadow:0 0 0 2px #77746c,0 0 0 4px #161515,0 20px 54px #0006;overflow:hidden;container-type:inline-size;color:#fff9ee;background:#292838}
+.phone>svg{width:100%;height:100%;display:block;position:absolute;inset:0}
+.notch,.homebar{position:absolute;left:50%;translate:-50%;background:#101014;border-radius:40px;top:3%;width:30%;height:4.5%}
+.homebar{top:auto;bottom:2%;background:white;height:.9%;width:33%}
+.lock{position:absolute;top:10%;width:100%;text-align:center}
+.locktime{letter-spacing:-.065em;font-weight:600;line-height:1;font-size:23cqw}
+.notice{position:absolute;top:27%;left:3%;width:94%;border-radius:6cqw;box-sizing:border-box;padding:4.5cqw 3.5cqw;display:flex;align-items:center;text-align:left;gap:3cqw;background:#fffcf0f2;color:#242120;font-size:5.45cqw;line-height:1.28;box-shadow:0 4px 15px #18132026}
+.notice[hidden],.phone[data-quiet=yes] .notice{display:none}
+.bubble{background:#ea8953;color:white;border-radius:28%;width:14cqw;height:14cqw;display:grid;place-items:center}
+.bubble svg{width:80%}
+.notice div{flex:1}
+.notice small{display:flex;justify-content:space-between;font-size:4.55cqw;color:#544f4c;margin-bottom:1cqw}
+.notice strong{display:block}
+</style>

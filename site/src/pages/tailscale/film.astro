@@ -1,4 +1,5 @@
 ---
+import '../../styles/film-navigation.css';
 // Unlisted Tailscale film. The narration and all local practice data live separately from MakerSights.
 import InterviewPhone from '../../components/InterviewPhone.astro';
 import Page from '../../layouts/Page.astro';
@@ -140,7 +141,6 @@ const why = { copperleaf: 'Configuring decision models', 'ui-avenue': 'Building 
   .film-tr{position:absolute;top:1rem;right:1rem;display:flex;gap:.25rem}
   .film-work-top{border:0;background:none;cursor:pointer;font-family:var(--sans)}
   .film-work-top[hidden]{display:none}
-  .film-home:hover,.film-work-top:hover{background:var(--line)}
   /* the written version: a quiet secondary button */
   .film-written{box-shadow:inset 0 0 0 1.5px var(--line)}
   .film-written:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}

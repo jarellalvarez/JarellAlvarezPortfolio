@@ -12,7 +12,7 @@ main .cta{background:var(--pop);color:var(--bg);font-weight:700}
 main .cta:hover{background:var(--ink);translate:0 -2px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 header,header div,.row{display:flex;align-items:center;gap:.5rem}
-header{justify-content:space-between;min-height:76px}header>a{padding-left:0}
+header{justify-content:space-between;min-height:76px}
 .row{flex-wrap:wrap}
 small{color:var(--ink-2);font-size:.8125rem}
 h1,h2{font:var(--dw) clamp(2rem,4vw,3.4rem)/1.04 var(--display);letter-spacing:var(--dt);text-wrap:balance}

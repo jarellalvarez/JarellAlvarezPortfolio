@@ -1,0 +1,139 @@
+---
+import '../../styles/film-navigation.css';
+import Base from '../../layouts/Base.astro';
+import Phone from '../../components/BrazePhone.astro';
+import Case from '../../components/BrazeCase.astro';
+import Work from '../../components/BrazeWork.astro';
+import { timeline, disclaimer, duration, projects, order } from '../../scripts/braze.mjs';
+import script from '../../../narration/braze.md?raw';
+import '../../styles/guide.css';
+import '../../styles/braze.css';
+const cues = timeline(script);
+---
+<Base title="Still thinking it over? · Jarell Alvarez for Braze" description="A mattress, a reminder and a five-minute gap in the data." noindex>
+<body>
+<script is:inline>Object.assign(document.documentElement.dataset,{theme:'dark',lockTheme:'1',palette:'ivory',font:'bricolage'});</script>
+<main id="braze" data-cues={JSON.stringify(cues)} data-scene="cover" data-guide-hello={JSON.stringify(['Want to ask me about my work?'])}>
+<header class="top">
+  <a href="/" class="home film-home" aria-label="Jarell Alvarez home"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Jarell Alvarez</a>
+  <div>
+    <button id="restart" aria-label="Restart from opening screen" title="Restart from opening screen" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg><span class="wide">Restart</span>
+    </button>
+    <button data-work aria-label="Skip to my work"><span class="skip-prefix">Skip to my work</span><span class="short-work">My work</span></button><a class="rim" href="/braze/">Written<span class="wide"> version</span></a></div>
+</header>
+<div id="stage">
+  <section id="cover">
+    <h1>Hi, Braze team.</h1>
+    <div class="portrait">
+      <img src="/img/jarell-alvarez.webp" alt="Jarell Alvarez" width="260" height="260"/>
+      <span class="tag">Side sleeper?</span><span class="tag">Pocket coils</span>
+      <span class="tag">Memory foam</span><span class="tag">Sleep trial</span>
+      <svg class="stars" viewBox="0 0 88 78" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M34 16Q33 44 11 46Q32 45 34 70Q36 47 58 46Q36 45 34 16ZM66 4Q65 20 53 21Q65 22 66 36Q68 22 79 21Q67 19 66 4Z"/></svg>
+    </div>
+    <h2>Still thinking it over?</h2>
+    <div class="actions"><button class="primary" id="start">Start film</button><button class="rim" id="watch">Just watch</button></div>
+    <p class="fine">{duration} seconds · Voice, music and captions</p>
+    <noscript><a href="/braze/">Read the story without JavaScript →</a></noscript>
+  </section>
+  <section id="notes" hidden>
+    <div class="pile">
+      {['Spring or foam?','How firm?','Will it fit?'].map((q,i)=><div class="paper">
+        <span>Note 0{i+1}</span><b>{q}</b>
+        <svg viewBox="0 0 176 70" aria-hidden="true" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        {i===0?<path d="M12 57C-3 8 45-1 34 41S7 51 28 23 65 16 57 45 24 44 56 19 92 26 78 48 52 35 87 16 116 40 99 49 91 13 121 15 143 53 127 50 145 8 162 21"/>:i===1?<><path d="M7 37q46 1 84-2t75 1M9 30v15m156-16v14"/><circle cx="109" cy="35" r="10" fill="#ff995c"/><path d="M109 6v13m-6-7 6 7 6-8"/></>:<path d="M24 24 64 6l96 14-39 26zm0 0v10l97 22 39-26V20m-39 26v10M20 45l92 21M14 40l1 9m99 12-2 8"/>}
+        </svg>
+        <em>{['Pocket coils','Medium firm','Queen size'][i]}</em>
+      </div>)}
+      <div class="receipt">
+        <span>Four months later</span><strong>Order confirmed</strong>
+        <svg viewBox="0 0 210 86" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 36 86 6l103 20-66 40zm0 0v13l101 30 66-40V26m-66 40v13M37 29l100 29M57 20l99 26M76 12l98 23M44 42l63-32M68 50l63-35M96 58l61-38"/>
+        </svg>
+        <div>1 × Queen mattress</div><div class="stamp">✓ Purchased at {order.purchase}</div>
+      </div>
+    </div>
+  </section>
+  <section id="story" hidden>
+    <div class="device"><Phone/></div>
+    <div id="decision" hidden>
+      <small class="eyebrow" id="context">Rewind · 10:06</small>
+      <h2 tabindex="-1">Would you send the reminder?</h2>
+      <p id="instruction">Check how current the order data is.</p>
+      <div class="panel">
+        <div class="pane-head"><b>Reminder preview</b><button data-open="source" aria-label="Inspect cart Q-104 event history" aria-haspopup="dialog">Cart {order.cart} ↗</button></div>
+        <div class="event"><span>Checkout started</span><b>{order.checkout}</b></div>
+        <div class="event"><span>Purchase</span><b id="found">No match yet</b></div>
+        <div id="signal" hidden>
+          <div id="fresh"></div>
+          <div class="track"><i></i><span></span></div>
+        </div>
+      </div>
+      <div class="actions" id="choice">
+        <button class="primary" id="check" aria-describedby="instruction">Check order data</button>
+        <button id="skip">Skip this step</button>
+      </div>
+      <p id="result" role="status"></p>
+    </div>
+    <div id="rest" hidden>
+      <div class="eyebrow">10:07 · No reminders</div>
+      <h2>One less text.<br/>One better night’s sleep.</h2>
+    </div>
+  </section>
+  {projects.map(project=><Case project={project}/>)}
+  <section id="thanks" hidden>
+    <h2 tabindex="-1">Thanks, Braze team.</h2>
+    <button class="outcome" data-open="source" aria-haspopup="dialog">Reminder skipped · Already purchased <span>↗</span></button>
+    <Work linksOnly/>
+    <div class="actions">
+      <a class="primary" href="mailto:jarellalvarez@gmail.com">Email Jarell</a>
+      <a class="rim" href="/resume.pdf">Résumé</a><a class="rim" href="/">Portfolio</a>
+      <button class="rim" id="again">Replay</button>
+    </div>
+  </section>
+</div>
+<footer>
+  <div id="player" hidden>
+    <p id="caption" aria-live="polite" aria-atomic="true"></p>
+    <nav aria-label="Film controls">
+      <button id="play" aria-label="Pause">Ⅱ</button>
+      <input id="seek" type="range" aria-label="Film position" min="0" max={duration} step=".05" value="0"/>
+      <span id="clock">0:00 / 0:{duration}</span>
+      <button id="speed" aria-label="Playback speed 1×">1×</button>
+      <button id="music" aria-pressed="true">Music on</button>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button data-open="transcript" aria-haspopup="dialog">Transcript</button>
+    </nav>
+  </div>
+  <p class="fine disclaimer" role="status" id="film-status">{disclaimer}</p>
+</footer>
+<dialog id="source" aria-labelledby="source-title">
+  <form method="dialog"><b id="source-title">Cart {order.cart} · Event history</b><button class="rim">Close ×</button></form>
+  <p id="asof"></p>
+  <dl><dt>checkout_started</dt><dd>10:00 · Cart {order.cart}</dd>
+  <dt id="order-name">Order feed</dt><dd id="order-time"></dd></dl>
+  <p id="reason"></p>
+  <p>This example checks one cart and one rule. If orders stay behind, the reminder stays on hold.</p>
+  <small>{disclaimer}</small>
+</dialog>
+<dialog id="transcript" aria-label="Film transcript">
+  <form method="dialog"><b>Transcript</b><button class="rim">Close ×</button></form>
+  {cues.lines.map(l=><p>{l.text}</p>)}
+</dialog>
+{projects.map(p=><dialog class="inspect" id={'view-'+p.id} aria-label={p.title}>
+  <form method="dialog"><b>{p.title}</b><button class="rim">Close ×</button></form>
+  <div class="views" role="group" aria-label="Choose a screen">
+    {p.screens.map(([name],i)=><button aria-pressed={i===0?'true':'false'}>{name}</button>)}
+  </div>
+  <div tabindex="0" class="full">
+    {p.screens.map(([,src,alt],i)=><img src={src} alt={alt} hidden={i!==0} loading="lazy"/>)}
+  </div>
+  <a href={'/work/'+p.slug+'/'}>Read the case study ↗</a>
+</dialog>)}
+<audio id="voice" preload="metadata" src="/braze/narration.mp3"></audio>
+<audio id="score" preload="metadata" src="/braze/music.mp3"></audio>
+</main>
+<script is:inline src="/js/guide.js"></script>
+<script>import '../../scripts/braze-film.js';</script>
+</body>
+</Base>
