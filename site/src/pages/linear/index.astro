@@ -1,0 +1,121 @@
+---
+import Page from '../../layouts/Page.astro';
+import LinearPreview from '../../components/LinearPreview.astro';
+import {stories,thread} from '../../scripts/linear-stories.mjs';
+const details=[
+  'I built Corporate Ascent so my BCIT design students could practise asking a difficult client better questions. I play the client. Halfway through class, I realised I was looking at my controls while a student was talking.',
+  'In Framework Designer, a single question can depend on a formula, a measure or both. I tested three ways to help people find their way through those relationships.',
+  'Imagine having five minutes between meetings and a candidate waiting for an interview time. I wanted the client to be able to book it without working through their whole shortlist.'
+];
+---
+<Page title="Finding your place again · Jarell Alvarez for Linear" description="A design idea for returning to a delegated issue, with lessons from my classroom, Copperleaf and MAVI." noindex cta={false}>
+<article class="linear-story" data-guide-hello={JSON.stringify(['Ask me about the classroom game or my work at Copperleaf.'])}>
+  <div class="byline"><img src="/img/jarell-alvarez-192.webp" width="44" height="44" alt=""/>Jarell Alvarez <span>/</span> For Linear</div>
+  <h1>Where did we land on that?</h1>
+  <p class="lead">I’m Jarell, a product designer and instructor in Vancouver. I want to join Linear to fix something I keep running into with Codex. One quick question sends me digging through decisions I thought we’d settled.</p>
+  <div class="links"><a class="btn solid" href="/linear/film/">▶  Watch the interactive film</a><a href="#try">Try the idea ↓</a></div>
+  <section id="try">
+    <h2>Could you answer without rereading the thread?</h2>
+    <p>You asked an agent to make rescheduling interviews easier. Now it needs to know who gets an email. Open the comments to find the team’s rule.</p>
+    <div class="issue">
+      <div class="bar"><i></i>Hiring / ENG-142 <span>Fictional issue</span></div>
+      <div class="inner">
+        <small>Agent needs a decision</small>
+        <h3>Should changing the time email the candidate?</h3>
+        <div id="search-rule">{thread.map(([who,day,text],i)=>
+          <details data-comment={i}><summary>{who} · {day}</summary><p>{text}</p></details>)}</div>
+        <div id="context" hidden>
+          <blockquote><b>Maya · Yesterday</b>Only confirmed interviews trigger an email.</blockquote>
+          <blockquote><b>Sam · Today</b>Can we email candidates about tentative holds too?</blockquote>
+          <details><summary>See the original discussion</summary>{thread.map(([who,day,text])=><p><b>{who} · {day}</b><br/>{text}</p>)}<p><b>Sam · Today</b><br/>Can we email candidates about tentative holds too?</p></details>
+          <div class="links"><button data-answer="keep">Keep the rule</button><button data-answer="ask">Ask Maya first</button></div>
+        </div>
+        <p id="feedback" role="status"></p>
+        <div class="links"><button id="change">Show the decision beside the question →</button><button id="reset" hidden>Start over ↺</button></div>
+      </div>
+    </div>
+    <p>My first instinct was to bring Maya’s decision forward. Then I added Sam’s comment. Suddenly a perfectly accurate quote could lead someone to miss an open question.</p>
+  </section>
+  {stories.map((s,i)=><section id={s.id==='class'?'game':s.slug}>
+    <b class="label">{s.name}</b>
+    <h2>{s.h}</h2>
+    <p>{details[i]}</p>
+    <LinearPreview story={s}/>
+    <dl>{['Problem','Impact','Outcome'].map((tag,n)=><div><dt>{tag}</dt><dd>{s.pio[n]}</dd></div>)}
+      <div><dt>For Linear</dt><dd>{s.tie}</dd></div></dl>
+    <a href={'/work/'+s.slug+'/'}>Read the {s.name} case study →</a>
+  </section>)}
+  <section>
+    <b class="label">Senior / Staff Product Designer</b>
+    <h2>Ten seconds of attention shouldn’t cost ten minutes of focus.</h2>
+    <p>I’d sit down with a Linear engineer and find an issue where the team changed its mind halfway through. Then I’d ask someone who’d been away from it to make the next call.</p>
+    <p>How long does it take to get back up to speed? Can they tell when the agent has missed something? I’d want to see both before deciding what to ship.</p>
+    <div class="links"><a class="btn solid" href="mailto:jarellalvarez@gmail.com">Email Jarell</a><a href="/resume.pdf">Résumé ↗</a><a href="/linear/film/">Watch the film →</a></div>
+  </section>
+</article>
+</Page>
+<script>
+  const get=(id:string)=>document.getElementById(id)!;
+  const opened=new Set<string>();
+  const rows=document.querySelectorAll<HTMLDetailsElement>('[data-comment]');
+  const feedback=get('feedback'), change=get('change'), reset=get('reset');
+  const choices=document.querySelectorAll<HTMLButtonElement>('[data-answer]');
+  rows.forEach(row=>row.ontoggle=()=>{
+    if(!row.open || !get('context').hidden)return;
+    opened.add(row.dataset.comment!);
+    feedback.textContent=opened.has('2')?'You found the rule. What if the agent brought it to you?':'The email rule is in another comment.';
+  });
+  change.onclick=()=>{
+    change.hidden=true;reset.hidden=false;get('context').hidden=false;get('search-rule').hidden=true;
+    feedback.textContent=opened.has('2')?'You found the rule in '+opened.size+' comment'+(opened.size===1?'':'s')+'. Would Sam’s request change your answer?':'Maya set the rule yesterday. Sam wants to change it. What would you do?';
+    choices[0].focus({preventScroll:true});
+  };
+  choices.forEach(b=>b.onclick=()=>{
+    choices.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+    feedback.textContent=b.dataset.answer==='keep'?'Only confirmed interviews will trigger an email. Sam still needs a reply.':'The agent waits for Maya to clarify whether tentative holds should trigger emails too.';
+  });
+  reset.onclick=()=>{
+    reset.hidden=true;change.hidden=false;get('context').hidden=true;get('search-rule').hidden=false;
+    get('context').querySelector('details')!.open=false;opened.clear();rows.forEach(row=>row.open=false);choices.forEach(b=>b.removeAttribute('aria-pressed'));feedback.textContent='';
+    rows[0].querySelector('summary')!.focus({preventScroll:true});
+  };
+</script>
+<style>
+.linear-story{margin-top:2em}
+.byline,.links,.bar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-weight:600;font-size:1rem}
+.byline img{border-radius:50%}.byline span{color:var(--ink-2)}
+h1,h2{margin:1rem 0;font-family:var(--display);letter-spacing:var(--dt);text-wrap:balance}
+h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.08}
+p{max-width:64ch;margin:1rem 0;font-size:1.13rem}
+.lead{font-size:clamp(1.1rem,2vw,1.32rem)}
+.links{margin-top:1.3rem}
+a{text-underline-offset:4px;font-weight:600}
+section{margin:4rem 0 0;padding-top:2.8rem;border-top:1px solid var(--line);scroll-margin-top:3.6rem}
+.issue{border-radius:16px;background:#22211f;color:#f7f4ec;box-shadow:var(--shadow);margin:2rem 0;overflow:hidden}
+.bar{border-bottom:1px solid #ffffff20;padding:.9rem 1.2rem;font-size:.85rem;color:#d4cfc7}
+.bar span{margin-left:auto}
+.bar i{width:8px;height:8px;background:#aaa;border-radius:50%;box-shadow:12px 0 #aaa,24px 0 #aaa;margin-right:24px}
+.inner{padding:clamp(1rem,4vw,2.2rem)}
+h3{font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.25;margin:.25rem 0 1.3rem}
+small,blockquote b{display:block;color:#ffae78;font-size:.93rem}
+details,blockquote{padding:.15rem 1rem;margin:.55rem 0;background:#161513;border-radius:10px}
+summary{cursor:pointer;padding:.6rem 0}
+details p{margin:.25rem 0 .75rem;font-size:1rem}
+blockquote{padding-block:.8rem;border-left:3px solid #ffae78}
+button{border-radius:30px;background:#33322d;color:#fff;border:1px solid #ffffff33;padding:.65rem 1rem;min-height:44px;cursor:pointer}
+button:hover,button[aria-pressed=true],#change{background:#ffae78;color:#171512}
+.issue :focus-visible{outline-color:#fff}
+#feedback{font-size:1rem}
+.label,dl div:last-child dt{color:var(--pop)}
+dl{margin:1rem 0 1.5rem}
+dl div{display:grid;grid-template-columns:6rem 1fr;gap:.6rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+dt{font-weight:700}
+section :global(.project-demo){margin-top:2rem}
+@media(max-width:760px){
+  :global(html:has(.linear-story) .buddy.guide){display:none}
+  .bar{font-size:.75rem;gap:.6rem;padding:.8rem}
+  .links{gap:.5rem}
+  dl div{grid-template-columns:5rem 1fr}
+  .issue{margin-inline:-.65rem}
+}
+</style>

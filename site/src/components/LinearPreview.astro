@@ -1,0 +1,104 @@
+---
+import { media } from '../scripts/linear-stories.mjs';
+const {story,film=false}=Astro.props;
+const screens=media[story.id];
+---
+<div class:list={['project-demo',{inline:!film}]} data-project={story.id}>
+  <button class="glimpse" aria-label={'Inspect '+story.name+' screens'} aria-haspopup="dialog">
+    <span class="titlebar"><i></i>{story.name}<span>↗</span></span>
+    <span class="display">
+      {screens.slice(0,3).map(([title,url],i)=>url.endsWith('mp4') ?
+        <video hidden={i!==0} src={url} muted playsinline loop preload="metadata" aria-label={title}></video> :
+        <img hidden={i!==0} src={url} alt={title}/>)}
+    </span>
+  </button>
+  {!film && <div class="pick">{screens.map(([title],i)=><button aria-pressed={i===0?'true':'false'}>{title}</button>)}</div>}
+  <dialog class="screen-view" aria-label={story.name+' preview'}>
+    <div class="preview-head"><strong>{story.name}</strong><form method="dialog"><button>Close ×</button></form></div>
+    <div class="pick">{screens.map(([title],i)=><button aria-pressed={i===0?'true':'false'}>{title}</button>)}</div>
+    <div class="zoomed" tabindex="0">
+      {screens.map(([title,url],i)=>url.endsWith('mp4') ?
+      <video controls muted={i===0} loop={i===0} playsinline preload="none" hidden src={url} aria-label={title}></video> :
+      <img hidden loading="lazy" src={url} alt={title}/>)}
+    </div>
+  </dialog>
+</div>
+<script>
+  for(const demo of document.querySelectorAll<HTMLElement>('.project-demo')){
+    const stage=demo.querySelector<HTMLElement>('.display')!;
+    const dialog=demo.querySelector('dialog')!;
+    const zoom=demo.querySelector<HTMLElement>('.zoomed')!;
+    const opener=demo.querySelector<HTMLButtonElement>('.glimpse')!;
+    let selected=0;
+    function show(parent:HTMLElement,index:number){
+      Array.from(parent.children).forEach((child,i)=>{
+        const item=child as HTMLElement;
+        item.hidden=i!==index;
+        if(item instanceof HTMLVideoElement){
+          if(item.hidden) item.pause();
+          else if(!matchMedia('(prefers-reduced-motion: reduce)').matches || parent===zoom) item.play().catch(()=>{});
+        }
+      });
+      parent.scrollLeft=0;
+      const picker=parent===stage?demo:dialog;
+      picker.querySelectorAll(':scope > .pick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    }
+    function inspect(i:number){
+      if(!dialog.open){
+        demo.dispatchEvent(new Event('preview-open',{bubbles:true}));
+        stage.querySelector('video')?.pause();
+        dialog.showModal();
+      }
+      show(zoom,i);
+    }
+    demo.querySelectorAll<HTMLButtonElement>(':scope > .pick button').forEach((b,i)=>b.onclick=()=>{
+      if(i>=stage.children.length)inspect(i);
+      else{selected=i;show(stage,i)}
+    });
+    dialog.querySelectorAll<HTMLButtonElement>('.pick button').forEach((b,i)=>b.onclick=()=>inspect(i));
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    dialog.onclose=()=>{
+      zoom.querySelectorAll('video').forEach(v=>v.pause());
+      if(demo.classList.contains('inline'))show(stage,selected);
+      demo.dispatchEvent(new Event('preview-close',{bubbles:true}));
+    };
+    opener.onclick=()=>inspect(selected);
+    const inspectButton=demo.closest('.device')?.querySelector<HTMLButtonElement>('.inspect');
+    if(inspectButton)inspectButton.onclick=()=>inspect(selected);
+    demo.addEventListener('preview-frame',e=>{
+      const {index,running}=(e as CustomEvent).detail;
+      if(index!==selected){selected=index;show(stage,index)}
+      const video=stage.querySelector('video');
+      if(video){
+        if(!running || video.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)video.pause();
+        else if(video.paused)video.play().catch(()=>{});
+      }
+    });
+    if(demo.classList.contains('inline')) show(stage,0);
+  }
+</script>
+<style>
+.project-demo{width:100%;min-width:0}
+.project-demo button{font:600 .88rem/1.2 var(--sans);background:var(--surface);color:var(--ink);border:1px solid var(--line);cursor:pointer;min-height:44px;padding:.6rem 1rem;border-radius:40px}
+.project-demo .glimpse{width:100%;border-radius:14px;border:1px solid var(--line);padding:0 6px 6px;overflow:hidden;display:block;background:#252525;color:#eee;text-align:left;box-shadow:var(--shadow)}
+.titlebar{display:flex;align-items:center;font-size:12px;padding:9px;gap:36px}
+.titlebar i{width:7px;height:7px;background:#999;border-radius:50%;box-shadow:11px 0 #999,22px 0 #999}
+.titlebar span{margin-left:auto}
+.display{display:block;aspect-ratio:1.6;background:#181818;border-radius:7px;overflow:hidden}
+.display :is(video,img){width:100%;height:100%;object-fit:contain;display:block}
+.display video{object-fit:cover}
+.pick{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;padding:1rem 0}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick button:hover,.preview-head button:hover,.glimpse:hover{border-color:var(--pop)}
+.screen-view{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0;border-radius:14px;margin:auto;width:min(96vw,1300px);max-height:94dvh}
+.screen-view::backdrop{background:#000d}
+.screen-view .pick{padding:.5rem;gap:.3rem}
+.preview-head{display:flex;justify-content:space-between;align-items:center;padding:.5rem 1rem;background:var(--surface);position:sticky;top:0;z-index:1}
+.zoomed{overflow:auto;max-height:68dvh;display:grid;background:#141414}
+.zoomed img,.zoomed video{display:block;width:100%;object-fit:contain}
+.zoomed video{max-height:67dvh}
+.zoomed img{min-width:780px}
+[hidden]{display:none!important}
+:global(html:has(dialog.screen-view[open])){overflow:hidden}
+@media(max-width:600px){.pick button{font-size:.79rem;padding:.55rem .7rem}.zoomed{max-height:59dvh}}
+</style>

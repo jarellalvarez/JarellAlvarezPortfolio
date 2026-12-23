@@ -1,0 +1,126 @@
+---
+import LinearPreview from '../../components/LinearPreview.astro';
+import { stories, thread } from '../../scripts/linear-stories.mjs';
+import Base from '../../layouts/Base.astro';
+import { studies } from '../../lib/content.mjs';
+import { mid } from '../../lib/previews.mjs';
+import script from '../../../narration/linear.md?raw';
+import '../../styles/guide.css';
+import '../../styles/linear-film.css';
+const cues = Array.from(script.matchAll(/\[\[([\d.]+)\]\]\s*(.+)/g), m => [Number(m[1]), m[2].replace('I’d put','I put').replace('people kept','people keep')]);
+// Match the two spoken contractions to the final take without rewriting the source script.
+const chips = ['Agent needs a decision', 'Maya replied', '4 new comments', 'Sam mentioned you', 'Review requested', 'Due today'];
+const tabs = ['Profile', 'Encounter', 'Question log', 'Reflection', 'Reveal', 'Results', 'Feedback', 'Inventory', 'Shop', 'Route', 'Field'];
+const nodes = ['Value models', 'Questionnaires', 'Formulas', 'Measures'];
+const mail = ['Re: interview time?', 'Fwd: candidate profile', 'Re: Re: contract', 'Any update?', 'Tuesday or Thursday?', 'Following up'];
+const lanes = [['Review', 'Two candidates'], ['Interview', 'Pick a time'], ['Sign', 'One agreement']];
+const preview = slug => mid(studies().find(m => m.slug === slug).preview);
+---
+<Base title="Jarell Alvarez for Linear · Finding your place" description="A short interactive film about finding your place again." noindex>
+<body>
+<script is:inline>Object.assign(document.documentElement.dataset,{theme:'dark',lockTheme:'1',palette:'ivory',font:'bricolage'});</script>
+<main data-cues={JSON.stringify(cues)} data-mode="cover" data-guide-hello={JSON.stringify(['Got a minute? Press Start film.'])}>
+  <header>
+    <a href="/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg>Jarell Alvarez</a>
+    <div><button data-work>Skip to my work</button><a class="line" href="/linear/"><span class="long">Written version</span><span class="header-label">Written</span></a></div>
+  </header>
+  <div id="stage">
+    <section class="cover">
+      <h1>Hi, Linear team.</h1>
+      <div class="hero">
+        <img src="/img/jarell-alvarez.webp" width="260" height="260" alt="Jarell Alvarez"/>
+        {chips.map((c, i) => <span class="ping" style={`--i:${i}`} aria-hidden="true">{c}</span>)}
+      </div>
+      <p class="asks">How much focus does a quick question cost?</p>
+      <div class="row"><button class="cta" id="start">Start film</button><button class="line" id="mic" hidden>Use microphone</button><button class="line" id="passive">Just watch</button></div>
+      <div class="mic-status">
+        <small id="info" role="status" aria-live="polite">60 seconds · Voice, music and captions</small>
+        <div id="meter" hidden aria-hidden="true"><span></span><i></i></div>
+      </div>
+    </section>
+
+    <section class="opening" hidden>
+      <div class="intro-face">
+        <img src="/img/jarell-alvarez-192.webp" width="96" height="96" alt=""/>
+        <div><b>Jarell Alvarez</b><span>Product designer · Vancouver</span></div>
+      </div>
+      <div class="trail">
+        <div class="job"><span class="light"></span>Building with Codex</div>
+        <h2>Where did we land on that?</h2>
+        <div class="fragments" aria-hidden="true">
+          {['Only confirmed interviews…','Can we move it to Tuesday?','What about tentative holds?'].map((text,i)=>
+            <div style={'--n:'+i}><b>{['Yesterday','This morning','Just now'][i]}</b>{text}</div>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="shot issue" data-phase="ask" hidden>
+      <div class="copy"><b class="eye">My idea for Linear</b><h2>A quick question.</h2><p class="sub"></p><small>Fictional issue. Nothing is sent.</small></div>
+      <div class="win">
+        <div class="bar"><i></i>Hiring / ENG-142<span>In progress</span></div>
+        <div class="in">
+          <b class="agent">◇ Agent needs a decision</b>
+          <h3>Should changing the time email the candidate?</h3>
+          <div class="beside"><b>Team decision · Maya, yesterday</b>Only confirmed interviews trigger an email.</div>
+          <div class="newer"><b>Newer · Sam, today</b>Can we email candidates about tentative holds too?</div>
+          <div class="thread">{thread.map(([who, day, text], i) => <button data-c={i} aria-expanded="false"><b>{who} · {day}</b><span>{text}</span></button>)}</div>
+          <button class="line source">See discussion ↗</button>
+          <div class="row choices"><button class="cta" data-a="keep">Keep the rule</button><button class="line" data-a="ask">Ask Maya first</button></div>
+          <p class="said" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    {stories.map(s => <section class={`shot tale ${s.id}`} data-state="0" hidden>
+      <div class="copy"><b class="eye">{s.name}</b><h2>{s.h}</h2>
+        <ol class="pio">{['Problem', 'Impact', 'Outcome'].map((l, i) => <li><button data-s={i}><b>{l}</b><span>{s.pio[i]}</span></button></li>)}</ol>
+        <p class="tie"><b>For Linear</b>{s.tie}</p>
+      </div>
+      <div class="device">
+        <LinearPreview story={s} film />
+        <div class="concept">
+        {s.id === 'class' && <><div class="one"><img src="/work/corporate-ascent/live-class-800.webp" alt="Live Class with one timer and the current challenge"/><img src="/work/corporate-ascent/student-town-phone.webp" alt="Student view on a phone"/></div>
+          {tabs.map((t, i) => <button class="tab" style={`--i:${i}`} aria-label={`Close ${t}`}>{t}<span aria-hidden="true">×</span></button>)}</>}
+        {s.id === 'map' && <><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 22H78V50H22V78H78"/></svg>
+          {nodes.map((n, i) => <button class="node" style={`--i:${i}`} data-n={i}>{n}</button>)}<span class="here" aria-hidden="true">You are here</span></>}
+        {s.id === 'portal' && <>{mail.map((m, i) => <span class="mail" style={`--i:${i}`} aria-hidden="true">✉ {m}</span>)}
+          <div class="lanes">{lanes.map(([a, b], i) => <button data-l={i}><svg viewBox="0 0 32 32" aria-hidden="true">
+            {i===0 && <><circle cx="16" cy="10" r="5"/><path d="M5 27v-3c0-8 22-8 22 0v3z"/></>}
+            {i===1 && <><rect x="4" y="6" width="24" height="22" rx="4"/><path d="M10 3v6m12-6v6M4 13h24M12 20l3 3 6-6"/></>}
+            {i===2 && <path d="M4 28h24M7 22l2-6L22 3l5 5-13 13-7 1zM18 7l5 5"/>}
+          </svg><small></small><b>{a}</b><span>{b}</span></button>)}</div></>}
+        </div>
+        <div class="statusbar"><span class="stateHint"></span><button class="inspect line">View screens ↗</button></div>
+      </div>
+    </section>)}
+
+    <section class="focus-cost" aria-label="A short interruption can cost much more time" hidden>
+      <div class="cost-label"><strong>10 seconds</strong> of attention</div>
+      <div class="ticks" aria-hidden="true">{Array.from({length:60},()=> <i></i>)}</div>
+      <div class="cost-label second"><strong>10 minutes</strong> of focus</div>
+    </section>
+
+    <section class="finale" hidden>
+      <h2 tabindex="-1">Thanks, Linear team.</h2>
+      <div class="cards">{stories.map(s => <a href={`/work/${s.slug}/`}>
+        <span class="pv"><img src={preview(s.slug)} alt="" loading="lazy"/></span><small>{s.name}</small><b>{s.out}</b><span class="for">For Linear · {s.tie}</span></a>)}</div>
+      <div class="row"><a class="cta" href="mailto:jarellalvarez@gmail.com">Email Jarell</a><a class="line" href="/resume.pdf">Résumé</a><a class="line" href="/">Portfolio</a><button class="line" id="again">Replay the film</button></div>
+    </section>
+  </div>
+  <footer hidden>
+    <div class="task" hidden><p role="status"></p><button class="cta" id="act"></button><button id="skip">Skip</button></div>
+    <p class="cc"></p>
+    <nav aria-label="Film controls"><button id="play" aria-label="Pause">Ⅱ</button><input id="seek" type="range" min="0" max="60" step=".05" value="0" aria-label="Film position"/><span id="time"></span>
+      <button id="speed" aria-label="Playback speed 1×">1×</button><button id="sound" aria-pressed="true">Music</button><button id="mute" aria-pressed="false">Mute</button><button id="text">Transcript</button></nav>
+  </footer>
+  <dialog id="discussion" aria-label="Issue discussion"><form method="dialog"><button class="line">Close</button></form>
+  {thread.map(([who,day,text])=><p><b>{who} · {day}</b><br/>{text}</p>)}<p id="today"><b>Sam · Today</b><br/>Can we email candidates about tentative holds too?</p></dialog>
+  <dialog id="transcript" aria-label="Transcript"><form method="dialog"><button class="line">Close</button></form>{cues.map(([, l]) => <p>{l}</p>)}</dialog>
+  <audio id="voice" src="/linear/narration.mp3" preload="auto"></audio>
+  <audio id="music" src="/linear/music.mp3" preload="auto"></audio>
+  <noscript><a href="/linear/">Read the written version</a></noscript>
+</main>
+<script is:inline src="/js/guide.js"></script>
+<script>import '../../scripts/linear-film.js';</script>
+</body>
+</Base>
