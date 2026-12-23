@@ -731,6 +731,8 @@ let micAsk = false;
 $('.film-mic').addEventListener('click', async () => {
   if (mic || micAsk) return; // already listening, or still waiting on the permission prompt
   ac ??= new AudioContext(); const g = gateGen; micAsk = true;
+  // the browser can wait forever when the system blocks it, so say how to fix that and keep waiting
+  const slow = setTimeout(() => { if (g === gateGen) $('.film-gate-t').textContent = 'No mic yet. Allow it in your settings, or press Start film.'; }, 6000);
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('no mic API');
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
@@ -751,7 +753,7 @@ $('.film-mic').addEventListener('click', async () => {
     };
     listen();
   } catch { if (g === gateGen) { $('.film-gate-t').textContent = 'No microphone? No problem. Press Start film.'; $('.film-mic').hidden = true; } }
-  finally { micAsk = false; }
+  finally { clearTimeout(slow); micAsk = false; }
 });
 function stopMic() { if (!mic) return; cancelAnimationFrame(mic.raf); mic.stream.getTracks().forEach(t => t.stop()); mic = null; wind = 0; }
 addEventListener('pagehide', stopMic);

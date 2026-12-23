@@ -273,10 +273,15 @@ micBtn.onclick=async()=>{
     // iOS requires resume() within the tap, before the permission promise resolves.
     const ac=session.ac=new AudioEngine();
     const ready=ac.resume().catch(()=>{});
+    // The browser can wait forever when the system blocks it. Say how to fix that, and keep waiting.
+    session.timeout=setTimeout(()=>{
+      if(mic===session)info.textContent='Still waiting. Choose Allow in your browser, check its microphone access in your system settings, or press Start film.';
+    },6000);
     const stream=await navigator.mediaDevices.getUserMedia({audio:{
       echoCancellation:false,noiseSuppression:false,autoGainControl:false
     }});
     if(mic!==session){stream.getTracks().forEach(track=>track.stop());return;}
+    clearTimeout(session.timeout);
     session.stream=stream;
     const track=stream.getAudioTracks()[0];
     if(!track || track.readyState==='ended'){stopMic('Microphone disconnected. Try another input.');return;}

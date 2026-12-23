@@ -39,3 +39,9 @@ test('An immediate blow cannot be mistaken for a loud room indefinitely',()=>{
   for(let i=0;i<65;i++)detect(.04,1/60);
   assert.equal(detect(.04,1/60).progress,1);
 });
+
+test('Every film that offers the microphone is allowed to use it on Netlify',()=>{
+  const toml=read('../netlify.toml');
+  for(const name of ['linear','makersights','tailscale'])
+    assert.match(toml,new RegExp(`for = "/${name}/film/\\*"\\s+\\[headers\\.values\\]\\s+Permissions-Policy = "[^"]*microphone=\\(self\\)`));
+});

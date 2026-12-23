@@ -23,8 +23,18 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Only the Linear player can request the visitor's microphone for blow-to-start.
+# Only the films can request the visitor's microphone, for blow-to-start.
 [[headers]]
   for = "/linear/film/*"
+  [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
+
+[[headers]]
+  for = "/makersights/film/*"
+  [headers.values]
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
+
+[[headers]]
+  for = "/tailscale/film/*"
   [headers.values]
     Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
