@@ -1,12 +1,15 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.braze;
 import Page from '../../layouts/Page.astro';
 import Work from '../../components/BrazeWork.astro';
 import Phone from '../../components/BrazePhone.astro';
-import {disclaimer, order} from '../../scripts/braze.mjs';
+import {disclaimer, order, email} from '../../scripts/braze.mjs';
 ---
-<Page title="Still thinking it over? · Jarell Alvarez for Braze" description="A short design concept about knowing when to hold a reminder." noindex cta={false}>
+<Page title={profileTitle(posting)} description="Jarell Alvarez’s application for the Braze Data team. How could a marketer tell an abandoned cart from a late purchase event?" noindex cta={false}>
   <article class="braze-read" data-guide-hello={JSON.stringify(['Ask me about my design work.'])}>
-    <div class="author"><img src="/img/jarell-alvarez-192.webp" alt="" width="44" height="44"/>Jarell Alvarez · For Braze</div>
+    <div class="author"><img src="/img/jarell-alvarez-192.webp" alt="" width="44" height="44"/><div>Jarell Alvarez · Application for Braze<br/><FilmPosting posting={posting} written/></div></div>
     <h1>Still thinking it over?</h1>
     <p class="lead">My family calls me the researcher. I spent four months comparing mattresses. For fun.</p>
     <p>Imagine I finally buy one. Five minutes later, the store texts me to finish checking out.</p>
@@ -40,9 +43,10 @@ import {disclaimer, order} from '../../scripts/braze.mjs';
       <Work/>
     </section>
     <section id="contact">
-      <h2>Why Braze?</h2>
-      <p>I like designing for the moment someone has to make a call. Here, showing when the data last changed could give a marketer a reason to wait and a customer a quieter night.</p>
-      <div class="links"><a class="btn solid" href="mailto:jarellalvarez@gmail.com">Email Jarell</a><a href="/resume.pdf">Résumé</a><a href="/">Portfolio</a><a href="/braze/film/">Watch the film →</a></div>
+      <h2>Why Braze’s Data team?</h2>
+      <p>At UI Avenue, a blank chart could mean zero sales or a report that was still loading. That same ambiguity is what draws me to this role. Did the shopper leave, or is the purchase event still on its way?</p>
+      <p>I’d love to test a simple idea with marketers building a Canvas. Would putting the last order sync beside the send rule help them catch a reminder that should wait?</p>
+      <div class="links"><a class="btn solid" href={email}>Email Jarell</a><a href="/resume.pdf">Résumé</a><a href="/">Portfolio</a><a href="/braze/film/">Watch the film →</a></div>
     </section>
   </article>
 </Page>
@@ -53,7 +57,7 @@ import {disclaimer, order} from '../../scripts/braze.mjs';
 .braze-read h2{font-size:clamp(1.7rem,4.2vw,2.55rem);line-height:1.09;letter-spacing:-.04em}
 .author,.links,.before{display:flex;align-items:center;gap:1rem}
 .author{margin-bottom:2rem;color:var(--ink-2)}
-.author img{border-radius:50%}
+.author img{border-radius:50%}.author strong{color:var(--ink)}
 .lead{font-size:1.34rem}
 .links{flex-wrap:wrap;gap:.25rem 1.4rem}
 .links a,summary{min-height:44px;line-height:1.3;display:inline-flex;align-items:center}

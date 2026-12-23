@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../components/FilmPosting.astro';
+import {postings, profileTitle} from '../lib/film-postings.mjs';
+const posting = postings.makersights;
 // Unlisted application page for MakerSights. Linked only from the application: not in the nav, the sitemap or search (noindex).
 // Hero rows, headings and needs come from Jarell's real mattress spreadsheet. The A/B/C comparison and the brand insight are invented for illustration.
 // Narrated tour: the script lives in narration/makersights.md, scripts/narration.mjs turns a recording into public/makersights/narration.{mp3,json}.
@@ -36,11 +39,11 @@ const lanes = [
   ['At MakerSights, I’d', null, ['Gather consumer signal, human and synthetic', 'Group it into themes, with the source attached', 'Turn it into concepts a team can react to', 'Recommend one, and name what we might explore further']],
 ];
 ---
-<Page title="Hi MakerSights, I'm Jarell" description="A short, interactive introduction for MakerSights." noindex cta={false}>
+<Page title={profileTitle(posting)} description="Explore my mattress comparison and see how I’d help merchants evaluate the evidence behind a product recommendation." noindex cta={false}>
   <article class="ms" data-nudges={JSON.stringify(nudges)} data-nudge-max="4" data-nudge-gap="18" data-guide-hello={JSON.stringify(["Welcome, MakerSights team! I’m Jarell’s intelligent assistant. Press play up top for his 90-second tour, in his own voice, and click me anytime you have questions."])}>
 
     <section class="ms-sec ms-hero" id="ms-top" aria-labelledby="ms-h1">
-      <p class="ms-eye"><span class="ms-hl" id="ms-eye1">A little introduction for MakerSights</span></p>
+      <p class="ms-eye"><span class="ms-hl" id="ms-eye1">Jarell Alvarez · For MakerSights</span><br/><FilmPosting posting={posting} written/></p>
       <h1 id="ms-h1" class="page-title"><span class="ms-hl" id="ms-h1t">My family literally calls me “the researcher.”</span></h1>
       <div class="ms-copy">
         <p><span class="ms-hl" id="ms-p1">Anytime someone in my family wants to buy something, they come to me. I'll have ten tabs open, comparing products, reading reviews and looking for things they might not have considered.</span></p>

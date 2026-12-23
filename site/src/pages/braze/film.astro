@@ -1,16 +1,19 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.braze;
 import '../../styles/film-navigation.css';
 import Base from '../../layouts/Base.astro';
 import Phone from '../../components/BrazePhone.astro';
 import Case from '../../components/BrazeCase.astro';
 import Work from '../../components/BrazeWork.astro';
-import { timeline, disclaimer, duration, projects, order } from '../../scripts/braze.mjs';
+import { timeline, disclaimer, duration, projects, order, email } from '../../scripts/braze.mjs';
 import script from '../../../narration/braze.md?raw';
 import '../../styles/guide.css';
 import '../../styles/braze.css';
 const cues = timeline(script);
 ---
-<Base title="Still thinking it over? · Jarell Alvarez for Braze" description="A mattress, a reminder and a five-minute gap in the data." noindex>
+<Base title={profileTitle(posting)} description="An order takes five minutes to show up. Would you send a cart reminder? Try Jarell’s 52-second interactive film for the Braze Data team." noindex>
 <body>
 <script is:inline>Object.assign(document.documentElement.dataset,{theme:'dark',lockTheme:'1',palette:'ivory',font:'bricolage'});</script>
 <main id="braze" data-cues={JSON.stringify(cues)} data-scene="cover" data-guide-hello={JSON.stringify(['Want to ask me about my work?'])}>
@@ -24,7 +27,10 @@ const cues = timeline(script);
 </header>
 <div id="stage">
   <section id="cover">
-    <h1>Hi, Braze team.</h1>
+    <div class="film-intro">
+      <h1>Hi, Braze team.</h1>
+      <FilmPosting posting={posting} intro/>
+    </div>
     <div class="portrait">
       <img src="/img/jarell-alvarez.webp" alt="Jarell Alvarez" width="260" height="260"/>
       <span class="tag">Side sleeper?</span><span class="tag">Pocket coils</span>
@@ -82,11 +88,14 @@ const cues = timeline(script);
   </section>
   {projects.map(project=><Case project={project}/>)}
   <section id="thanks" hidden>
-    <h2 tabindex="-1">Thanks, Braze team.</h2>
-    <button class="outcome" data-open="source" aria-haspopup="dialog">Reminder skipped · Already purchased <span>↗</span></button>
+    <div class="film-intro">
+      <h2 tabindex="-1">Thanks, Braze team.</h2>
+      <FilmPosting posting={posting}/>
+    </div>
+    <button class="outcome" data-open="source" aria-haspopup="dialog">See why the reminder was skipped <span>↗</span></button>
     <Work linksOnly/>
     <div class="actions">
-      <a class="primary" href="mailto:jarellalvarez@gmail.com">Email Jarell</a>
+      <a class="primary" href={email}>Email Jarell</a>
       <a class="rim" href="/resume.pdf">Résumé</a><a class="rim" href="/">Portfolio</a>
       <button class="rim" id="again">Replay</button>
     </div>
@@ -109,11 +118,16 @@ const cues = timeline(script);
 </footer>
 <dialog id="source" aria-labelledby="source-title">
   <form method="dialog"><b id="source-title">Cart {order.cart} · Event history</b><button class="rim">Close ×</button></form>
-  <p id="asof"></p>
+  <p>What could the campaign see?</p>
+  <div class="checkpoints" role="group" aria-label="Compare campaign data at two times">
+    <button type="button" data-snapshot="before" aria-pressed="true">10:06</button>
+    <button type="button" data-snapshot="after" aria-pressed="false">{order.synced}</button>
+  </div>
+  <p id="asof" role="status"></p>
   <dl><dt>checkout_started</dt><dd>10:00 · Cart {order.cart}</dd>
   <dt id="order-name">Order feed</dt><dd id="order-time"></dd></dl>
   <p id="reason"></p>
-  <p>This example checks one cart and one rule. If orders stay behind, the reminder stays on hold.</p>
+
   <small>{disclaimer}</small>
 </dialog>
 <dialog id="transcript" aria-label="Film transcript">

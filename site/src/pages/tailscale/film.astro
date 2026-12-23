@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.tailscale;
 import '../../styles/film-navigation.css';
 // Unlisted Tailscale film. The narration and all local practice data live separately from MakerSights.
 import InterviewPhone from '../../components/InterviewPhone.astro';
@@ -13,14 +16,14 @@ const transcript = script.replace(/\[\[[^\]]*\]\]/g, '').split(/\n\s*\n/).map(p 
 // why each case study is worth a Tailscale reader's time
 const why = { copperleaf: 'Configuring decision models', 'ui-avenue': 'Building an analytics product', mavi: 'Reviewing AI summaries' };
 ---
-<Page title="Tailscale, meet Jarell" description="A short, narrated and interactive introduction for Tailscale." noindex cta={false}>
+<Page title={profileTitle(posting)} description="How much access should an AI agent get? Try my interview prep app and explore the permissions I’d give a portfolio agent." noindex cta={false}>
   <script is:inline>document.documentElement.dataset.theme="dark";document.documentElement.dataset.lockTheme="1"</script>
   <section class="film" aria-label="A narrated, interactive introduction for Tailscale" data-guide-hello={JSON.stringify(hello)}>
     <canvas aria-hidden="true"></canvas>
     <p class="film-sr" aria-live="polite"></p>
 
     <div class="film-gate">
-      <span class="film-kick">Step 1</span>
+      <FilmPosting posting={posting} intro/>
       <p class="film-gate-t">Press Start film to clear my tabs,<br />or blow into your mic.</p>
       <div class="film-gate-b">
         <button type="button" class="btn film-start">Start film</button>
@@ -59,6 +62,7 @@ const why = { copperleaf: 'Configuring decision models', 'ui-avenue': 'Building 
     <div class="film-end" hidden>
       <p class="film-thanks" hidden>Thanks for getting to know me.</p>
       <h2 class="film-end-h" tabindex="-1">Where I’d start, Tailscale team</h2>
+      <FilmPosting posting={posting}/>
       <p class="film-why" hidden>I use AI agents to build my own tools. Deciding what each agent should be able to do is what drew me to Aperture. Here’s how I’ve approached similar decisions in enterprise software.</p>
       <div class="film-cards">
         {work.map(m => (
@@ -131,7 +135,10 @@ const why = { copperleaf: 'Configuring decision models', 'ui-avenue': 'Building 
   }
   .demo-launch{position:absolute;left:50%;translate:-50% -50%;border:0;background:var(--pop);color:var(--bg);min-height:44px;padding:.75rem 1.25rem;font:700 1rem var(--sans);border-radius:99px;white-space:nowrap;cursor:pointer}
   .demo-launch:hover{filter:brightness(1.1)}
-  @media(max-width:640px){.film .film-gate{bottom:9%;gap:.65rem}.film .film-gate-b{gap:.35rem}.film .film-gate small{max-width:24rem;font-size:.75rem}.film .film-task-b{gap:.2rem}.film .film-task-b button{padding:0 .55rem;font-size:.8rem}.film .film-top{top:4.4rem}.film .film-cc{min-height:4.9em}}
+  @media(max-width:640px){.film .film-gate{bottom:max(9%,58px);gap:.45rem;padding-inline:.75rem}
+    .film .film-gate-b button{font-size:.85rem;padding-inline:.78rem}
+    .film .film-gate-t{font-size:clamp(1rem,4.7vw,1.25rem)}
+    .film .film-gate-b{gap:.35rem}.film .film-gate small{max-width:24rem;font-size:.75rem}.film .film-task-b{gap:.2rem}.film .film-task-b button{padding:0 .55rem;font-size:.8rem}.film .film-top{top:4.4rem}.film .film-cc{min-height:4.9em}}
   @media(max-height:590px){.film .film-gate{bottom:3%;gap:.35rem}.film .film-gate small,.film .film-kick{display:none}.film .film-gate-t{font-size:1rem}.film .film-top{top:3.8rem}.film .film-task{gap:.15rem;padding:.25rem}.film .film-task p{font-size:.86rem}}
   .film{position:fixed;inset:0;z-index:59;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
   .film canvas{position:absolute;inset:0;width:100%;height:100%}

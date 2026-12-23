@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.linear;
 import Page from '../../layouts/Page.astro';
 import LinearPreview from '../../components/LinearPreview.astro';
 import {stories,thread} from '../../scripts/linear-stories.mjs';
@@ -8,9 +11,9 @@ const details=[
   'Imagine having five minutes between meetings and a candidate waiting for an interview time. I wanted the client to be able to book it without working through their whole shortlist.'
 ];
 ---
-<Page title="Finding your place again · Jarell Alvarez for Linear" description="A design idea for returning to a delegated issue, with lessons from my classroom, Copperleaf and MAVI." noindex cta={false}>
+<Page title={profileTitle(posting)} description="A design idea for returning to a delegated issue, with lessons from my classroom, Copperleaf and MAVI." noindex cta={false}>
 <article class="linear-story" data-guide-hello={JSON.stringify(['Ask me about the classroom game or my work at Copperleaf.'])}>
-  <div class="byline"><img src="/img/jarell-alvarez-192.webp" width="44" height="44" alt=""/>Jarell Alvarez <span>/</span> For Linear</div>
+  <div class="byline"><img src="/img/jarell-alvarez-192.webp" width="44" height="44" alt=""/><div>Jarell Alvarez · For Linear<br/><FilmPosting posting={posting} written/></div></div>
   <h1>Where did we land on that?</h1>
   <p class="lead">I’m Jarell, a product designer and instructor in Vancouver. I want to join Linear to fix something I keep running into with Codex. One quick question sends me digging through decisions I thought we’d settled.</p>
   <div class="links"><a class="btn solid" href="/linear/film/">▶  Watch the interactive film</a><a href="#try">Try the idea ↓</a></div>

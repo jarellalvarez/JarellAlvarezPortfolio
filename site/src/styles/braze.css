@@ -434,3 +434,25 @@ body:has(.askpanel:not([hidden])) #braze .continue-cue{animation:none!important}
  #braze:not([data-scene=cover]) .top{gap:0}
  #braze:not([data-scene=cover]) .top :is(button,a){padding-inline:4px}
 }
+
+.film-intro{display:grid;gap:4px}
+#source form button{flex:none;white-space:nowrap}
+#source .checkpoints{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:30px}
+#source .checkpoints button{flex:1;font-variant-numeric:tabular-nums}
+#source .checkpoints [aria-pressed=true]{color:var(--bg);background:var(--pop)}
+#source #asof{color:var(--pop);font-weight:650}
+@media(max-width:480px){
+ #source form{font-size:1rem}
+ #source form button{padding-inline:.72rem}
+ #cover .portrait{margin-block:5vh}
+}
+@media(max-height:750px){
+ #braze #cover,#braze #thanks{gap:9px}
+ .film-intro{gap:5px}
+ #cover .portrait{max-width:22vh}
+}
+@media(max-width:375px), (max-height:700px){
+ #braze #source{padding:0 16px 12px;font-size:.93rem;max-height:92dvh}
+ #braze #source :is(p,dl){margin:.75em 0}
+ #braze #source form{padding:.45rem 0}
+}

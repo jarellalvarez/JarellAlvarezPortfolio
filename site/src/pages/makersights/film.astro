@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.makersights;
 import '../../styles/film-navigation.css';
 // Unlisted: the MakerSights introduction as a short coded film. Linked only from the application; not in the nav, the sitemap or search (noindex).
 // Jarell's recorded narration (public/makersights/narration.{mp3,json}) drives seven animated scenes drawn on one canvas (src/scripts/film.js).
@@ -15,14 +18,14 @@ const transcript = script.replace(/\[\[[^\]]*\]\]/g, '').split(/\n\s*\n/).map(p 
 // why each case study is worth a MakerSights reader's time
 const why = { copperleaf: 'Research to a tested fix', 'ui-avenue': 'Making data make sense', mavi: 'AI in a real workflow' };
 ---
-<Page title="MakerSights, meet Jarell: a short film" description="A short, narrated and interactive introduction for MakerSights." noindex cta={false}>
+<Page title={profileTitle(posting)} description="Four months of mattress research led me to a design question. What would make a merchant trust a research finding?" noindex cta={false}>
   <script is:inline>document.documentElement.dataset.theme="dark";document.documentElement.dataset.lockTheme="1"</script>
   <section class="film" aria-label="A narrated, interactive introduction for MakerSights" data-guide-hello={JSON.stringify(hello)}>
     <canvas aria-hidden="true"></canvas>
     <p class="film-sr" aria-live="polite"></p>
 
     <div class="film-gate">
-      <span class="film-kick">Step 1</span>
+      <FilmPosting posting={posting} intro/>
       <p class="film-gate-t">Press Start film to clear my tabs,<br />or blow into your mic.</p>
       <div class="film-gate-b">
         <button type="button" class="btn film-start">Start film</button>
@@ -59,6 +62,7 @@ const why = { copperleaf: 'Research to a tested fix', 'ui-avenue': 'Making data 
     <div class="film-end" hidden>
       <p class="film-thanks" hidden>Thanks for getting to know me.</p>
       <h2 class="film-end-h" tabindex="-1">Where I’d start, MakerSights team</h2>
+      <FilmPosting posting={posting}/>
       <p class="film-why" hidden><b>Why MakerSights:</b> my family calls me “the researcher.” I once compared fourteen mattresses over four months, for fun. At work I run the same loop for teams: find where people get stuck, try small ideas, and put the evidence next to the claim. What excites me about MakerSights is helping brands make better product decisions with AI, without losing sight of where the information comes from.</p>
       <div class="film-cards">
         {work.map(m => (
@@ -106,6 +110,11 @@ const why = { copperleaf: 'Research to a tested fix', 'ui-avenue': 'Making data 
 </script>
 
 <style is:global>
+  @media(max-width:760px){
+    html:has(.film) .buddy.guide .gsay{display:none}
+    html:has(.film-gate:not([hidden])) .buddy.guide{bottom:.35rem;right:.4rem}
+    html:has(.film-end:not([hidden])) .buddy.guide{display:none}
+  }
   /* the film is the whole page: no page scroll behind it */
   html:has(.film){overflow:hidden}
   html:has(.film) header.top,html:has(.film) .dock{display:none}
@@ -137,6 +146,14 @@ const why = { copperleaf: 'Research to a tested fix', 'ui-avenue': 'Making data 
   .film-cc :global(b){color:inherit;text-decoration:underline;text-decoration-color:var(--pop);text-decoration-thickness:3px;text-underline-offset:3px}
   .film-gate{position:absolute;inset:auto 0 18%;display:grid;justify-items:center;gap:1rem;text-align:center;padding:0 1.5rem}
   .film-gate[hidden],.film-task[hidden],.film-end[hidden],.film-bar[hidden],.film-rates[hidden]{display:none}
+  @media(max-width:640px), (max-height:760px){
+    .film .film-gate{bottom:max(9%,58px);gap:.45rem;padding-inline:.75rem}
+    .film .film-gate-b button{font-size:.85rem;padding-inline:.78rem}
+    .film .film-gate-t{font-size:clamp(1rem,4.7vw,1.25rem)}
+
+    .film .film-gate-b{gap:.35rem}
+    .film .film-gate small{max-width:24rem;font-size:.75rem}
+  }
   .film-gate-t{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;margin:0}
   .film-gate-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
   .film-sec,.film-act{min-height:44px;padding:0 1.1rem;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 1rem/1 var(--sans);cursor:pointer}

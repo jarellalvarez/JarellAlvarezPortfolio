@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.linear;
 import '../../styles/film-navigation.css';
 import LinearPreview from '../../components/LinearPreview.astro';
 import { stories, thread } from '../../scripts/linear-stories.mjs';
@@ -17,7 +20,7 @@ const mail = ['Re: interview time?', 'Fwd: candidate profile', 'Re: Re: contract
 const lanes = [['Review', 'Two candidates'], ['Interview', 'Pick a time'], ['Sign', 'One agreement']];
 const preview = slug => mid(studies().find(m => m.slug === slug).preview);
 ---
-<Base title="Jarell Alvarez for Linear · Finding your place" description="A short interactive film about finding your place again." noindex>
+<Base title={profileTitle(posting)} description="A short interactive film about finding your place again." noindex>
 <body>
 <script is:inline>Object.assign(document.documentElement.dataset,{theme:'dark',lockTheme:'1',palette:'ivory',font:'bricolage'});</script>
 <main data-cues={JSON.stringify(cues)} data-mode="cover" data-guide-hello={JSON.stringify(['Got a minute? Press Start film.'])}>
@@ -27,7 +30,7 @@ const preview = slug => mid(studies().find(m => m.slug === slug).preview);
   </header>
   <div id="stage">
     <section class="cover">
-      <h1>Hi, Linear team.</h1>
+      <div><h1>Hi, Linear team.</h1><FilmPosting posting={posting} intro/></div>
       <div class="hero">
         <img src="/img/jarell-alvarez.webp" width="260" height="260" alt="Jarell Alvarez"/>
         {chips.map((c, i) => <span class="ping" style={`--i:${i}`} aria-hidden="true">{c}</span>)}
@@ -102,7 +105,7 @@ const preview = slug => mid(studies().find(m => m.slug === slug).preview);
     </section>
 
     <section class="finale" hidden>
-      <h2 tabindex="-1">Thanks, Linear team.</h2>
+      <div><h2 tabindex="-1">Thanks, Linear team.</h2><FilmPosting posting={posting}/></div>
       <div class="cards">{stories.map(s => <a href={`/work/${s.slug}/`}>
         <span class="pv"><img src={preview(s.slug)} alt="" loading="lazy"/></span><small>{s.name}</small><b>{s.out}</b><span class="for">For Linear · {s.tie}</span></a>)}</div>
       <div class="row"><a class="cta" href="mailto:jarellalvarez@gmail.com">Email Jarell</a><a class="line" href="/resume.pdf">Résumé</a><a class="line" href="/">Portfolio</a><button class="line" id="again">Replay the film</button></div>

@@ -235,12 +235,17 @@ $('#mute').onclick=e=>{
   syncMusic();
 };
 
-function source(){
-  const known=frame(cues,state.t).status==='skipped';
+// Compare snapshots without changing the film clock or the visitor's choice.
+const snapshots=document.querySelectorAll('#source [data-snapshot]');
+for(const button of snapshots)button.onclick=()=>source(button.dataset.snapshot==='after');
+function source(known=frame(cues,state.t).status==='skipped'){
+  for(const button of snapshots){
+    button.setAttribute('aria-pressed',String((button.dataset.snapshot==='after')===known));
+  }
   setText('#asof',known?'10:07 · Reminder skipped':'10:06 · Waiting for orders');
   setText('#order-name',known?purchase.name:'Order feed');
   setText('#order-time',known?'10:02 · Cart '+order.cart+' · Received at 10:07':'Synced through 9:58 · No match yet');
-  setText('#reason',known?'The purchase happened five minutes before it reached this preview. The cart IDs match, so we skip the reminder.':'Checkout began after the last order update. A missing match can’t tell us whether the shopper bought the mattress.');
+  setText('#reason',known?'The customer paid at 10:02. The campaign learned about it at 10:07. The cart IDs match, so we skip the text.':'The feed stops two minutes before checkout. Hold the text until the order data catches up.');
 }
 let resume=false;
 for(const button of document.querySelectorAll('[data-open]')){

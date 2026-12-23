@@ -67,12 +67,12 @@ function fit() {
   // captions ride just above the player; the drawing stops above them
   const barTop = bar.getBoundingClientRect().top; ccEl.style.bottom = `${r.bottom - barTop + 8}px`;
   const low = on ? (ccEl.hidden ? barTop : ccEl.getBoundingClientRect().top) : 0;
-  const top = on ? topEl.getBoundingClientRect().bottom - r.top + 12 : 64, bottom = on ? r.bottom - low + 8 : 150;
+  const top = on ? topEl.getBoundingClientRect().bottom - r.top + 12 : 64, bottom = on ? r.bottom - low + 8 : Math.max(70, r.bottom - gate.getBoundingClientRect().top - Math.min(90, r.width * .12));
   sc = Math.max(.2, Math.min(r.width / W, (r.height - top - bottom) / H));
   ox = (r.width - W * sc) / 2; oy = top + Math.max(0, (r.height - top - bottom - H * sc) / 2);
 }
 addEventListener('resize', fit);
-{ const ro = new ResizeObserver(() => fit()); [topEl, ccEl, bar].forEach(el => ro.observe(el)); }
+{ const ro = new ResizeObserver(() => fit()); [topEl, ccEl, bar, gate].forEach(el => ro.observe(el)); }
 cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc, in: true }; });
 cv.addEventListener('pointerleave', () => { ptr.in = false; });
 const toDesign = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc }; };

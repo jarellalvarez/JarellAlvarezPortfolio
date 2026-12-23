@@ -1,4 +1,7 @@
 ---
+import FilmPosting from '../../components/FilmPosting.astro';
+import {postings, profileTitle} from '../../lib/film-postings.mjs';
+const posting = postings.tailscale;
 import Page from '../../layouts/Page.astro';
 import InterviewPhone from '../../components/InterviewPhone.astro';
 import script from '../../../narration/tailscale.md?raw';
@@ -9,11 +12,12 @@ const projects=[
 ];
 const resources=['Project page','Whole repository','Entire computer'];
 ---
-<Page title="How much access is too much? | Jarell Alvarez" description="A personal introduction for Tailscale. Try my interview prep app and decide what a portfolio agent can reach." noindex cta={false}>
+<Page title={profileTitle(posting)} description="A personal introduction for Tailscale. Try my interview prep app and decide what a portfolio agent can reach." noindex cta={false}>
   <article data-guide-hello={JSON.stringify(['Welcome, Tailscale team! Try Jarell’s practice app or ask me about his work.'])}>
     <section class="hero ts-intro">
       <div>
-        <p class="eyebrow">A little introduction for Tailscale</p>
+        <p class="eyebrow">Jarell Alvarez · For Tailscale</p>
+        <FilmPosting posting={posting} written/>
         <h1 class="page-title">How much access is too much?</h1>
         <p class="lead">Hey, I’m Jarell. Lately, if I have an idea for a tool that could save me a few minutes a day, I’m already opening Claude Code or Codex to see if I can build it.</p>
         <p>One of those ideas was Interview Prep. I remember my projects better when I explain them out loud, so I built a little app to help me practise. Try a card from the sample deck.</p>

@@ -1,5 +1,7 @@
 // Times come from narration/braze.md. Keep names out of the reader's copy.
 export const duration = 52;
+import {postings} from '../lib/film-postings.mjs';
+export const email = 'mailto:jarellalvarez@gmail.com?subject='+encodeURIComponent('Braze · '+postings.braze.role+' (8211012)');
 export const disclaimer = 'Independent design concept · Fictional data · Nothing is sent';
 const labels = ['hello','mattress','receipt','text','joke','rewind','check','lag','result','matched','avenue','copperleaf','why','quiet'];
 export function timeline(script) {
@@ -68,7 +70,7 @@ export const projects = [
    headline:'What can I do while I wait?',
    summary:'I showed store owners what was loading so they could set sales goals during the import.',
    beats:['Reports took time to import.', 'A blank chart could look like zero sales.', 'I showed progress and let owners set goals.'],
-   tie:'Show the last order sync beside the reminder rule.',
+   tie:'Show when orders last synced before a send.',
    action:'Set a goal',
    screens:[
      ['Onboarding','/work/uiavenue/screen-08.webp','Sales goal setup and report import in my onboarding storyboard.'],
@@ -80,7 +82,7 @@ export const projects = [
    headline:'How do these pieces fit?',
    summary:'Research led me from a walkthrough to a guide that showed how the parts of an investment model connect.',
    beats:['Model builders lost track of dependencies.', 'Teams struggled to explain their demos.', 'We shipped a guide that mapped the links.'],
-   tie:'Trace a reminder back to the order and cart behind it.',
+   tie:'Trace a skipped send back to the purchase event.',
    action:'Trace a link',
    screens:[
      ['Guide','/work/copperleaf/resource-guide.webp','The resource guide shipped in Framework Designer.'],
